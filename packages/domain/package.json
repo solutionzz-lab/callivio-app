@@ -1,0 +1,28 @@
+{
+  "name": "@Callivio/domain",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/domain/src/index.js",
+  "types": "./dist/domain/src/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@Callivio/contracts": "workspace:*",
+    "@Callivio/db": "workspace:*",
+    "@Callivio/providers": "workspace:*",
+    "@Callivio/shared": "workspace:*",
+    "@Callivio/telemetry": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "luxon": "^3.7.2",
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@types/luxon": "^3.7.6"
+  }
+}
+

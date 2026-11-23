@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Callivio/Callivio",
+  "title": "Callivio",
+  "description": "AI receptionist: read calls, messages and contacts, book appointments, and update hours and FAQs.",
+  "version": "1.0.0",
+  "websiteUrl": "https://Callivio.com/features/mcp/",
+  "repository": {
+    "url": "https://github.com/Callivio/Callivio",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://app.Callivio.com/api/mcp"
+    }
+  ]
+}
+
