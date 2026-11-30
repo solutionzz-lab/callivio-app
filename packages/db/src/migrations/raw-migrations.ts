@@ -230,6 +230,7 @@ export const SCHEMA_MIGRATIONS = [
   "0225_customer_feedback.sql",
   "0226_public_booking.sql",
   "0227_customer_payments.sql",
+  "0228_rename_roles_to_callivio.sql",
 ] as const;
 
 const CONCURRENT_INDEX_DIRECTIVE = /^-- (?:Callivio|lobbystack):concurrent-index ([a-z][a-z0-9_]*)$/m;
