@@ -9,8 +9,8 @@ export const MIGRATION_JOURNAL_TABLE = "__Callivio_migrations";
 export const ROLE_MIGRATION = "0000_roles.sql";
 
 export const SCHEMA_MIGRATIONS = [
-  // Force-rename lobbystack_* roles to Callivio_* before any other migration runs.
-  "0229_force_rename_roles.sql",
+  // Ensure Callivio_* roles exist with logins before any other migration runs.
+  "0230_ensure_callivio_roles.sql",
   "0002_rls.sql",
   "0003_resolvers.sql",
   "0004_vector.sql",
