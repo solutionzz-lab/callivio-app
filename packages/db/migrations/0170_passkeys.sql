@@ -24,5 +24,5 @@ CREATE INDEX IF NOT EXISTS passkeys_user_idx ON public.passkeys(user_id);
 ALTER TABLE public.passkeys ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.passkeys FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS passkeys_auth_access ON public.passkeys;
-CREATE POLICY passkeys_auth_access ON public.passkeys TO Callivio_auth USING (true) WITH CHECK (true);
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.passkeys TO Callivio_auth;
+CREATE POLICY passkeys_auth_access ON public.passkeys TO "Callivio_auth" USING (true) WITH CHECK (true);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.passkeys TO "Callivio_auth";

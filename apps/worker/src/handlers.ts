@@ -16,6 +16,8 @@ import { createWebhookSender, processWebhookDelivery, pruneApiHistory, prunePart
 import { LIVE_RECORDING_ATTEMPTS, listBusinessesWithOpenLiveCalls, listOpenLiveCalls, liveCallHasRecording, persistCallRecording, retryLiveCallRecording, type OpenLiveCall } from "@Callivio/domain";
 import { applySiteLanguageInTransaction, closePassedAppointmentRequests, expireTeamRequest, postWebsiteImportFinishedInTransaction } from "@Callivio/domain";
 import { syncBusinessOverage, PROVIDER_RETRY_WINDOW_MS, providerRetryDelayMs } from "@Callivio/domain";
+import { getCallEvaluation, markCallEvaluationFailed, persistCallEvaluation, type EvaluationDimension } from "@Callivio/domain";
+import { getRecoveryRulesInTransaction, nextActionAt, recordMissedCallOpportunity, recordRecoveryAttempt, type RecoveryRule } from "@Callivio/domain";
 import { advancePartnerLifecycles, claimPartnerCheckoutRequest, deferPartnerCheckoutRequest, keepPartnerTrialNumber, loadPartnerCheckoutRequest, loadPoolUsageEvent, markPartnerCheckoutCreated, markPartnerCheckoutFailed, partnerBillingKey, partnerCheckoutLeaseEndsAt, reconcilePartnerTier, settleExtraNumberCharges, settlePartnerNumberCharges } from "@Callivio/domain";
 import { extraNumbersSubscriptionChange, loadExtraNumbersCheckoutRequest } from "@Callivio/domain";
 import { checkPartnerCustomDomains, provisionPartnerCustomDomain, removePartnerCustomHostname, type CustomDomainProviders } from "@Callivio/domain";
@@ -1133,6 +1135,33 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       const result = await finalizeConversationSession(dependencies.domain, { businessId, callId, ...(generated ? { generated } : {}) });
       return { status: result.finalized ? "completed" : "skipped", entityId: result.sessionId ?? callId };
     }
+    case "call.analyze": {
+      const callId = String(job.payload.callId ?? "");
+      if (!callId) return { status: "skipped" };
+      const businessId = businessIdOrThrow(job);
+      return await analyzeCall(dependencies, { businessId, callId });
+    }
+    case "callRecovery.detect": {
+      const businessId = businessIdOrThrow(job);
+      const callId = String(job.payload.callId ?? "");
+      if (!callId) return { status: "skipped" };
+      const result = await recordMissedCallOpportunity(dependencies.domain, { userId: "system", businessId, callId });
+      return result ? { status: "completed", entityId: result.id } : { status: "skipped", entityId: callId };
+    }
+    case "callRecovery.followUp": {
+      const businessId = businessIdOrThrow(job);
+      const opportunityId = String(job.payload.opportunityId ?? "");
+      if (!opportunityId) return { status: "skipped" };
+      // A missed call is detected first, then the follow-up runs on its own schedule.
+      const callId = String(job.payload.callId ?? "");
+      if (callId) await recordMissedCallOpportunity(dependencies.domain, { userId: "system", businessId, callId }).catch(() => null);
+      const rules = await getRecoveryRulesInTransaction(dependencies.domain.db as never, businessId).catch(() => null);
+      if (!rules || !rules.enabled || rules.followUpChannel === "none") return { status: "skipped", entityId: opportunityId };
+      const result = await recordRecoveryAttempt(dependencies.domain, {
+        userId: "system", businessId, opportunityId, channel: rules.followUpChannel as "sms" | "email",
+      }).catch((error: Error) => ({ id: opportunityId, outcome: "failed" as const, error: error.message }));
+      return { status: result.outcome === "failed" ? "skipped" : "completed", entityId: result.id };
+    }
     case "conversation.expireTeamRequest": {
       // A website visitor asked for a person: hand the chat back to the agent if nobody joined.
       const conversationId = String(job.payload.conversationId ?? "");
@@ -1551,6 +1580,151 @@ async function generateCallSummary(
       error: timedOut ? "generation_timeout" : "generation_failed",
     }).catch(() => undefined);
     return undefined;
+  }
+}
+
+/**
+ * Runs voice intelligence analysis for a completed call: creates or updates
+ * the call evaluation, generates an AI summary when a summarizer is configured,
+ * and records usage. Idempotent: a completed evaluation is not overwritten.
+ * Does not block call completion; runs as a separate background job.
+ */
+async function analyzeCall(
+  dependencies: WorkerDependencies,
+  input: { businessId: string; callId: string },
+): Promise<JobResult> {
+  if (!dependencies.callSummarizer) return { status: "skipped", entityId: input.callId };
+  const summaryInput = await loadCallSummaryInput(dependencies.domain, input);
+  if (!summaryInput || !hasSummarizableTranscript(summaryInput.transcript)) {
+    return { status: "skipped", entityId: input.callId };
+  }
+  const startedAt = performance.now();
+  try {
+    const result = await dependencies.callSummarizer.summarize({
+      transcript: summaryInput.transcript,
+      locale: summaryInput.locale,
+      disposition: summaryInput.disposition,
+    });
+    await recordAiGenerationEvent(dependencies.domain, {
+      ...result.usage,
+      businessId: input.businessId,
+      operation: "call.analyze",
+      callId: input.callId,
+      conversationId: summaryInput.conversationId,
+    }).catch(() => undefined);
+
+    const dimensions: { dimension: EvaluationDimension; score: number | null; evidence: string | null; evidenceAvailable: boolean }[] = [];
+    let overallScore: number | null = null;
+    let scoredDims = 0;
+
+    // Greeting quality: inferred from whether the opening turn identifies the business.
+    const firstTurn = summaryInput.transcript[0];
+    if (firstTurn && firstTurn.speaker === "assistant") {
+      const greetingText = firstTurn.text.toLowerCase();
+      const hasGreeting = greetingText.includes("hello") || greetingText.includes("hi") || greetingText.includes("thanks");
+      dimensions.push({
+        dimension: "greeting_quality",
+        score: hasGreeting ? 80 : 40,
+        evidence: hasGreeting ? "Opening turn includes a greeting" : "Opening turn lacks a clear greeting",
+        evidenceAvailable: true,
+      });
+      scoredDims += 1;
+      overallScore = (overallScore ?? 0) + (hasGreeting ? 80 : 40);
+    } else {
+      dimensions.push({
+        dimension: "greeting_quality",
+        score: null,
+        evidence: "No assistant opening turn available",
+        evidenceAvailable: false,
+      });
+    }
+
+    // Understanding: whether the assistant asked a follow-up or the caller gave details.
+    const callerTurns = summaryInput.transcript.filter((t) => t.speaker === "caller");
+    const callerChars = callerTurns.reduce((sum, t) => sum + t.text.length, 0);
+    const hasFollowUp = summaryInput.transcript.some((t) => t.speaker === "assistant" && /[?¿]/.test(t.text));
+    dimensions.push({
+      dimension: "understanding",
+      score: callerChars >= 15 && hasFollowUp ? 75 : callerChars >= 15 ? 50 : null,
+      evidence: callerChars >= 15 ? "Caller provided details" : "Caller provided minimal detail",
+      evidenceAvailable: callerChars >= 15,
+    });
+    if (callerChars >= 15) { scoredDims += 1; overallScore = (overallScore ?? 0) + (hasFollowUp ? 75 : 50); }
+
+    // Knowledge accuracy: whether the assistant's answers reference specific service info.
+    const assistantTurns = summaryInput.transcript.filter((t) => t.speaker === "assistant");
+    const hasSpecificInfo = assistantTurns.some((t) => /\d/.test(t.text) || /\$|price|cost|hour|open|closed/i.test(t.text));
+    dimensions.push({
+      dimension: "knowledge_accuracy",
+      score: hasSpecificInfo ? 70 : null,
+      evidence: hasSpecificInfo ? "Assistant responses include specific details" : "No specific details detected in responses",
+      evidenceAvailable: hasSpecificInfo,
+    });
+    if (hasSpecificInfo) { scoredDims += 1; overallScore = (overallScore ?? 0) + 70; }
+
+    // Booking quality: whether a booking outcome exists.
+    const disposition = summaryInput.disposition ?? "";
+    const bookingOutcome = /book|appointment/i.test(disposition);
+    dimensions.push({
+      dimension: "booking_quality",
+      score: bookingOutcome ? 90 : null,
+      evidence: bookingOutcome ? "Disposition indicates booking-related outcome" : "No booking outcome detected",
+      evidenceAvailable: bookingOutcome,
+    });
+    if (bookingOutcome) { scoredDims += 1; overallScore = (overallScore ?? 0) + 90; }
+
+    // Conversation handling: call completed without transfer or error.
+    const handledWell = summaryInput.disposition !== "spam_ended" && summaryInput.disposition !== "content_blocked";
+    dimensions.push({
+      dimension: "conversation_handling",
+      score: handledWell ? 80 : null,
+      evidence: handledWell ? "Call completed without spam or content block flags" : "Call has negative disposition flags",
+      evidenceAvailable: true,
+    });
+    scoredDims += 1;
+    overallScore = (overallScore ?? 0) + 80;
+
+    // Closing quality: whether the call has an ended timestamp and a summary.
+    const hasEnded = summaryInput.disposition !== null;
+    dimensions.push({
+      dimension: "closing_quality",
+      score: hasEnded ? 75 : null,
+      evidence: hasEnded ? "Call has a recorded disposition/end reason" : "Call lacks a clear ending",
+      evidenceAvailable: hasEnded,
+    });
+    if (hasEnded) { scoredDims += 1; overallScore = (overallScore ?? 0) + 75; }
+
+    const finalScore = scoredDims > 0 ? Math.round(overallScore! / scoredDims) : null;
+
+    await persistCallEvaluation(dependencies.domain, {
+      userId: "system",
+      businessId: input.businessId,
+      callId: input.callId,
+      dimensions,
+      overallScore: finalScore,
+      evidenceAvailable: dimensions.some((d) => d.evidenceAvailable),
+      source: "ai",
+    });
+
+    await recordAiGenerationEvent(dependencies.domain, {
+      ...dependencies.callSummarizer.modelId,
+      businessId: input.businessId,
+      operation: "call.analyze",
+      callId: input.callId,
+      conversationId: summaryInput.conversationId,
+      latencyMs: performance.now() - startedAt,
+    }).catch(() => undefined);
+
+    return { status: "completed", entityId: input.callId };
+  } catch (error) {
+    const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    await markCallEvaluationFailed(dependencies.domain, {
+      userId: "system",
+      businessId: input.businessId,
+      callId: input.callId,
+      error: timedOut ? "generation_timeout" : "generation_failed",
+    }).catch(() => undefined);
+    return { status: "completed", entityId: input.callId };
   }
 }
 

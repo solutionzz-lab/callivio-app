@@ -133,8 +133,6 @@ describe("moved routes", () => {
   }
 
   it.each([
-    ["/calls", "/inbox?channel=phone_call"],
-    ["/calls/call-1", "/inbox?call=call-1"],
     ["/messages", "/inbox"],
     ["/agent", "/agents/primary"],
     ["/agent/basic-settings", "/agents/primary"],
@@ -145,7 +143,6 @@ describe("moved routes", () => {
     ["/agent/knowledge", "/business/knowledge"],
     ["/agent/services", "/business/services"],
     ["/agent/employees", "/business/employees"],
-    ["/integrations", "/business/integrations"],
     ["/integrations/webhooks", "/workspace/webhooks"],
     ["/widget", "/agents/primary/channels/widget"],
     ["/settings/widget", "/agents/primary/channels/widget"],

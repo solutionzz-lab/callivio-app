@@ -5,7 +5,7 @@ import { requestJson } from "@/lib/request-json";
 import { useActiveBusiness } from "@/hooks/use-active-business";
 import { useStepNavigation } from "@/lib/use-step-navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { normalizeRuntimeLocale } from "@Callivio/shared";
+import { BUSINESS_TYPES, isBusinessType, normalizeRuntimeLocale } from "@Callivio/shared";
 import { Building2, LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTelemetry } from "@/components/product-analytics";
 import { recordPendingOnboardingBusiness } from "@/lib/onboarding-analytics";
 
@@ -26,6 +27,7 @@ export function OnboardingBusinessSurface({ createNew = false }: { createNew?: b
   const queryClient = useQueryClient();
   // Hydration resets the field, so keep what someone typed before the page finished loading.
   const [name, setName] = useState(() => typeof document === "undefined" ? "" : (document.getElementById("onboarding-business-name") as HTMLInputElement | null)?.value ?? "");
+  const [businessType, setBusinessType] = useState("service_company");
   const [error, setError] = useState<string | null>(null);
   const { businesses, business: existing } = useActiveBusiness();
   const create = useMutation({
@@ -34,7 +36,7 @@ export function OnboardingBusinessSurface({ createNew = false }: { createNew?: b
       body: JSON.stringify({
         name: name.trim(),
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
-        businessType: "service_company",
+        businessType,
         referralCode: getStoredAffiliateReferralCode(),
         // A starting point until the website's language, or the owner's answer, replaces it.
         browserLocale: normalizeRuntimeLocale(navigator.language),
@@ -51,14 +53,17 @@ export function OnboardingBusinessSurface({ createNew = false }: { createNew?: b
   });
   useEffect(() => { prefetch("/onboarding/website"); }, [prefetch]);
   useEffect(() => {
-    if (existing && !createNew) setName(existing.name);
+    if (existing && !createNew) {
+      setName(existing.name);
+      if (isBusinessType(existing.businessType)) setBusinessType(existing.businessType);
+    }
   }, [createNew, existing]);
   const update = useMutation({
     mutationFn: async () => {
       const businessId = encodeURIComponent(existing!.businessId);
       await requestJson(`/api/businesses?businessId=${businessId}`, {
         method: "PATCH",
-        body: JSON.stringify({ name: name.trim() }),
+        body: JSON.stringify({ name: name.trim(), businessType }),
       });
       // A claimed prospect demo starts on this step, unlike a new signup. The
       // website step redirects back here until the stage moves on, and the
@@ -101,6 +106,14 @@ export function OnboardingBusinessSurface({ createNew = false }: { createNew?: b
             <Input autoComplete="organization" autoFocus className="pl-9" id="onboarding-business-name" onChange={(event) => setName(event.target.value)} placeholder={t("businessName.placeholder")} required type="text" value={name} />
             {businesses.isLoading ? <Skeleton aria-hidden="true" className="absolute inset-0 h-10 w-full rounded-xl" /> : null}
           </div>
+        </Field>
+        <Field aria-busy={businesses.isLoading || undefined}>
+          <FieldLabel htmlFor="onboarding-business-type">{t("businessSetup.businessType")}</FieldLabel>
+          <Select items={BUSINESS_TYPES.map((type) => ({ value: type.id, label: t(`businessSetup.businessTypes.${type.id}`) }))} onValueChange={(value) => setBusinessType(typeof value === "string" ? value : "service_company")} value={businessType}>
+            <SelectTrigger className="w-full" id="onboarding-business-type"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectGroup>{BUSINESS_TYPES.map((type) => <SelectItem key={type.id} value={type.id}>{t(`businessSetup.businessTypes.${type.id}`)}</SelectItem>)}</SelectGroup></SelectContent>
+          </Select>
+          <p className="type-caption text-muted-foreground">{t("businessSetup.businessTypeHint")}</p>
         </Field>
         {error || businesses.isError ? <FieldError>{error ?? t("businessName.unavailable")}</FieldError> : null}
         <Button className="mt-2 w-full" disabled={businesses.isLoading || create.isPending || update.isPending || navigating || name.trim().length === 0} type="submit">{create.isPending || update.isPending || navigating ? <><LoaderCircle className="size-4 animate-spin" />{t("businessName.submitting")}</> : t("businessName.continue")}</Button>

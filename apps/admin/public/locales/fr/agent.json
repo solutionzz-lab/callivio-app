@@ -10,11 +10,69 @@
       "description": "Message d'accueil et paramètres de transfert de votre agent."
     },
     "knowledge": {
-      "selection": {"select": "Sélectionner", "count_one": "{{count}} sélectionnée", "count_other": "{{count}} sélectionnées", "selectAll": "Tout sélectionner", "selectRow": "Sélectionner {{title}}", "cancel": "Annuler", "count_many": "{{count}} sélectionnées"},
-      "batch": {"delete": "Supprimer", "disable": "Désactiver", "enable": "Activer", "reimport": "Réimporter", "agentDisable": "Désactiver pour cet agent", "agentEnable": "Activer", "deleteTitle_one": "Supprimer cette source ?", "deleteTitle_other": "Supprimer {{count}} sources ?", "deleteDescription": "Vous ne pourrez pas annuler.", "done": {"delete_one": "Source supprimée.", "delete_other": "{{count}} sources supprimées.", "disable_one": "Source désactivée.", "disable_other": "{{count}} sources désactivées.", "enable_one": "Source activée.", "enable_other": "{{count}} sources activées.", "reimport_one": "Réimportation lancée.", "reimport_other": "Réimportation lancée pour {{count}} sites.", "delete_many": "{{count}} sources supprimées.", "disable_many": "{{count}} sources désactivées.", "enable_many": "{{count}} sources activées.", "reimport_many": "Réimportation lancée pour {{count}} sites."}, "deleteTitle_many": "Supprimer {{count}} sources ?"},
-      "website": {"pages_one": "{{count}} page", "pages_other": "{{count}} pages", "pagesOff_one": "{{count}} désactivée", "pagesOff_other": "{{count}} désactivées", "pages_many": "{{count}} pages", "pagesOff_many": "{{count}} désactivées"},
-      "pagesDialog": {"title": "Site web", "listLabel": "Pages", "usePage": "Utiliser {{title}}", "remove": "Retirer {{title}}", "removeAddress": "Supprimez le site pour retirer sa page d'adresse.", "removeConfirm": "Retirer", "removeTitle": "Retirer {{title}} ?", "removeDescription": "Une réimportation peut la ramener.", "offForBusiness": "Désactivée pour tous les agents"},
-      "agent": {"ownTitle": "Cet agent seulement", "sharedTitle": "Partagées avec tous les agents", "ownEmpty": "Rien d'ajouté pour cet agent.", "sharedEmpty": "Aucune connaissance partagée.", "manageShared": "Gérer les connaissances partagées", "toggleHeading": "Cet agent", "useSource": "Utiliser {{title}} pour cet agent"},
+      "selection": {
+        "select": "Sélectionner",
+        "count_one": "{{count}} sélectionnée",
+        "count_other": "{{count}} sélectionnées",
+        "selectAll": "Tout sélectionner",
+        "selectRow": "Sélectionner {{title}}",
+        "cancel": "Annuler",
+        "count_many": "{{count}} sélectionnées"
+      },
+      "batch": {
+        "delete": "Supprimer",
+        "disable": "Désactiver",
+        "enable": "Activer",
+        "reimport": "Réimporter",
+        "agentDisable": "Désactiver pour cet agent",
+        "agentEnable": "Activer",
+        "deleteTitle_one": "Supprimer cette source ?",
+        "deleteTitle_other": "Supprimer {{count}} sources ?",
+        "deleteDescription": "Vous ne pourrez pas annuler.",
+        "done": {
+          "delete_one": "Source supprimée.",
+          "delete_other": "{{count}} sources supprimées.",
+          "disable_one": "Source désactivée.",
+          "disable_other": "{{count}} sources désactivées.",
+          "enable_one": "Source activée.",
+          "enable_other": "{{count}} sources activées.",
+          "reimport_one": "Réimportation lancée.",
+          "reimport_other": "Réimportation lancée pour {{count}} sites.",
+          "delete_many": "{{count}} sources supprimées.",
+          "disable_many": "{{count}} sources désactivées.",
+          "enable_many": "{{count}} sources activées.",
+          "reimport_many": "Réimportation lancée pour {{count}} sites."
+        },
+        "deleteTitle_many": "Supprimer {{count}} sources ?"
+      },
+      "website": {
+        "pages_one": "{{count}} page",
+        "pages_other": "{{count}} pages",
+        "pagesOff_one": "{{count}} désactivée",
+        "pagesOff_other": "{{count}} désactivées",
+        "pages_many": "{{count}} pages",
+        "pagesOff_many": "{{count}} désactivées"
+      },
+      "pagesDialog": {
+        "title": "Site web",
+        "listLabel": "Pages",
+        "usePage": "Utiliser {{title}}",
+        "remove": "Retirer {{title}}",
+        "removeAddress": "Supprimez le site pour retirer sa page d'adresse.",
+        "removeConfirm": "Retirer",
+        "removeTitle": "Retirer {{title}} ?",
+        "removeDescription": "Une réimportation peut la ramener.",
+        "offForBusiness": "Désactivée pour tous les agents"
+      },
+      "agent": {
+        "ownTitle": "Cet agent seulement",
+        "sharedTitle": "Partagées avec tous les agents",
+        "ownEmpty": "Rien d'ajouté pour cet agent.",
+        "sharedEmpty": "Aucune connaissance partagée.",
+        "manageShared": "Gérer les connaissances partagées",
+        "toggleHeading": "Cet agent",
+        "useSource": "Utiliser {{title}} pour cet agent"
+      },
       "title": "Connaissances",
       "description": "Informations et directives que votre agent utilise pour répondre aux questions.",
       "listTitle": "Base de connaissances",
@@ -25,10 +83,24 @@
         "text": "Texte"
       },
       "editKnowledge": "Modifier les connaissances",
-      "deleteWebsite": { "action": "Tout supprimer", "title": "Supprimer toutes les pages de ce site ?", "description": "Toutes les pages importées depuis {{host}} seront définitivement supprimées.", "deleted": "Toutes les pages de {{host}} ont été supprimées." },
-      "toast": { "added": "Connaissance ajoutée.", "updated": "Connaissance mise à jour.", "uploaded": "Document importé. Il sera bientôt prêt.", "deleted": "Connaissance supprimée.", "enabled": "Connaissance activée.", "disabled": "Connaissance désactivée." },
+      "deleteWebsite": {
+        "action": "Tout supprimer",
+        "title": "Supprimer toutes les pages de ce site ?",
+        "description": "Toutes les pages importées depuis {{host}} seront définitivement supprimées.",
+        "deleted": "Toutes les pages de {{host}} ont été supprimées."
+      },
+      "toast": {
+        "added": "Connaissance ajoutée.",
+        "updated": "Connaissance mise à jour.",
+        "uploaded": "Document importé. Il sera bientôt prêt.",
+        "deleted": "Connaissance supprimée.",
+        "enabled": "Connaissance activée.",
+        "disabled": "Connaissance désactivée."
+      },
       "uploadDocument": "Téléverser un document",
-      "websiteImport": { "inShared": "Ce site web est déjà dans vos connaissances partagées. Désactivez-le pour les agents qui ne doivent pas s'en servir.", "inAgent": "Ce site web est déjà dans les connaissances de {{name}}.",
+      "websiteImport": {
+        "inShared": "Ce site web est déjà dans vos connaissances partagées. Désactivez-le pour les agents qui ne doivent pas s'en servir.",
+        "inAgent": "Ce site web est déjà dans les connaissances de {{name}}.",
         "badge": "Site web",
         "title": "Importer un site web",
         "description": "Explorez les pages publiques de votre site web pour que votre agent puisse les utiliser comme connaissances.",
@@ -100,7 +172,50 @@
           "label": "Mots-clés",
           "placeholder": "Horaires, adresse",
           "hint": "Facultatif. Mots-clés séparés par des virgules pour catégoriser cette information."
+        },
+        "category": {
+          "label": "Catégorie",
+          "hint": "Facultatif. Permet d’organiser les FAQ.",
+          "none": "Aucune catégorie",
+          "general": "Informations générales",
+          "services": "Services",
+          "pricing": "Tarifs",
+          "appointments": "Rendez-vous",
+          "cancellation": "Politique d’annulation",
+          "hours": "Horaires",
+          "location": "Emplacement",
+          "payments": "Paiements",
+          "support": "Assistance client"
         }
+      },
+      "overview": {
+        "overviewTitle": "Vue d’ensemble des connaissances",
+        "totalSources": "Sources de connaissances",
+        "indexed": "Indexées",
+        "processing": "En cours",
+        "failed": "En échec",
+        "lastSync": "Dernière synchronisation réussie",
+        "embeddingHealth": "Santé des embeddings",
+        "noSync": "Pas encore",
+        "search": "Rechercher",
+        "allTypes": "Tous les types",
+        "allStatuses": "Tous les statuts",
+        "typeWebsite": "Site web",
+        "typeFile": "Document",
+        "typeText": "FAQ / texte",
+        "statusReady": "Indexée",
+        "statusProcessing": "En cours",
+        "statusFailed": "Échec",
+        "testTitle": "Tester la récupération",
+        "testDescription": "Voyez les passages que le réceptionniste IA utiliserait. Aucune réponse client n’est générée.",
+        "testPlaceholder": "ex. À quelle heure fermez-vous le samedi ?",
+        "testSubmit": "Rechercher",
+        "testFound": "Passages pertinents",
+        "testEmpty": "Aucune information pertinente trouvée pour cette entreprise.",
+        "testLatency": "Temps de récupération",
+        "businessInfoTitle": "Informations de l’entreprise",
+        "businessInfoDescription": "Services, horaires, prix et politiques se trouvent dans les paramètres de l’entreprise.",
+        "businessInfoAction": "Gérer les informations"
       }
     },
     "services": {
@@ -211,7 +326,36 @@
         }
       },
       "deleteTitle": "Supprimer le service ?",
-      "deleteDescription": "Votre agent ne le proposera plus. Les rendez-vous passés l'affichent toujours."
+      "deleteDescription": "Votre agent ne le proposera plus. Les rendez-vous passés l'affichent toujours.",
+      "management": {
+        "search": "Rechercher des services",
+        "allCategories": "Toutes les catégories",
+        "allStatuses": "Tous les statuts",
+        "category": "Catégorie",
+        "categoryHint": "Facultatif. Permet de regrouper les services.",
+        "noCategory": "Aucune catégorie",
+        "statusActive": "Actif",
+        "statusInactive": "Inactif",
+        "categories": {
+          "general": "Général",
+          "beauty": "Beauté",
+          "hair": "Cheveux",
+          "wellness": "Bien-être",
+          "health": "Santé",
+          "fitness": "Fitness",
+          "home_services": "Services à domicile",
+          "professional": "Professionnel",
+          "other": "Autre"
+        },
+        "confirm": "Confirmer",
+        "confirmDescription": "Marquer ce rendez-vous en attente comme confirmé.",
+        "completed": "Marquer terminé",
+        "completedDescription": "Marquer ce rendez-vous comme terminé.",
+        "noShow": "Marquer absent",
+        "noShowDescription": "Marquer que le client ne s’est pas présenté.",
+        "statusUpdated": "Statut du rendez-vous mis à jour",
+        "statusFailed": "Impossible de mettre à jour le statut."
+      }
     },
     "employees": {
       "title": "Employés",
@@ -408,9 +552,15 @@
       }
     }
   },
-  "identity": { "title": "Nom, accueil et voix" },
-  "transfers": { "title": "Transferts" },
-  "businessDetails": { "title": "Détails de l'entreprise" },
+  "identity": {
+    "title": "Nom, accueil et voix"
+  },
+  "transfers": {
+    "title": "Transferts"
+  },
+  "businessDetails": {
+    "title": "Détails de l'entreprise"
+  },
   "staffFirst": {
     "title": "Le personnel répond d'abord",
     "save": "Enregistrer le personnel répond d'abord",
@@ -550,7 +700,13 @@
     "closesAt": "Heure de fermeture du {{day}}",
     "addWindow": "Ajouter des heures",
     "removeWindow": "Retirer ces heures",
-    "picker": { "hours": "Heures", "minutes": "Minutes", "period": "AM ou PM", "hoursTitle": "HH", "minutesTitle": "MM" },
+    "picker": {
+      "hours": "Heures",
+      "minutes": "Minutes",
+      "period": "AM ou PM",
+      "hoursTitle": "HH",
+      "minutesTitle": "MM"
+    },
     "save": "Enregistrer les heures",
     "invalid": "Vérifiez le {{day}} : chaque fermeture doit suivre son ouverture, sans chevauchement.",
     "edit": "Modifier",
@@ -573,5 +729,19 @@
       "far": "La fermeture en surbrillance se termine dans plus de deux ans. Modifiez ses dates.",
       "overlap": "La fermeture en surbrillance chevauche une autre fermeture. Modifiez ses dates."
     }
+  },
+  "setup": {
+    "title": "Configuration du réceptionniste",
+    "description": "Suivez ces étapes pour préparer votre réceptionniste IA.",
+    "basic": "Informations de base",
+    "personality": "Personnalité et communication",
+    "voice": "Voix et langue",
+    "greeting": "Message d’accueil",
+    "knowledge": "Connaissances de l’entreprise",
+    "handling": "Gestion des appels",
+    "test": "Tester le réceptionniste",
+    "done": "Terminé",
+    "todo": "À faire",
+    "open": "Ouvrir"
   }
 }

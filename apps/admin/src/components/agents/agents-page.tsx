@@ -5,14 +5,19 @@ import { ChevronRight, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { HeaderButtonSkeleton, HiddenTextSkeleton } from "@/components/loading-skeletons";
+import { TestCallButton } from "@/components/navigation/test-call-button";
+import { voiceName } from "@/components/voice-dialog";
+import { useActiveBusiness } from "@/hooks/use-active-business";
 import { PageHeader } from "@/components/page-header";
 import { useUpgradePlanDialogOpener } from "@/components/upgrade-plan-dialog-context";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useManagedBusiness } from "@/hooks/use-agent-settings";
 import { useAgents } from "@/hooks/use-agents";
 import { agentHref } from "@/lib/agent-pages";
+import { formatDateTime } from "@/lib/locale";
 import { AddAgentDialog } from "./add-agent-dialog";
 import { AgentAvatar, AgentStatusBadges, useChannelCounts } from "./agent-badges";
 
@@ -34,7 +39,8 @@ export function AgentsListSkeleton({ defaultLabel }: { defaultLabel: string }) {
 
 /** Every agent in the workspace, with its channels and whether it's the default or paused. */
 export function AgentsPage() {
-  const { t } = useTranslation("nav");
+  const { t, i18n } = useTranslation("nav");
+  const { business } = useActiveBusiness();
   const { agents, loading, primary } = useAgents();
   const { canManage } = useManagedBusiness();
   const openUpgrade = useUpgradePlanDialogOpener();
@@ -52,8 +58,16 @@ export function AgentsPage() {
               <ItemContent>
                 <ItemTitle><Link className="truncate after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-background" href={agentHref(agent.id)}>{agent.name}</Link><AgentStatusBadges agent={agent} /></ItemTitle>
                 <ItemDescription>{channelCounts(agent)}</ItemDescription>
+                <ItemDescription className="flex flex-wrap items-center gap-x-3 gap-y-1 type-caption">
+                  <span>{t("agents.voice")}: {agent.voice ? voiceName(agent.voice as Parameters<typeof voiceName>[0]) : "—"}</span>
+                  <span>{t("agents.language")}: {business?.defaultLocale ?? "—"}</span>
+                  <span>{t("agents.updated")}: {formatDateTime(agent.updatedAt, i18n.language, { dateStyle: "medium" })}</span>
+                  <span>{t("agents.lastCall")}: {agent.lastCallAt ? formatDateTime(agent.lastCallAt, i18n.language, { dateStyle: "medium", timeStyle: "short" }) : t("agents.noCalls")}</span>
+                </ItemDescription>
               </ItemContent>
-              <ItemActions>
+              <ItemActions className="relative z-10">
+                {!agent.paused && !agent.phoneNumbers && !agent.widgetKeys && !agent.instagramAccounts ? <Badge variant="outline">{t("agents.setupRequired")}</Badge> : null}
+                <TestCallButton agentId={agent.id} />
                 {agent.paused && openUpgrade ? <Button className="relative z-10" onClick={openUpgrade} size="sm" type="button" variant="outline">{t("agents.upgrade")}</Button> : null}
                 <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
               </ItemActions>

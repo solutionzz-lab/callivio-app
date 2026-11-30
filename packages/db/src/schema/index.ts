@@ -591,6 +591,8 @@ export const services = pgTable(
     slug: varchar("slug", { length: 120 }).notNull(),
     localizedNames: jsonb("localized_names").$type<Record<string, string>>(),
     description: text("description"),
+    // Stable id from the shared service-category catalog; null means uncategorized.
+    category: varchar("category", { length: 32 }),
     durationMinutes: integer("duration_minutes").notNull(),
     /** In the business currency's smallest unit; null when no price is set. The lower bound for a range. */
     priceMinor: bigint("price_minor", { mode: "number" }),
@@ -841,6 +843,12 @@ export const contacts = pgTable(
     // When the opt-in confirmation went out for the current yes to texts. Null until it does.
     smsOptInConfirmedAt: timestamp("sms_opt_in_confirmed_at", { withTimezone: true }),
     operatorBlockedAt: timestamp("operator_blocked_at", { withTimezone: true }),
+    // Optional sales stage; a lead converted to a customer keeps its history.
+    leadStatus: varchar("lead_status", { length: 32 }),
+    followUpAt: timestamp("follow_up_at", { withTimezone: true }),
+    followUpDoneAt: timestamp("follow_up_done_at", { withTimezone: true }),
+    // Archived contacts stay for historical calls and appointments.
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
     // The Instagram-scoped ID of someone who messaged the business on Instagram.
     instagramUserId: text("instagram_user_id"),
     ...legacyId,
@@ -863,6 +871,20 @@ export const contactPasscodes = pgTable(
     ...timestamps,
   },
   (table) => [index("contact_passcodes_business_idx").on(table.businessId)],
+);
+
+/** Internal-only notes. Never included in an agent snapshot or caller-facing tool. */
+export const contactNotes = pgTable(
+  "contact_notes",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    contactId: uuid("contact_id").notNull().references(() => contacts.id, { onDelete: "cascade" }),
+    authorUserId: uuid("author_user_id").references(() => users.id, { onDelete: "set null" }),
+    body: text("body").notNull(),
+    ...timestamps,
+  },
+  (table) => [index("contact_notes_business_contact_idx").on(table.businessId, table.contactId, table.createdAt)],
 );
 
 export const widgetKeys = pgTable(
@@ -1090,6 +1112,52 @@ export const inboxItems = pgTable(
   ],
 );
 
+/** Team metadata for a call or conversation. Customer content stays in the source table. */
+export const inboxConversationStates = pgTable(
+  "inbox_conversation_states",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    channel: varchar("channel", { length: 32 }).notNull(),
+    sourceKey: varchar("source_key", { length: 80 }).notNull(),
+    conversationId: uuid("conversation_id").references(() => conversations.id, { onDelete: "cascade" }),
+    callId: uuid("call_id").references(() => calls.id, { onDelete: "cascade" }),
+    status: varchar("status", { length: 24 }).default("open").notNull(),
+    assigneeUserId: uuid("assignee_user_id").references(() => users.id, { onDelete: "set null" }),
+    unreadCount: integer("unread_count").default(0).notNull(),
+    priority: varchar("priority", { length: 16 }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    lastActivityAt: timestamp("last_activity_at", { withTimezone: true }).defaultNow().notNull(),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}).notNull(),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("inbox_states_business_source_unique").on(table.businessId, table.sourceKey),
+    index("inbox_states_business_status_activity_idx").on(table.businessId, table.status, table.lastActivityAt),
+    index("inbox_states_business_assignee_idx").on(table.businessId, table.assigneeUserId, table.lastActivityAt),
+    index("inbox_states_business_channel_idx").on(table.businessId, table.channel, table.status),
+    index("inbox_states_conversation_idx").on(table.conversationId),
+    index("inbox_states_call_idx").on(table.callId),
+  ],
+);
+
+/** Staff-only timeline entries. Never joined into customer-facing transcripts. */
+export const inboxConversationEvents = pgTable(
+  "inbox_conversation_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    stateId: uuid("state_id").notNull().references(() => inboxConversationStates.id, { onDelete: "cascade" }),
+    kind: varchar("kind", { length: 32 }).notNull(),
+    actorUserId: uuid("actor_user_id").references(() => users.id, { onDelete: "set null" }),
+    body: text("body"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("inbox_events_business_state_created_idx").on(table.businessId, table.stateId, table.createdAt)],
+);
+
 export const transcripts = pgTable(
   "transcripts",
   {
@@ -1108,6 +1176,226 @@ export const transcripts = pgTable(
   (table) => [
     uniqueIndex("transcripts_call_sequence_unique").on(table.callId, table.sequence),
     index("transcripts_business_expires_idx").on(table.businessId, table.expiresAt).where(sql`${table.expiresAt} is not null`),
+  ],
+);
+
+/** Voice Intelligence: call quality evaluation results. One per call + evaluation version. */
+export const callEvaluations = pgTable(
+  "call_evaluations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    callId: uuid("call_id").notNull().references(() => calls.id, { onDelete: "cascade" }),
+    evaluationVersion: varchar("evaluation_version", { length: 32 }).default("voice-intelligence-v1").notNull(),
+    status: varchar("status", { length: 32 }).default("pending").notNull(),
+    source: varchar("source", { length: 32 }).default("ai").notNull(),
+    reviewedByUserId: uuid("reviewed_by_user_id").references(() => users.id, { onDelete: "set null" }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    overallScore: doublePrecision("overall_score"),
+    evidenceAvailable: boolean("evidence_available").default(false).notNull(),
+    processingError: text("processing_error"),
+    startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}).notNull(),
+  },
+  (table) => [
+    uniqueIndex("call_evaluations_call_version_unique").on(table.callId, table.evaluationVersion),
+    index("call_evaluations_business_status_idx").on(table.businessId, table.status),
+    index("call_evaluations_business_call_idx").on(table.businessId, table.callId),
+    index("call_evaluations_reviewed_idx").on(table.reviewedByUserId, table.reviewedAt).where(sql`${table.reviewedByUserId} is not null`),
+  ],
+);
+
+/** Individual evaluation dimension scores within a call evaluation. */
+export const callEvaluationDimensions = pgTable(
+  "call_evaluation_dimensions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    evaluationId: uuid("evaluation_id").notNull().references(() => callEvaluations.id, { onDelete: "cascade" }),
+    dimension: varchar("dimension", { length: 64 }).notNull(),
+    score: doublePrecision("score"),
+    evidence: text("evidence"),
+    evidenceAvailable: boolean("evidence_available").default(false).notNull(),
+    source: varchar("source", { length: 32 }).default("ai").notNull(),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}).notNull(),
+    ...timestamps,
+  },
+  (table) => [
+    index("call_eval_dims_evaluation_idx").on(table.evaluationId),
+    index("call_eval_dims_business_dimension_idx").on(table.businessId, table.dimension),
+  ],
+);
+
+/** Sentiment and intent analysis for a call. */
+export const sentimentIntentAnalyses = pgTable(
+  "sentiment_intent_analyses",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    callId: uuid("call_id").notNull().references(() => calls.id, { onDelete: "cascade" }),
+    sentiment: varchar("sentiment", { length: 32 }),
+    sentimentConfidence: doublePrecision("sentiment_confidence"),
+    intent: varchar("intent", { length: 64 }),
+    intentConfidence: doublePrecision("intent_confidence"),
+    source: varchar("source", { length: 32 }).default("ai").notNull(),
+    correctedByUserId: uuid("corrected_by_user_id").references(() => users.id, { onDelete: "set null" }),
+    correctedAt: timestamp("corrected_at", { withTimezone: true }),
+    evidence: text("evidence"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}).notNull(),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("sentiment_intent_call_unique").on(table.callId),
+    index("sentiment_intent_business_call_idx").on(table.businessId, table.callId),
+    index("sentiment_intent_sentiment_idx").on(table.businessId, table.sentiment).where(sql`${table.sentiment} is not null`),
+    index("sentiment_intent_intent_idx").on(table.businessId, table.intent).where(sql`${table.intent} is not null`),
+  ],
+);
+
+/** Knowledge gaps detected from call transcripts. */
+export const knowledgeGaps = pgTable(
+  "knowledge_gaps",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    callId: uuid("call_id").notNull().references(() => calls.id, { onDelete: "cascade" }),
+    topic: varchar("topic", { length: 255 }).notNull(),
+    question: text("question").notNull(),
+    evidence: text("evidence"),
+    occurrenceCount: integer("occurrence_count").default(1).notNull(),
+    reviewStatus: varchar("review_status", { length: 32 }).default("pending").notNull(),
+    reviewedByUserId: uuid("reviewed_by_user_id").references(() => users.id, { onDelete: "set null" }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    knowledgeDocumentId: uuid("knowledge_document_id").references(() => knowledgeDocuments.id, { onDelete: "set null" }),
+    suggestedImprovement: text("suggested_improvement"),
+    firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).defaultNow().notNull(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).defaultNow().notNull(),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}).notNull(),
+  },
+  (table) => [
+    index("knowledge_gaps_business_status_idx").on(table.businessId, table.reviewStatus),
+    index("knowledge_gaps_business_topic_idx").on(table.businessId, table.topic),
+    index("knowledge_gaps_call_id_idx").on(table.callId),
+  ],
+);
+
+/** Improvement recommendations derived from call analysis patterns. */
+export const improvementRecommendations = pgTable(
+  "improvement_recommendations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    callId: uuid("call_id").references(() => calls.id, { onDelete: "set null" }),
+    category: varchar("category", { length: 64 }).notNull(),
+    title: varchar("title", { length: 255 }).notNull(),
+    description: text("description").notNull(),
+    evidence: text("evidence").notNull(),
+    source: varchar("source", { length: 32 }).default("ai").notNull(),
+    status: varchar("status", { length: 32 }).default("open").notNull(),
+    dismissedByUserId: uuid("dismissed_by_user_id").references(() => users.id, { onDelete: "set null" }),
+    dismissedAt: timestamp("dismissed_at", { withTimezone: true }),
+    addressedAt: timestamp("addressed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}).notNull(),
+  },
+  (table) => [
+    index("improvement_recs_business_status_idx").on(table.businessId, table.status),
+    index("improvement_recs_business_category_idx").on(table.businessId, table.category),
+    index("improvement_recs_call_id_idx").on(table.callId),
+  ],
+);
+
+/** Missed-call recovery rules for a business. One row per business. */
+export const callRecoveryRules = pgTable(
+  "call_recovery_rules",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    enabled: boolean("enabled").default(false).notNull(),
+    qualifyDispositions: jsonb("qualify_dispositions").$type<string[]>().default(["missed", "no_answer", "busy", "abandoned", "failed"]).notNull(),
+    followUpChannel: varchar("follow_up_channel", { length: 16 }).default("none").notNull(),
+    waitMinutes: integer("wait_minutes").default(60).notNull(),
+    maxAttempts: integer("max_attempts").default(2).notNull(),
+    retryWindowStartHour: integer("retry_window_start_hour").default(9).notNull(),
+    retryWindowEndHour: integer("retry_window_end_hour").default(17).notNull(),
+    notifyStaff: boolean("notify_staff").default(true).notNull(),
+    templateId: uuid("template_id"),
+    ...timestamps,
+  },
+  (table) => [uniqueIndex("call_recovery_rules_business_unique").on(table.businessId)],
+);
+
+/** Business-specific follow-up message templates, versioned per kind and channel. */
+export const callRecoveryTemplates = pgTable(
+  "call_recovery_templates",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    kind: varchar("kind", { length: 32 }).notNull(),
+    channel: varchar("channel", { length: 16 }).notNull(),
+    body: text("body").notNull(),
+    version: integer("version").default(1).notNull(),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("call_recovery_templates_business_kind_channel_version_unique").on(table.businessId, table.kind, table.channel, table.version),
+    index("call_recovery_templates_business_idx").on(table.businessId, table.kind, table.channel),
+  ],
+);
+
+/** One recovery opportunity per call. References the call; never copies it. */
+export const callRecoveryOpportunities = pgTable(
+  "call_recovery_opportunities",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    callId: uuid("call_id").notNull().references(() => calls.id, { onDelete: "cascade" }),
+    contactId: uuid("contact_id").references(() => contacts.id, { onDelete: "set null" }),
+    callerPhone: varchar("caller_phone", { length: 32 }),
+    category: varchar("category", { length: 32 }).notNull(),
+    source: varchar("source", { length: 16 }).default("provider").notNull(),
+    confidence: integer("confidence"),
+    status: varchar("status", { length: 24 }).default("new").notNull(),
+    priority: varchar("priority", { length: 16 }).default("normal").notNull(),
+    priorityReason: text("priority_reason"),
+    assigneeUserId: uuid("assignee_user_id").references(() => users.id, { onDelete: "set null" }),
+    detectedAt: timestamp("detected_at", { withTimezone: true }).defaultNow().notNull(),
+    lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true }),
+    nextActionAt: timestamp("next_action_at", { withTimezone: true }),
+    attempts: integer("attempts").default(0).notNull(),
+    recoveredAppointmentId: uuid("recovered_appointment_id").references(() => appointments.id, { onDelete: "set null" }),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}).notNull(),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("call_recovery_opportunities_business_call_unique").on(table.businessId, table.callId),
+    index("call_recovery_opportunities_business_status_idx").on(table.businessId, table.status, table.detectedAt),
+    index("call_recovery_opportunities_business_assignee_idx").on(table.businessId, table.assigneeUserId, table.detectedAt),
+    index("call_recovery_opportunities_due_idx").on(table.nextActionAt).where(sql`${table.nextActionAt} is not null`),
+  ],
+);
+
+/** Each follow-up attempt on an opportunity. Delivery comes from the provider. */
+export const callRecoveryAttempts = pgTable(
+  "call_recovery_attempts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    opportunityId: uuid("opportunity_id").notNull().references(() => callRecoveryOpportunities.id, { onDelete: "cascade" }),
+    channel: varchar("channel", { length: 16 }).notNull(),
+    outcome: varchar("outcome", { length: 24 }).notNull(),
+    actorUserId: uuid("actor_user_id").references(() => users.id, { onDelete: "set null" }),
+    source: varchar("source", { length: 16 }).default("system").notNull(),
+    body: text("body"),
+    providerStatus: varchar("provider_status", { length: 64 }),
+    error: varchar("error", { length: 32 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("call_recovery_attempts_opportunity_idx").on(table.opportunityId, table.createdAt),
+    index("call_recovery_attempts_business_idx").on(table.businessId, table.createdAt),
   ],
 );
 
@@ -1913,6 +2201,293 @@ export const complianceRecords = pgTable(
   (table) => [uniqueIndex("compliance_records_business_kind_unique").on(table.businessId, table.kind)],
 );
 
+/** Public booking page configuration. No private business settings are exposed by this row. */
+export const bookingPages = pgTable(
+  "booking_pages",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    enabled: boolean("enabled").default(false).notNull(),
+    publicName: varchar("public_name", { length: 160 }),
+    publicDescription: text("public_description"),
+    logoObjectId: uuid("logo_object_id").references(() => storageObjects.id, { onDelete: "set null" }),
+    phone: varchar("phone", { length: 32 }),
+    email: text("email"),
+    address: text("address"),
+    websiteUrl: text("website_url"),
+    welcomeHeading: varchar("welcome_heading", { length: 200 }),
+    introText: text("intro_text"),
+    primaryColor: varchar("primary_color", { length: 16 }),
+    accentColor: varchar("accent_color", { length: 16 }),
+    showLogo: boolean("show_logo").default(true).notNull(),
+    advanceDays: integer("advance_days").default(60).notNull(),
+    minimumNoticeMinutes: integer("minimum_notice_minutes").default(120).notNull(),
+    cancellationHours: integer("cancellation_hours").default(24).notNull(),
+    reschedulingHours: integer("rescheduling_hours").default(24).notNull(),
+    requireEmail: boolean("require_email").default(false).notNull(),
+    requirePhone: boolean("require_phone").default(true).notNull(),
+    requireNotes: boolean("require_notes").default(false).notNull(),
+    ...timestamps,
+  },
+  (table) => [uniqueIndex("booking_pages_business_unique").on(table.businessId)],
+);
+
+/** Unguessable, hashed customer access tokens for confirmation and management. */
+export const publicBookingTokens = pgTable(
+  "public_booking_tokens",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    appointmentId: uuid("appointment_id").notNull().references(() => appointments.id, { onDelete: "cascade" }),
+    tokenHash: varchar("token_hash", { length: 128 }).notNull(),
+    kind: varchar("kind", { length: 16 }).notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("public_booking_tokens_business_hash_unique").on(table.businessId, table.tokenHash),
+    uniqueIndex("public_booking_tokens_business_appointment_kind_unique").on(table.businessId, table.appointmentId, table.kind),
+    index("public_booking_tokens_business_idx").on(table.businessId, table.createdAt),
+  ],
+);
+
+/** Customer payments for appointments and services. Separate from CALLIVIO SaaS billing. */
+export const customerPayments = pgTable(
+  "customer_payments",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    appointmentId: uuid("appointment_id").references(() => appointments.id, { onDelete: "cascade" }),
+    contactId: uuid("contact_id").references(() => contacts.id, { onDelete: "set null" }),
+    paymentReference: varchar("payment_reference", { length: 80 }).notNull(),
+    providerTransactionId: varchar("provider_transaction_id", { length: 255 }),
+    provider: varchar("provider", { length: 32 }).notNull(),
+    amountMinor: integer("amount_minor").notNull(),
+    currency: varchar("currency", { length: 8 }).default("usd").notNull(),
+    status: varchar("status", { length: 32 }).default("pending").notNull(),
+    paymentMode: varchar("payment_mode", { length: 32 }).default("full_payment").notNull(),
+    depositAmountMinor: integer("deposit_amount_minor"),
+    depositPercent: integer("deposit_percent"),
+    refundedAmountMinor: integer("refunded_amount_minor").default(0).notNull(),
+    receiptUrl: text("receipt_url"),
+    receiptSentAt: timestamp("receipt_sent_at", { withTimezone: true }),
+    idempotencyKey: varchar("idempotency_key", { length: 255 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }).defaultNow().notNull(),
+    failureReason: varchar("failure_reason", { length: 255 }),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}).notNull(),
+  },
+  (table) => [
+    uniqueIndex("customer_payments_business_reference_unique").on(table.businessId, table.paymentReference),
+    uniqueIndex("customer_payments_business_idempotency_unique").on(table.businessId, table.idempotencyKey),
+    index("customer_payments_business_status_idx").on(table.businessId, table.status, table.createdAt),
+    index("customer_payments_business_appointment_idx").on(table.businessId, table.appointmentId),
+    index("customer_payments_provider_tx_idx").on(table.provider, table.providerTransactionId).where(sql`${table.providerTransactionId} is not null`),
+  ],
+);
+
+/** Refunds of customer payments. */
+export const paymentRefunds = pgTable(
+  "payment_refunds",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    paymentId: uuid("payment_id").notNull().references(() => customerPayments.id, { onDelete: "cascade" }),
+    appointmentId: uuid("appointment_id").references(() => appointments.id, { onDelete: "set null" }),
+    refundReference: varchar("refund_reference", { length: 80 }).notNull(),
+    providerRefundId: varchar("provider_refund_id", { length: 255 }),
+    amountMinor: integer("amount_minor").notNull(),
+    currency: varchar("currency", { length: 8 }).default("usd").notNull(),
+    status: varchar("status", { length: 32 }).default("pending").notNull(),
+    reason: varchar("reason", { length: 255 }),
+    internalReason: text("internal_reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    processedAt: timestamp("processed_at", { withTimezone: true }),
+    idempotencyKey: varchar("idempotency_key", { length: 255 }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("payment_refunds_business_reference_unique").on(table.businessId, table.refundReference),
+    uniqueIndex("payment_refunds_business_idempotency_unique").on(table.businessId, table.idempotencyKey),
+    index("payment_refunds_business_status_idx").on(table.businessId, table.status, table.createdAt),
+    index("payment_refunds_payment_idx").on(table.paymentId),
+  ],
+);
+
+/** Provider webhook events for customer payments, for idempotent processing. */
+export const paymentWebhookEvents = pgTable(
+  "payment_webhook_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    provider: varchar("provider", { length: 32 }).notNull(),
+    eventType: varchar("event_type", { length: 64 }).notNull(),
+    providerEventId: varchar("provider_event_id", { length: 255 }).notNull(),
+    paymentId: uuid("payment_id").references(() => customerPayments.id, { onDelete: "set null" }),
+    receivedAt: timestamp("received_at", { withTimezone: true }).defaultNow().notNull(),
+    processedAt: timestamp("processed_at", { withTimezone: true }),
+    status: varchar("status", { length: 32 }).default("pending").notNull(),
+    error: varchar("error", { length: 255 }),
+    payload: jsonb("payload").$type<Record<string, unknown>>().default({}).notNull(),
+  },
+  (table) => [
+    uniqueIndex("payment_webhook_events_business_provider_event_unique").on(table.businessId, table.provider, table.providerEventId),
+    index("payment_webhook_events_business_received_idx").on(table.businessId, table.receivedAt),
+  ],
+);
+
+/** Payment requirements per service, configured by the business. */
+export const servicePaymentRequirements = pgTable(
+  "service_payment_requirements",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    serviceId: uuid("service_id").notNull().references(() => services.id, { onDelete: "cascade" }),
+    paymentRequired: boolean("payment_required").default(false).notNull(),
+    paymentMode: varchar("payment_mode", { length: 32 }).default("optional").notNull(),
+    depositAmountMinor: integer("deposit_amount_minor"),
+    depositPercent: integer("deposit_percent"),
+    depositRefundable: boolean("deposit_refundable").default(true).notNull(),
+    paymentDueMinutesBefore: integer("payment_due_minutes_before").default(0).notNull(),
+    paymentDeadlineMinutesBefore: integer("payment_deadline_minutes_before"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("service_payment_requirements_business_service_unique").on(table.businessId, table.serviceId)],
+);
+
+/** Backend-observed booking events. No page-view or visitor counts are invented. */
+export const bookingEvents = pgTable(
+  "booking_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    appointmentId: uuid("appointment_id").references(() => appointments.id, { onDelete: "set null" }),
+    eventType: varchar("event_type", { length: 32 }).notNull(),
+    source: varchar("source", { length: 32 }).default("public_booking_page").notNull(),
+    reason: varchar("reason", { length: 64 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("booking_events_business_type_idx").on(table.businessId, table.eventType, table.createdAt)],
+);
+
+export const feedbackRequests = pgTable(
+  "feedback_requests",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    contactId: uuid("contact_id").references(() => contacts.id, { onDelete: "set null" }),
+    interactionType: varchar("interaction_type", { length: 32 }).notNull(),
+    interactionId: uuid("interaction_id"),
+    channel: varchar("channel", { length: 16 }).notNull(),
+    tokenHash: varchar("token_hash", { length: 128 }).notNull(),
+    shortCode: varchar("short_code", { length: 64 }).notNull(),
+    status: varchar("status", { length: 24 }).default("pending").notNull(),
+    providerStatus: varchar("provider_status", { length: 64 }),
+    failureReason: varchar("failure_reason", { length: 64 }),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    respondedAt: timestamp("responded_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("feedback_requests_business_interaction_channel_unique").on(table.businessId, table.interactionType, table.interactionId, table.channel),
+    uniqueIndex("feedback_requests_business_short_code_unique").on(table.businessId, table.shortCode),
+    index("feedback_requests_business_status_idx").on(table.businessId, table.status, table.createdAt),
+    index("feedback_requests_business_contact_idx").on(table.businessId, table.contactId),
+    index("feedback_requests_expiry_idx").on(table.expiresAt).where(sql`${table.status} in ('pending', 'sent')`),
+  ],
+);
+
+/** A submitted customer response. This is private feedback, never a public review. */
+export const feedbackResponses = pgTable(
+  "feedback_responses",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    requestId: uuid("request_id").notNull().references(() => feedbackRequests.id, { onDelete: "cascade" }),
+    contactId: uuid("contact_id").references(() => contacts.id, { onDelete: "set null" }),
+    appointmentId: uuid("appointment_id").references(() => appointments.id, { onDelete: "set null" }),
+    callId: uuid("call_id").references(() => calls.id, { onDelete: "set null" }),
+    serviceId: uuid("service_id").references(() => services.id, { onDelete: "set null" }),
+    rating: integer("rating").notNull(),
+    comment: text("comment"),
+    sentiment: varchar("sentiment", { length: 16 }),
+    sentimentSource: varchar("sentiment_source", { length: 16 }),
+    sentimentConfidence: integer("sentiment_confidence"),
+    classificationStatus: varchar("classification_status", { length: 16 }).default("pending").notNull(),
+    classificationError: varchar("classification_error", { length: 32 }),
+    reviewStatus: varchar("review_status", { length: 16 }).default("new").notNull(),
+    assigneeUserId: uuid("assignee_user_id").references(() => users.id, { onDelete: "set null" }),
+    internalNotes: text("internal_notes"),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }).defaultNow().notNull(),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("feedback_responses_request_unique").on(table.requestId),
+    index("feedback_responses_business_submitted_idx").on(table.businessId, table.submittedAt),
+    index("feedback_responses_business_rating_idx").on(table.businessId, table.rating),
+    index("feedback_responses_business_service_idx").on(table.businessId, table.serviceId),
+    index("feedback_responses_business_review_idx").on(table.businessId, table.reviewStatus),
+  ],
+);
+
+/** Service recovery for an unhappy customer. Never changes the original response. */
+export const serviceRecoveryCases = pgTable(
+  "service_recovery_cases",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    responseId: uuid("response_id").notNull().references(() => feedbackResponses.id, { onDelete: "cascade" }),
+    contactId: uuid("contact_id").references(() => contacts.id, { onDelete: "set null" }),
+    status: varchar("status", { length: 24 }).default("new").notNull(),
+    assigneeUserId: uuid("assignee_user_id").references(() => users.id, { onDelete: "set null" }),
+    resolution: text("resolution"),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("service_recovery_cases_business_response_unique").on(table.businessId, table.responseId),
+    index("service_recovery_cases_business_status_idx").on(table.businessId, table.status, table.createdAt),
+    index("service_recovery_cases_assignee_idx").on(table.businessId, table.assigneeUserId),
+  ],
+);
+
+/** Versioned feedback message templates. */
+export const feedbackTemplates = pgTable(
+  "feedback_templates",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    kind: varchar("kind", { length: 48 }).notNull(),
+    channel: varchar("channel", { length: 16 }).notNull(),
+    body: text("body").notNull(),
+    enabled: boolean("enabled").default(false).notNull(),
+    version: integer("version").default(1).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("feedback_templates_business_kind_channel_version_unique").on(table.businessId, table.kind, table.channel, table.version),
+    index("feedback_templates_business_idx").on(table.businessId, table.kind, table.channel),
+  ],
+);
+
+/** The business's own official public review destination. Never auto-posted. */
+export const publicReviewLinks = pgTable(
+  "public_review_links",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    provider: varchar("provider", { length: 32 }).default("google").notNull(),
+    url: text("url").notNull(),
+    verified: boolean("verified").default(false).notNull(),
+    ...timestamps,
+  },
+  (table) => [uniqueIndex("public_review_links_business_provider_unique").on(table.businessId, table.provider)],
+);
+
 export const feedbackSubmissions = pgTable(
   "feedback_submissions",
   {
@@ -2083,6 +2658,21 @@ export const auditLogs = pgTable(
     ...timestamps,
   },
   (table) => [uniqueIndex("audit_logs_legacy_convex_id_unique").on(table.legacyConvexId), index("audit_logs_business_created_idx").on(table.businessId, table.createdAt), index("audit_logs_entity_idx").on(table.entityType, table.entityId)],
+);
+
+export const privacyRequests = pgTable(
+  "privacy_requests",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    requestedByUserId: uuid("requested_by_user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    kind: varchar("kind", { length: 16 }).notNull(),
+    status: varchar("status", { length: 16 }).default("pending").notNull(),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [index("privacy_requests_business_created_idx").on(table.businessId, table.createdAt)],
 );
 
 export const idempotencyKeys = pgTable(
@@ -2539,6 +3129,7 @@ export const allTenantTables = [
   onboardingNumberClaimEvents,
   agents,
   contacts,
+  contactNotes,
   widgetKeys,
   widgetVisitors,
   smsConsentEvents,
@@ -2574,6 +3165,7 @@ export const allTenantTables = [
   affiliateVoidedSources,
   affiliateCommissions,
   auditLogs,
+  privacyRequests,
   idempotencyKeys,
   providerEvents,
   outboxMessages,
@@ -2622,6 +3214,7 @@ export const schema = {
   onboardingNumberClaimEvents,
   agents,
   contacts,
+  contactNotes,
   widgetKeys,
   widgetVisitors,
   smsConsentEvents,
@@ -2669,6 +3262,7 @@ export const schema = {
   affiliatePayoutItems,
   affiliateCommissions,
   auditLogs,
+  privacyRequests,
   idempotencyKeys,
   providerEvents,
   outboxMessages,

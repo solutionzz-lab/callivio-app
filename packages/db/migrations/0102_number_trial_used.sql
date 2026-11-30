@@ -8,4 +8,4 @@ BEGIN
   RETURN EXISTS (SELECT 1 FROM public.number_trials WHERE status <> 'failed' AND (business_id = target_business_id OR user_id = target_user_id OR verified_phone = (SELECT phone FROM public.users WHERE id = target_user_id AND phone_verified_at IS NOT NULL)));
 END $$;
 REVOKE ALL ON FUNCTION app.number_trial_used(uuid,uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.number_trial_used(uuid,uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.number_trial_used(uuid,uuid) TO "Callivio_app";

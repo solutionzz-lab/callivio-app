@@ -213,5 +213,96 @@
     "saving": "Creating...",
     "saved": "Contact created.",
     "failed": "Couldn't create the contact. Try again."
+  },
+  "crm": {
+    "overview": {
+      "title": "Customer overview",
+      "totalContacts": "Total contacts",
+      "newContacts": "New contacts",
+      "returningCustomers": "Returning customers",
+      "leads": "Open leads",
+      "upcoming": "Upcoming appointments",
+      "recentlyContacted": "Recently contacted",
+      "followUps": "Unresolved follow-ups",
+      "period": "Last {{days}} days"
+    },
+    "tabs": {
+      "contacts": "Customers",
+      "leads": "Leads",
+      "activity": "Contact activity",
+      "segments": "Segments"
+    },
+    "filters": {
+      "search": "Search contacts",
+      "allStages": "All stages",
+      "sort": "Sort",
+      "sortRecent": "Most recent",
+      "sortName": "Name",
+      "sortCreated": "Date added",
+      "sortCalls": "Most calls",
+      "from": "Added after",
+      "to": "Added before",
+      "export": "Export CSV",
+      "exportFailed": "Could not export contacts."
+    },
+    "stages": {
+      "new": "New",
+      "contacted": "Contacted",
+      "interested": "Interested",
+      "converted": "Converted",
+      "not_interested": "Not interested",
+      "unset": "Customer"
+    },
+    "segments": {
+      "new_customers": "New customers",
+      "returning_customers": "Returning customers",
+      "upcoming_appointments": "Upcoming appointments",
+      "no_recent_interaction": "No recent interaction",
+      "leads": "Leads",
+      "cancelled_appointments": "Cancelled appointments",
+      "completed_appointments": "Completed appointments"
+    },
+    "leads": {
+      "title": "Leads",
+      "stage": "Stage",
+      "followUp": "Follow-up date",
+      "markFollowedUp": "Mark followed up",
+      "saveFailed": "Could not save the lead.",
+      "saved": "Lead saved."
+    },
+    "notes": {
+      "title": "Internal notes",
+      "add": "Add note",
+      "placeholder": "Write an internal note. Callers never see this.",
+      "save": "Save note",
+      "saved": "Note saved.",
+      "failed": "Could not save the note.",
+      "empty": "No internal notes yet.",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "private": "Only your team can see this."
+    },
+    "timeline": {
+      "title": "Activity timeline",
+      "empty": "No activity recorded yet.",
+      "call": "Call",
+      "message": "Message",
+      "appointment": "Appointment",
+      "note": "Internal note",
+      "lead": "Lead update"
+    },
+    "stats": {
+      "answered": "Answered calls",
+      "missed": "Missed calls",
+      "aiHandled": "AI-handled calls",
+      "transferred": "Transferred calls",
+      "upcoming": "Upcoming appointments",
+      "cancelled": "Cancelled appointments",
+      "completed": "Completed appointments"
+    },
+    "archived": "Archived",
+    "restore": "Restore contact",
+    "restored": "Contact restored.",
+    "detailTab": "CRM"
   }
 }

@@ -27,7 +27,7 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.list_open_live_call_businesses(timestamptz, timestamptz) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.list_open_live_call_businesses(timestamptz, timestamptz) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.list_open_live_call_businesses(timestamptz, timestamptz) TO "Callivio_worker";
 
 -- A business is active when it has an active member and either finished
 -- onboarding or, in the last 30 days, had a call, a message, or a member who
@@ -61,9 +61,9 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.list_scheduler_businesses() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.list_scheduler_businesses() TO Callivio_dispatcher;
+GRANT EXECUTE ON FUNCTION app.list_scheduler_businesses() TO "Callivio_dispatcher";
 
 -- 0081 let the dispatcher read memberships for the same listing. The function
 -- above replaces that, so take the access back.
 DROP POLICY IF EXISTS business_memberships_dispatcher_select ON public.business_memberships;
-REVOKE SELECT (business_id, status) ON public.business_memberships FROM Callivio_dispatcher;
+REVOKE SELECT (business_id, status) ON public.business_memberships FROM "Callivio_dispatcher";

@@ -19,12 +19,12 @@ beforeEach(() => {
 describe("GET /api/inbox", () => {
   it("lists the business's inbox with no filter", async () => {
     expect(await (await get()).json()).toEqual({ items: [], nextCursor: null, agents: [], instagramOffered: false });
-    expect(domain.listInboxItems).toHaveBeenCalledWith(expect.anything(), { userId: "user", businessId: "business" });
+    expect(domain.listInboxItems).toHaveBeenCalledWith(expect.anything(), { userId: "user", businessId: "business", unread: undefined, from: undefined, to: undefined });
   });
 
   it("passes the channel, agent, search, cursor and page size on", async () => {
     await get(`?channel=instagram&agentId=${AGENT}&search=late&cursor=abc&limit=20`);
-    expect(domain.listInboxItems).toHaveBeenCalledWith(expect.anything(), { userId: "user", businessId: "business", channel: "instagram", agentId: AGENT, search: "late", cursor: "abc", limit: 20 });
+    expect(domain.listInboxItems).toHaveBeenCalledWith(expect.anything(), { userId: "user", businessId: "business", channel: "instagram", agentId: AGENT, search: "late", cursor: "abc", limit: 20, unread: undefined, from: undefined, to: undefined });
   });
 
   it("refuses an unknown channel, an agent that isn't a UUID and a page past the limit", async () => {
@@ -32,6 +32,11 @@ describe("GET /api/inbox", () => {
       expect((await get(query)).status, query).toBe(400);
     }
     expect(domain.listInboxItems).not.toHaveBeenCalled();
+  });
+
+  it("passes the Inbox views, search, assignee, unread and date range on", async () => {
+    await get(`?view=waiting_for_staff&status=open&assigneeId=${AGENT}&unread=true&from=2030-01-01T00%3A00%3A00.000Z&to=2030-01-31T00%3A00%3A00.000Z`);
+    expect(domain.listInboxItems).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ view: "waiting_for_staff", status: "open", assigneeId: AGENT, unread: true, from: new Date("2030-01-01T00:00:00.000Z"), to: new Date("2030-01-31T00:00:00.000Z") }));
   });
 
   it("passes a bad cursor's refusal on", async () => {

@@ -28,4 +28,4 @@ AS $$
   END
 $$;
 REVOKE ALL ON FUNCTION app.default_agent_name(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.default_agent_name(text) TO Callivio_app, Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.default_agent_name(text) TO "Callivio_app", "Callivio_worker";

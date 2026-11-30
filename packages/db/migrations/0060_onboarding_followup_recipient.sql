@@ -40,4 +40,4 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.resolve_onboarding_followup_recipient(uuid, timestamptz) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_onboarding_followup_recipient(uuid, timestamptz) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.resolve_onboarding_followup_recipient(uuid, timestamptz) TO "Callivio_worker";

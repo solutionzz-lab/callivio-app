@@ -3,6 +3,7 @@
 import { AgentHandlingSection } from "@/components/agent-handling-section";
 import { AgentIdentitySection } from "@/components/agent-identity-section";
 import { ChannelsSection } from "@/components/agents/channels-section";
+import { ReceptionistSetupGuide } from "@/components/agents/receptionist-setup-guide";
 import { useManagedBusiness } from "@/hooks/use-agent-settings";
 
 // The pages under /agents/[agentId]. Each takes the agent's ID from its route.
@@ -12,6 +13,7 @@ export function AgentSettingsPage({ agentId }: { agentId: string }) {
   const { businessId, canManage } = useManagedBusiness();
   return (
     <div className="flex w-full flex-col gap-8">
+      <ReceptionistSetupGuide businessId={businessId} agentId={agentId} />
       <AgentIdentitySection agentId={agentId} businessId={businessId} canManage={canManage} />
       <AgentHandlingSection agentId={agentId} businessId={businessId} canManage={canManage} />
     </div>

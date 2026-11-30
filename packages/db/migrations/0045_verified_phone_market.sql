@@ -15,4 +15,4 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, app
   ORDER BY v.approved_at DESC LIMIT 1
 $$;
 REVOKE ALL ON FUNCTION app.resolve_verified_phone_market(uuid,uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_verified_phone_market(uuid,uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.resolve_verified_phone_market(uuid,uuid) TO "Callivio_app";

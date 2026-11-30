@@ -49,7 +49,7 @@ describe("call detail loading state", () => {
     renderCall({ detail: true });
     expect(skeletons()).toBe(0);
     expect(screen.getByRole("heading", { level: 1, name: "Ada Lovelace" })).toBeTruthy();
-    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["detail.tabs.details", "detail.tabs.transcript", "detail.tabs.recording"]);
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["detail.tabs.details", "detail.tabs.summary", "detail.tabs.transcript", "detail.tabs.recording"]);
     expect(screen.getByRole("tab", { name: "detail.tabs.details", selected: true })).toBeTruthy();
   });
 });

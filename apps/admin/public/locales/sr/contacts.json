@@ -214,5 +214,96 @@
     "saving": "Pravljenje...",
     "saved": "Kontakt je napravljen.",
     "failed": "Kontakt nije napravljen. Pokušajte ponovo."
+  },
+  "crm": {
+    "overview": {
+      "title": "Pregled korisnika",
+      "totalContacts": "Ukupno kontakata",
+      "newContacts": "Novi kontakti",
+      "returningCustomers": "Povratni korisnici",
+      "leads": "Otvoreni leadovi",
+      "upcoming": "Predstojeći termini",
+      "recentlyContacted": "Nedavno kontaktirani",
+      "followUps": "Nezavršena praćenja",
+      "period": "Poslednjih {{days}} dana"
+    },
+    "tabs": {
+      "contacts": "Korisnici",
+      "leads": "Leadovi",
+      "activity": "Aktivnost kontakata",
+      "segments": "Segmenti"
+    },
+    "filters": {
+      "search": "Pretraži kontakte",
+      "allStages": "Sve faze",
+      "sort": "Sortiraj",
+      "sortRecent": "Najnoviji",
+      "sortName": "Ime",
+      "sortCreated": "Datum dodavanja",
+      "sortCalls": "Najviše poziva",
+      "from": "Dodato posle",
+      "to": "Dodato pre",
+      "export": "Izvezi CSV",
+      "exportFailed": "Neuspešan izvoz kontakata."
+    },
+    "stages": {
+      "new": "Novi",
+      "contacted": "Kontaktiran",
+      "interested": "Zainteresovan",
+      "converted": "Konvertovan",
+      "not_interested": "Nije zainteresovan",
+      "unset": "Korisnik"
+    },
+    "segments": {
+      "new_customers": "Novi korisnici",
+      "returning_customers": "Povratni korisnici",
+      "upcoming_appointments": "Predstojeći termini",
+      "no_recent_interaction": "Bez nedavne aktivnosti",
+      "leads": "Leadovi",
+      "cancelled_appointments": "Otkazani termini",
+      "completed_appointments": "Završeni termini"
+    },
+    "leads": {
+      "title": "Leadovi",
+      "stage": "Faza",
+      "followUp": "Datum praćenja",
+      "markFollowedUp": "Označi kao praćeno",
+      "saveFailed": "Neuspešno čuvanje leada.",
+      "saved": "Lead je sačuvan."
+    },
+    "notes": {
+      "title": "Interne beleške",
+      "add": "Dodaj belešku",
+      "placeholder": "Napišite internu belešku. Pozivaoci je nikad ne vide.",
+      "save": "Sačuvaj belešku",
+      "saved": "Beleška je sačuvana.",
+      "failed": "Neuspešno čuvanje beleške.",
+      "empty": "Još nema internih beleški.",
+      "edit": "Uredi",
+      "cancel": "Otkaži",
+      "private": "Samo vaš tim može da je vidi."
+    },
+    "timeline": {
+      "title": "Vremenska linija",
+      "empty": "Još nema zabeležene aktivnosti.",
+      "call": "Poziv",
+      "message": "Poruka",
+      "appointment": "Termin",
+      "note": "Interna beleška",
+      "lead": "Ažuriranje leada"
+    },
+    "stats": {
+      "answered": "Pozvani pozivi",
+      "missed": "Propusteni pozivi",
+      "aiHandled": "Pozivi koje je vodila AI",
+      "transferred": "Preneti pozivi",
+      "upcoming": "Predstojeći termini",
+      "cancelled": "Otkazani termini",
+      "completed": "Završeni termini"
+    },
+    "archived": "Arhivirano",
+    "restore": "Vrati kontakt",
+    "restored": "Kontakt je vraćen.",
+    "detailTab": "CRM"
   }
 }

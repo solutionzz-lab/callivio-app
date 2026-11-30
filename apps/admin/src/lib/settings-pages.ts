@@ -21,6 +21,7 @@ export type SettingsPage = {
 
 export const ACCOUNT_PAGES: readonly SettingsPage[] = [
   { href: "/account", titleKey: "settingsPages.profile" },
+  { href: "/security", titleKey: "settingsPages.security" },
   { href: "/account/appearance", titleKey: "settingsPages.appearance" },
   { href: "/account/notifications", titleKey: "settingsPages.notifications" },
 ];
@@ -31,11 +32,18 @@ export const BUSINESS_PAGES: readonly SettingsPage[] = [
   { href: "/business/services", titleKey: "settingsPages.services" },
   { href: "/business/employees", titleKey: "settingsPages.employees" },
   { href: "/business/integrations", titleKey: "settingsPages.connections" },
+  { href: "/business/chat-widget", titleKey: "settingsPages.chatWidget" },
 ];
 
 export const WORKSPACE_PAGES: readonly SettingsPage[] = [
   { href: "/workspace/team", titleKey: "settingsPages.team" },
+  { href: "/integrations", titleKey: "settingsPages.integrationsHub" },
+  { href: "/team", titleKey: "settingsPages.teamManagement" },
   { href: "/workspace/usage", titleKey: "settingsPages.usage" },
+  { href: "/notifications", titleKey: "settingsPages.notificationCenter" },
+  { href: "/communication-log", titleKey: "settingsPages.communicationLog" },
+  { href: "/message-templates", titleKey: "settingsPages.messageTemplates" },
+  { href: "/reminder-settings", titleKey: "settingsPages.reminderSettings" },
   { href: "/workspace/billing", titleKey: "settingsPages.billing" },
   { href: "/workspace/subscription", titleKey: "settingsPages.subscription", partnerBusinessOnly: true },
   { href: "/workspace/webhooks", titleKey: "settingsPages.webhooks" },

@@ -4,7 +4,7 @@ import { pageCapability } from "./dashboard-pages";
 
 describe("dashboard pages", () => {
   it("puts the Inbox, appointments, contacts and usage under activity, with Home and the person's own settings", () => {
-    for (const path of ["/", "/appointments", "/contacts/x", "/inbox", "/workspace/usage", "/account", "/account/appearance", "/account/notifications"]) {
+    for (const path of ["/", "/appointments", "/contacts/x", "/inbox", "/workspace/usage", "/calls", "/account", "/account/appearance", "/account/notifications"]) {
       expect(pageCapability(path), path).toBe("activity");
     }
   });

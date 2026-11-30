@@ -92,7 +92,7 @@ BEGIN
   RETURN new_claim_id;
 END $$;
 REVOKE ALL ON FUNCTION app.reserve_api_number_claim(uuid, uuid, text, uuid, text, jsonb, text, text, text, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.reserve_api_number_claim(uuid, uuid, text, uuid, text, jsonb, text, text, text, boolean) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.reserve_api_number_claim(uuid, uuid, text, uuid, text, jsonb, text, text, text, boolean) TO "Callivio_worker";
 
 -- The number search offers a free trial number only for the acting person's
 -- verified mobile, and its country decides the number's. The dashboard reads it
@@ -121,4 +121,4 @@ AS $$
     AND target_business_id = NULLIF(current_setting('app.business_id', true), '')::uuid
 $$;
 REVOKE ALL ON FUNCTION app.resolve_api_verified_phone(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_api_verified_phone(uuid, uuid) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.resolve_api_verified_phone(uuid, uuid) TO "Callivio_worker";

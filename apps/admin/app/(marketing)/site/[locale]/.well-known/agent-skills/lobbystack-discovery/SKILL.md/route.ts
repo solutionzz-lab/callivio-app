@@ -1,4 +1,4 @@
-import { lobbystackDiscoverySkill } from "@/marketing/lib/agent-discovery";
+import { CallivioDiscoverySkill } from "@/marketing/lib/agent-discovery";
 import { marketingStaticParams } from "@/marketing/build";
 
 // Prerendered once, for the unprefixed English site.
@@ -10,7 +10,7 @@ export function generateStaticParams() {
 }
 
 export function GET() {
-  return new Response(lobbystackDiscoverySkill, {
+  return new Response(CallivioDiscoverySkill, {
     headers: { "Content-Type": "text/markdown; charset=utf-8", "Cache-Control": "public, max-age=3600" },
   });
 }

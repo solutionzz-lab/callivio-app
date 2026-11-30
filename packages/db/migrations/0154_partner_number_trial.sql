@@ -122,7 +122,7 @@ AS $$
     OR (current_setting('app.actor_type', true) = 'operator' AND app.partner_role(target_partner_id) IS NOT NULL)
 $$;
 REVOKE ALL ON FUNCTION app.partner_number_standing(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.partner_number_standing(uuid) TO Callivio_app, Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.partner_number_standing(uuid) TO "Callivio_app", "Callivio_worker";
 
 -- The business that holds the partner's trial number while it can still
 -- become one of the partner's numbers: running, or ended with the number not
@@ -145,7 +145,7 @@ AS $$
   LIMIT 1
 $$;
 REVOKE ALL ON FUNCTION app.partner_number_trial_business(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.partner_number_trial_business(uuid) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.partner_number_trial_business(uuid) TO "Callivio_worker";
 
 -- 0127's trial claim, which refused a business that's live. A partner's
 -- business is live while it's billed outside LobbyStack, so only a direct
@@ -185,7 +185,7 @@ BEGIN
   RETURN new_claim_id;
 END $$;
 REVOKE ALL ON FUNCTION app.reserve_trial_number_claim(uuid,uuid,text,jsonb,text,text,text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.reserve_trial_number_claim(uuid,uuid,text,jsonb,text,text,text) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.reserve_trial_number_claim(uuid,uuid,text,jsonb,text,text,text) TO "Callivio_app";
 
 -- 0147's check on every claim, which now lets a partner's trial number
 -- through. 0135 refused every number for a partner's business on the cloud

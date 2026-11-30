@@ -104,7 +104,13 @@
     "emptyDescription": "Izaberite poziv da biste pregledali sačuvani razgovor.",
     "descriptionWithDate": "Pregledajte sačuvane replike pozivaoca i asistenta od {{date}}.",
     "descriptionEmpty": "Izaberite poziv da biste pregledali sačuvani razgovor.",
-    "noSegments": "Za ovaj poziv još nema delova transkripta."
+    "noSegments": "Za ovaj poziv još nema delova transkripta.",
+    "search": "Pretraži transkript",
+    "copy": "Kopiraj transkript",
+    "copied": "Transkript je kopiran.",
+    "copyFailed": "Neuspešno kopiranje transkripta.",
+    "noMatch": "Nema segmenata koji odgovaraju pretrazi.",
+    "noTimestamps": "Redosled je prikazan po rednom broju; vremena segmenata nisu sačuvana."
   },
   "outcome": {
     "answeredByTeam": "Javio se vaš tim",
@@ -158,7 +164,8 @@
     "tabs": {
       "transcript": "Transkript",
       "recording": "Snimak",
-      "details": "Detalji"
+      "details": "Detalji",
+      "summary": "Sažetak"
     },
     "transcript": {
       "caller": "Pozivalac",
@@ -191,5 +198,75 @@
     },
     "notFound": "Poziv nije pronađen.",
     "notFoundDescription": "Ovaj poziv ne postoji ili nemate pristup njemu."
+  },
+  "summary": {
+    "aiLabel": "Sažetak koji je generisala AI",
+    "disclaimer": "Ovaj sažetak je napisala AI na osnovu razgovora. Nije dokaz da je rezervacija ili prenos uspeo; proverite verifikovane događaje i termine.",
+    "empty": "Nema AI sažetka za ovaj poziv.",
+    "verified": "Verifikovani ishod",
+    "noOutcome": "Nema zabeleženog verifikovanog ishoda",
+    "generatedAt": "Generisano {{time}}"
+  },
+  "management": {
+    "tabs": {
+      "all": "Svi pozivi",
+      "missed": "Propusteni pozivi",
+      "ai": "Odgovorila AI",
+      "transferred": "Preneti ljudima",
+      "failed": "Neuspešni pozivi",
+      "analytics": "Analitika poziva"
+    },
+    "metrics": {
+      "total": "Pozivi",
+      "answered": "Pristupni",
+      "missed": "Propusteni",
+      "failed": "Neuspešni",
+      "aiHandled": "Obradila AI",
+      "transferred": "Preneti",
+      "avgDuration": "Prosečno trajanje",
+      "totalMinutes": "Ukupno minuta"
+    },
+    "filters": {
+      "search": "Pretraži pozive",
+      "allStatuses": "Svi statusi",
+      "allDirections": "Svi pravci",
+      "allAgents": "Svi agenti",
+      "allOutcomes": "Svi ishodi",
+      "phone": "Telefon",
+      "browser": "Pretraživač",
+      "today": "Danas",
+      "yesterday": "Juče",
+      "last7": "Poslednjih 7 dana",
+      "last30": "Poslednjih 30 dana",
+      "custom": "Prilagođen opseg",
+      "from": "Od",
+      "to": "Do",
+      "sort": "Sortiraj",
+      "sortRecent": "Najnoviji",
+      "sortOldest": "Najstariji",
+      "sortLongest": "Najduži",
+      "sortShortest": "Najkraći",
+      "export": "Izvezi CSV",
+      "exportFailed": "Neuspešan izvoz poziva."
+    },
+    "table": {
+      "agent": "Agent",
+      "outcome": "Ishod",
+      "direction": "Pravac",
+      "recording": "Snimak",
+      "transcript": "Transkript",
+      "contact": "Kontakt",
+      "status": "Status",
+      "duration": "Trajanje",
+      "started": "Početak",
+      "caller": "Pozivalac"
+    },
+    "available": "Dostupno",
+    "pending": "U obradi",
+    "none": "Nema",
+    "empty": "Nema poziva koji odgovaraju filterima.",
+    "analyticsTitle": "Broj poziva",
+    "volumeNote": "Pozivi grupisani po danu u vremenskoj zoni biznisa.",
+    "timezone": "Vremenska zona"
   }
 }

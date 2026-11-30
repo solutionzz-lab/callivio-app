@@ -1,6 +1,8 @@
-import { and, asc, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, lte, or, sql, type SQL } from "drizzle-orm";
 
-import { appointments, auditLogs, calls, contacts, conversations, enqueueOutbox, inOrder, messages, services, staff, withBusinessTransaction, type DatabaseTransaction } from "@Callivio/db";
+import { appointments, auditLogs, calls, contactNotes, contacts, conversations, enqueueOutbox, inOrder, messages, services, staff, withBusinessTransaction, type DatabaseTransaction } from "@Callivio/db";
+
+import { isCrmSegment, isLeadStage, OPEN_LEAD_STAGES } from "@Callivio/shared";
 
 import { requireBusinessAdmin, requireBusinessMembership } from "../authz";
 import { contactPasscodeStatusInTransaction } from "./contactPasscodes";
@@ -106,22 +108,37 @@ function contactConversationIdsSql(businessId: string, contactId: SQL) {
 
 export async function listContacts(
   context: DomainContext,
-  input: { userId: string; businessId: string; search?: string; limit?: number; offset?: number },
+  input: { userId: string; businessId: string; search?: string; limit?: number; offset?: number; leadStatus?: string; segment?: string; from?: string; to?: string; sort?: string; includeArchived?: boolean },
 ) {
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessMembership(tx, input);
     const limit = Math.min(Math.max(Math.trunc(input.limit ?? 50), 1), 100);
     const offset = Math.max(Math.trunc(input.offset ?? 0), 0);
-    const search = input.search?.trim();
-    const filter = and(eq(contacts.businessId, input.businessId), ...(search ? [or(ilike(contacts.name, `%${search}%`), ilike(contacts.phone, `%${search}%`), ilike(contacts.email, `%${search}%`))!] : []));
+    const search = input.search?.trim().slice(0, 120);
+    const since = new Date(Date.now() - 30 * 86_400_000);
+    const conditions = [eq(contacts.businessId, input.businessId), ...(input.includeArchived ? [] : [isNull(contacts.archivedAt)])];
+    if (search) conditions.push(or(ilike(contacts.name, `%${search}%`), ilike(contacts.phone, `%${search}%`), ilike(contacts.email, `%${search}%`))!);
+    if (isLeadStage(input.leadStatus)) conditions.push(eq(contacts.leadStatus, input.leadStatus));
+    if (input.from) { const from = new Date(input.from); if (!Number.isNaN(from.getTime())) conditions.push(gte(contacts.createdAt, from)); }
+    if (input.to) { const to = new Date(input.to); if (!Number.isNaN(to.getTime())) conditions.push(lte(contacts.createdAt, to)); }
     const contactConversationIds = contactConversationIdsSql(input.businessId, sql`"contacts"."id"`);
-    // Match the original contact activity order; profile edits are not interactions.
     const lastInteractionAt = sql<Date>`greatest(
       ${contacts.createdAt},
       (select max("activity_calls"."started_at") from "calls" as "activity_calls" where "activity_calls"."contact_id" = "contacts"."id" and "activity_calls"."business_id" = ${input.businessId}),
       (select max("activity_messages"."created_at") from "messages" as "activity_messages" where "activity_messages"."business_id" = ${input.businessId} and "activity_messages"."conversation_id" in ${contactConversationIds}),
       (select max("activity_appointments"."starts_at") from "appointments" as "activity_appointments" where "activity_appointments"."contact_id" = "contacts"."id" and "activity_appointments"."business_id" = ${input.businessId} and "activity_appointments"."starts_at" <= now())
     )`;
+    if (isCrmSegment(input.segment)) {
+      const segment = input.segment;
+      if (segment === 'new_customers') conditions.push(gte(contacts.createdAt, since));
+      if (segment === 'returning_customers') conditions.push(sql`(select count(*) from "calls" as "segment_calls" where "segment_calls"."contact_id" = "contacts"."id" and "segment_calls"."business_id" = ${input.businessId}) + (select count(*) from "appointments" as "segment_appointments" where "segment_appointments"."contact_id" = "contacts"."id" and "segment_appointments"."business_id" = ${input.businessId}) >= 2`);
+      if (segment === 'upcoming_appointments') conditions.push(sql`exists (select 1 from "appointments" as "segment_upcoming" where "segment_upcoming"."contact_id" = "contacts"."id" and "segment_upcoming"."business_id" = ${input.businessId} and "segment_upcoming"."starts_at" > now() and "segment_upcoming"."status" not in ('canceled','completed','no_show'))`);
+      if (segment === 'no_recent_interaction') conditions.push(sql`${lastInteractionAt} < ${since.toISOString()}::timestamptz`);
+      if (segment === 'leads') conditions.push(inArray(contacts.leadStatus, [...OPEN_LEAD_STAGES]));
+      if (segment === 'cancelled_appointments') conditions.push(sql`exists (select 1 from "appointments" as "segment_canceled" where "segment_canceled"."contact_id" = "contacts"."id" and "segment_canceled"."business_id" = ${input.businessId} and "segment_canceled"."status" = 'canceled')`);
+      if (segment === 'completed_appointments') conditions.push(sql`exists (select 1 from "appointments" as "segment_done" where "segment_done"."contact_id" = "contacts"."id" and "segment_done"."business_id" = ${input.businessId} and "segment_done"."status" = 'completed')`);
+    }
+    const filter = and(...conditions);
     const [rows, total] = await inOrder([
       () => tx.select({
         id: contacts.id,
@@ -137,11 +154,17 @@ export async function listContacts(
         createdAt: contacts.createdAt,
         updatedAt: contacts.updatedAt,
         lastInteractionAt,
+        leadStatus: contacts.leadStatus,
+        followUpAt: contacts.followUpAt,
+        followUpDoneAt: contacts.followUpDoneAt,
+        archivedAt: contacts.archivedAt,
+        lastAppointmentAt: sql<Date | null>`(select max("last_appointment"."starts_at") from "appointments" as "last_appointment" where "last_appointment"."contact_id" = "contacts"."id" and "last_appointment"."business_id" = ${input.businessId} and "last_appointment"."starts_at" <= now())`,
+        upcomingAppointmentAt: sql<Date | null>`(select min("next_appointment"."starts_at") from "appointments" as "next_appointment" where "next_appointment"."contact_id" = "contacts"."id" and "next_appointment"."business_id" = ${input.businessId} and "next_appointment"."starts_at" > now() and "next_appointment"."status" not in ('canceled','completed','no_show'))`,
         callCount: sql<number>`(select count(*) from "calls" as "contact_calls" where "contact_calls"."contact_id" = "contacts"."id" and "contact_calls"."business_id" = ${input.businessId})`,
         messageCount: sql<number>`(select count(*) from "messages" as "contact_messages" where "contact_messages"."business_id" = ${input.businessId} and "contact_messages"."conversation_id" in ${contactConversationIds})`,
         appointmentCount: sql<number>`(select count(*) from "appointments" as "contact_appointments" where "contact_appointments"."contact_id" = "contacts"."id" and "contact_appointments"."business_id" = ${input.businessId})`,
         channels: contactChannelsSql(input.businessId),
-      }).from(contacts).where(filter).orderBy(desc(lastInteractionAt), asc(contacts.id)).limit(limit + 1).offset(offset),
+      }).from(contacts).where(filter).orderBy(...(input.sort === 'name' ? [asc(contacts.name), asc(contacts.id)] : input.sort === 'created' ? [desc(contacts.createdAt), asc(contacts.id)] : input.sort === 'calls' ? [desc(sql`(select count(*) from "sort_calls" where "sort_calls"."contact_id" = "contacts"."id" and "sort_calls"."business_id" = ${input.businessId})`), asc(contacts.id)] : [desc(lastInteractionAt), asc(contacts.id)])).limit(limit + 1).offset(offset),
       () => tx.select({ count: count() }).from(contacts).where(filter),
     ]);
     return { contacts: rows.slice(0, limit), pagination: { limit, offset, total: Number(total[0]?.count ?? 0), hasNext: rows.length > limit } };
@@ -155,11 +178,16 @@ export async function getContactDetail(
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessMembership(tx, input);
     const found = (await tx.select({ contact: contacts, channels: contactChannelsSql(input.businessId) }).from(contacts).where(and(eq(contacts.id, input.contactId), eq(contacts.businessId, input.businessId))).limit(1))[0];
-    if (!found) return { contact: null, channels: [], passcode: null, calls: [], messages: [], appointments: [], activityCounts: { calls: 0, messages: 0, appointments: 0, conversations: 0 } };
+    if (!found) return { contact: null, channels: [], passcode: null, calls: [], messages: [], appointments: [], notes: [], callOutcomes: [], appointmentStatuses: [], activityCounts: { calls: 0, messages: 0, appointments: 0, conversations: 0 } };
     const { contact, channels } = found;
     const contactConversationIds = contactConversationIdsSql(input.businessId, sql`${input.contactId}::uuid`);
     const contactMessages = and(eq(messages.businessId, input.businessId), sql`${messages.conversationId} in ${contactConversationIds}`);
-    const [recentCalls, recentMessages, recentAppointments, callCount, messageCount, appointmentCount, conversationCount, passcode] = await inOrder([
+    const outcomeKey = sql<string>`case
+      when ${calls.status} = 'transferred' or ${calls.transferState} in ('referred','completed') then 'transferred'
+      when lower(coalesce(${calls.disposition}, '')) similar to '%(miss|voicemail|busy|no_answer)%' or lower(${calls.status}) like '%failed%' then 'missed'
+      when ${calls.providerDurationSeconds} > 0 or ${calls.status} = 'completed' then 'completed'
+      else 'missed' end`;
+    const [recentCalls, recentMessages, recentAppointments, callCount, messageCount, appointmentCount, conversationCount, passcode, notes, callOutcomes, appointmentStatuses] = await inOrder([
       () => tx.select({ id: calls.id, status: calls.status, disposition: calls.disposition, transport: calls.transport, startedAt: calls.startedAt, endedAt: calls.endedAt, providerDurationSeconds: calls.providerDurationSeconds }).from(calls).where(and(eq(calls.businessId, input.businessId), eq(calls.contactId, input.contactId))).orderBy(desc(calls.startedAt)).limit(25),
       () => tx.select({ id: messages.id, conversationId: messages.conversationId, direction: messages.direction, channel: messages.channel, body: messages.body, status: messages.status, createdAt: messages.createdAt }).from(messages).where(contactMessages).orderBy(desc(messages.createdAt)).limit(50),
       () => tx.select({ id: appointments.id, startsAt: appointments.startsAt, endsAt: appointments.endsAt, timezone: appointments.timezone, status: appointments.status, sourceChannel: appointments.sourceChannel, calendarSyncState: appointments.calendarSyncState, serviceName: services.name, staffName: staff.name }).from(appointments).innerJoin(services, and(eq(services.id, appointments.serviceId), eq(services.businessId, input.businessId))).innerJoin(staff, and(eq(staff.id, appointments.staffId), eq(staff.businessId, input.businessId))).where(and(eq(appointments.businessId, input.businessId), eq(appointments.contactId, input.contactId))).orderBy(desc(appointments.startsAt)).limit(25),
@@ -169,6 +197,9 @@ export async function getContactDetail(
       () => tx.select({ count: count() }).from(conversations).where(and(eq(conversations.businessId, input.businessId), sql`${conversations.id} in ${contactConversationIds}`)),
       // Whether the contact has a keypad PIN, never the PIN or its hash.
       () => contactPasscodeStatusInTransaction(tx, { businessId: input.businessId, contactId: input.contactId }),
+      () => tx.select({ id: contactNotes.id, body: contactNotes.body, authorUserId: contactNotes.authorUserId, createdAt: contactNotes.createdAt, updatedAt: contactNotes.updatedAt }).from(contactNotes).where(and(eq(contactNotes.businessId, input.businessId), eq(contactNotes.contactId, input.contactId))).orderBy(desc(contactNotes.createdAt)).limit(100),
+      () => tx.select({ outcome: outcomeKey, value: sql<number>`count(*)::int` }).from(calls).where(and(eq(calls.businessId, input.businessId), eq(calls.contactId, input.contactId))).groupBy(outcomeKey),
+      () => tx.select({ status: appointments.status, value: sql<number>`count(*)::int` }).from(appointments).where(and(eq(appointments.businessId, input.businessId), eq(appointments.contactId, input.contactId))).groupBy(appointments.status),
     ]);
     return { contact, channels, passcode, calls: recentCalls, messages: recentMessages, appointments: recentAppointments, activityCounts: { calls: Number(callCount[0]?.count ?? 0), messages: Number(messageCount[0]?.count ?? 0), appointments: Number(appointmentCount[0]?.count ?? 0), conversations: Number(conversationCount[0]?.count ?? 0) } };
   });

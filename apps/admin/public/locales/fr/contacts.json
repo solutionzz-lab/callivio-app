@@ -214,5 +214,96 @@
     "saving": "Création...",
     "saved": "Contact créé.",
     "failed": "Impossible de créer le contact. Réessayez."
+  },
+  "crm": {
+    "overview": {
+      "title": "Vue d’ensemble des clients",
+      "totalContacts": "Contacts",
+      "newContacts": "Nouveaux contacts",
+      "returningCustomers": "Clients récurrents",
+      "leads": "Pistes ouvertes",
+      "upcoming": "Rendez-vous à venir",
+      "recentlyContacted": "Contactés récemment",
+      "followUps": "Suivis en attente",
+      "period": "{{days}} derniers jours"
+    },
+    "tabs": {
+      "contacts": "Clients",
+      "leads": "Pistes",
+      "activity": "Activité des contacts",
+      "segments": "Segments"
+    },
+    "filters": {
+      "search": "Rechercher des contacts",
+      "allStages": "Tous les stades",
+      "sort": "Trier",
+      "sortRecent": "Plus récents",
+      "sortName": "Nom",
+      "sortCreated": "Date d’ajout",
+      "sortCalls": "Plus d’appels",
+      "from": "Ajouté après",
+      "to": "Ajouté avant",
+      "export": "Exporter CSV",
+      "exportFailed": "Impossible d’exporter les contacts."
+    },
+    "stages": {
+      "new": "Nouvelle",
+      "contacted": "Contactée",
+      "interested": "Intéressée",
+      "converted": "Convertie",
+      "not_interested": "Pas intéressée",
+      "unset": "Cliente"
+    },
+    "segments": {
+      "new_customers": "Nouveaux clients",
+      "returning_customers": "Clients récurrents",
+      "upcoming_appointments": "Rendez-vous à venir",
+      "no_recent_interaction": "Sans contact récent",
+      "leads": "Pistes",
+      "cancelled_appointments": "Rendez-vous annulés",
+      "completed_appointments": "Rendez-vous terminés"
+    },
+    "leads": {
+      "title": "Pistes",
+      "stage": "Stade",
+      "followUp": "Date de suivi",
+      "markFollowedUp": "Marquer suivi",
+      "saveFailed": "Impossible d’enregistrer la piste.",
+      "saved": "Piste enregistrée."
+    },
+    "notes": {
+      "title": "Notes internes",
+      "add": "Ajouter une note",
+      "placeholder": "Écrivez une note interne. Les appelants ne la voient jamais.",
+      "save": "Enregistrer",
+      "saved": "Note enregistrée.",
+      "failed": "Impossible d’enregistrer la note.",
+      "empty": "Aucune note interne.",
+      "edit": "Modifier",
+      "cancel": "Annuler",
+      "private": "Votre équipe seule peut la voir."
+    },
+    "timeline": {
+      "title": "Chronologie",
+      "empty": "Aucune activité enregistrée.",
+      "call": "Appel",
+      "message": "Message",
+      "appointment": "Rendez-vous",
+      "note": "Note interne",
+      "lead": "Mise à jour de piste"
+    },
+    "stats": {
+      "answered": "Appels pris",
+      "missed": "Appels manqués",
+      "aiHandled": "Appels gérés par l’IA",
+      "transferred": "Appels transférés",
+      "upcoming": "Rendez-vous à venir",
+      "cancelled": "Rendez-vous annulés",
+      "completed": "Rendez-vous terminés"
+    },
+    "archived": "Archivé",
+    "restore": "Restaurer le contact",
+    "restored": "Contact restauré.",
+    "detailTab": "CRM"
   }
 }

@@ -5,6 +5,7 @@ import { useState, type ReactNode, type RefObject } from "react";
 import { ChevronRight, ExternalLink, LayoutList, SearchIcon, XIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { CallivioBrandMark } from "@/components/brand/callivio-brand";
 import { WorkspaceSwitcher } from "@/components/layout/workspace-switcher";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { NumberTrialCard } from "@/components/number-trial-card";
@@ -64,7 +65,7 @@ function RootMenu({ closeThen, onDrill }: { closeThen: (next?: () => void) => vo
   const { allowed, links } = useNavLinks();
   const { hasChoice, primary } = useAgents();
   const searchReady = useSearchReady();
-  const analytics = allowed([links.analytics]);
+  const analytics = allowed([links.analytics, links.billing]);
   // With one agent, Agents opens its menu; before the agents load, it opens the default agent's page.
   const agentsTarget: SheetLevel | null = hasChoice ? "agents" : primary ? `agent:${primary.id}` : null;
   const sections = allowed([links.agents, links.business, links.settings]);
@@ -232,7 +233,10 @@ export function MobileMenuSheet({ closeThen, finalFocus, navigate, onFeedback, o
         side="bottom"
       >
         <SheetTitle className="sr-only">{t("nav:mobileNav.menu")}</SheetTitle>
-        <div className="flex shrink-0 items-center gap-2 border-b border-sidebar-border px-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2">
+        <div className="shrink-0 border-b border-sidebar-border px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-2">
+          <CallivioBrandMark />
+        </div>
+        <div className="flex shrink-0 items-center gap-2 px-2 pt-2 pb-2">
           <div className="min-w-0 flex-1"><WorkspaceSwitcher /></div>
           <NotificationBell className="size-10" navigate={navigate} />
           <SheetClose render={<Button className="shrink-0" size="icon" variant="ghost" />}>

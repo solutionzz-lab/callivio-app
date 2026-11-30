@@ -27,7 +27,7 @@ AS $$
   END
 $$;
 REVOKE ALL ON FUNCTION app.oauth_reference_partner_id(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.oauth_reference_partner_id(text) TO Callivio_app, Callivio_worker, Callivio_readonly;
+GRANT EXECUTE ON FUNCTION app.oauth_reference_partner_id(text) TO "Callivio_app", "Callivio_worker", "Callivio_readonly";
 
 -- MCP requests arrive without a tenant context. This resolver maps an access
 -- token hash to its agency grant, its partner, and the person's role on the
@@ -60,7 +60,7 @@ AS $$
   LIMIT 1
 $$;
 REVOKE ALL ON FUNCTION app.resolve_partner_oauth_access_token(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_partner_oauth_access_token(text) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.resolve_partner_oauth_access_token(text) TO "Callivio_worker";
 
 -- The console's API keys page lists a partner's agency connections and
 -- disconnects them, with the app role. Owners and admins see every one of
@@ -81,25 +81,25 @@ AS $$
     )
 $$;
 REVOKE ALL ON FUNCTION app.can_manage_partner_oauth_reference(text, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.can_manage_partner_oauth_reference(text, uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.can_manage_partner_oauth_reference(text, uuid) TO "Callivio_app";
 
 DROP POLICY IF EXISTS oauth_consents_partner ON public.oauth_consents;
-CREATE POLICY oauth_consents_partner ON public.oauth_consents TO Callivio_app
+CREATE POLICY oauth_consents_partner ON public.oauth_consents TO "Callivio_app"
   USING (app.can_manage_partner_oauth_reference(reference_id, user_id))
   WITH CHECK (app.can_manage_partner_oauth_reference(reference_id, user_id));
 
 DROP POLICY IF EXISTS oauth_access_tokens_partner ON public.oauth_access_tokens;
-CREATE POLICY oauth_access_tokens_partner ON public.oauth_access_tokens TO Callivio_app
+CREATE POLICY oauth_access_tokens_partner ON public.oauth_access_tokens TO "Callivio_app"
   USING (app.can_manage_partner_oauth_reference(reference_id, user_id))
   WITH CHECK (app.can_manage_partner_oauth_reference(reference_id, user_id));
 
 DROP POLICY IF EXISTS oauth_refresh_tokens_partner ON public.oauth_refresh_tokens;
-CREATE POLICY oauth_refresh_tokens_partner ON public.oauth_refresh_tokens TO Callivio_app
+CREATE POLICY oauth_refresh_tokens_partner ON public.oauth_refresh_tokens TO "Callivio_app"
   USING (app.can_manage_partner_oauth_reference(reference_id, user_id))
   WITH CHECK (app.can_manage_partner_oauth_reference(reference_id, user_id));
 
 DROP POLICY IF EXISTS oauth_clients_partner ON public.oauth_clients;
-CREATE POLICY oauth_clients_partner ON public.oauth_clients FOR SELECT TO Callivio_app
+CREATE POLICY oauth_clients_partner ON public.oauth_clients FOR SELECT TO "Callivio_app"
   USING (EXISTS (SELECT 1 FROM public.oauth_consents consent WHERE consent.client_id = oauth_clients.client_id AND app.can_manage_partner_oauth_reference(consent.reference_id, consent.user_id)));
 
 -- Who made each agency connection. users_self_access shows the app role only
@@ -121,7 +121,7 @@ AS $$
     AND app.partner_role(p_partner_id) IS NOT NULL
 $$;
 REVOKE ALL ON FUNCTION app.list_partner_oauth_grantors(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.list_partner_oauth_grantors(uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.list_partner_oauth_grantors(uuid) TO "Callivio_app";
 
 -- What happened to the partner itself, rather than to one of its businesses,
 -- whose audit_logs go with the business. It starts with agency connections:
@@ -143,11 +143,11 @@ ALTER TABLE public.partner_audit_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.partner_audit_logs FORCE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS partner_audit_logs_read ON public.partner_audit_logs;
-CREATE POLICY partner_audit_logs_read ON public.partner_audit_logs FOR SELECT TO Callivio_app
+CREATE POLICY partner_audit_logs_read ON public.partner_audit_logs FOR SELECT TO "Callivio_app"
   USING (app.current_actor_type() = 'operator' AND app.partner_role(partner_id) IN ('owner', 'admin'));
 
 DROP POLICY IF EXISTS partner_audit_logs_write ON public.partner_audit_logs;
-CREATE POLICY partner_audit_logs_write ON public.partner_audit_logs FOR INSERT TO Callivio_app
+CREATE POLICY partner_audit_logs_write ON public.partner_audit_logs FOR INSERT TO "Callivio_app"
   WITH CHECK (
     app.current_actor_type() = 'operator'
     AND app.current_user_id() IS NOT NULL
@@ -155,5 +155,5 @@ CREATE POLICY partner_audit_logs_write ON public.partner_audit_logs FOR INSERT T
     AND app.partner_role(partner_id) IS NOT NULL
   );
 
-GRANT SELECT, INSERT ON public.partner_audit_logs TO Callivio_app;
-GRANT SELECT ON public.partner_audit_logs TO Callivio_readonly;
+GRANT SELECT, INSERT ON public.partner_audit_logs TO "Callivio_app";
+GRANT SELECT ON public.partner_audit_logs TO "Callivio_readonly";

@@ -98,7 +98,7 @@ AS $$
   ), false)
 $$;
 REVOKE ALL ON FUNCTION app.extra_numbers_subscription_live(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.extra_numbers_subscription_live(uuid) TO Callivio_app, Callivio_worker, Callivio_readonly;
+GRANT EXECUTE ON FUNCTION app.extra_numbers_subscription_live(uuid) TO "Callivio_app", "Callivio_worker", "Callivio_readonly";
 
 -- 0216's, which now also needs the add-on live before it sells a priced number.
 CREATE OR REPLACE FUNCTION app.reserve_extra_number_claim(target_business_id uuid, target_user_id uuid, target_agent_id uuid, target_e164 text, selection jsonb, token_hash text, request_key text, price_cents integer)
@@ -139,7 +139,7 @@ BEGIN
   RETURN claim_id;
 END $$;
 REVOKE ALL ON FUNCTION app.reserve_extra_number_claim(uuid,uuid,uuid,text,jsonb,text,text,integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.reserve_extra_number_claim(uuid,uuid,uuid,text,jsonb,text,text,integer) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.reserve_extra_number_claim(uuid,uuid,uuid,text,jsonb,text,text,integer) TO "Callivio_app";
 
 -- The public API's extra number claim (POST /phone-numbers/extra/claims).
 -- /api/v1 runs as Callivio_worker, which checked the key and the account it
@@ -186,7 +186,7 @@ BEGIN
   RETURN claim_id;
 END $$;
 REVOKE ALL ON FUNCTION app.reserve_api_extra_number_claim(uuid,uuid,uuid,text,jsonb,text,text,integer,boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.reserve_api_extra_number_claim(uuid,uuid,uuid,text,jsonb,text,text,integer,boolean) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.reserve_api_extra_number_claim(uuid,uuid,uuid,text,jsonb,text,text,integer,boolean) TO "Callivio_worker";
 
 -- 0216's, except that a month the add-on would charge waits while the add-on
 -- isn't live, instead of settling, so it's charged once the add-on bills
@@ -225,4 +225,4 @@ AS $$
   LIMIT GREATEST(max_rows, 0)
 $$;
 REVOKE ALL ON FUNCTION app.due_business_number_charges(timestamptz, integer, uuid[]) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.due_business_number_charges(timestamptz, integer, uuid[]) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.due_business_number_charges(timestamptz, integer, uuid[]) TO "Callivio_worker";

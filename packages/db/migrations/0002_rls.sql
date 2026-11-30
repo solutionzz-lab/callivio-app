@@ -1,6 +1,6 @@
 CREATE SCHEMA IF NOT EXISTS app;
 
-GRANT USAGE ON SCHEMA app TO Callivio_app, Callivio_worker, Callivio_dispatcher, Callivio_readonly;
+GRANT USAGE ON SCHEMA app TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher", "Callivio_readonly";
 
 CREATE OR REPLACE FUNCTION app.current_user_id()
 RETURNS uuid
@@ -70,11 +70,11 @@ REVOKE ALL ON FUNCTION app.current_business_id() FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.current_actor_type() FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.has_business_membership(uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.can_access_business(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.current_user_id() TO Callivio_app, Callivio_worker, Callivio_dispatcher, Callivio_readonly;
-GRANT EXECUTE ON FUNCTION app.current_business_id() TO Callivio_app, Callivio_worker, Callivio_dispatcher, Callivio_readonly;
-GRANT EXECUTE ON FUNCTION app.current_actor_type() TO Callivio_app, Callivio_worker, Callivio_dispatcher, Callivio_readonly;
-GRANT EXECUTE ON FUNCTION app.has_business_membership(uuid) TO Callivio_app, Callivio_worker, Callivio_dispatcher, Callivio_readonly;
-GRANT EXECUTE ON FUNCTION app.can_access_business(uuid) TO Callivio_app, Callivio_worker, Callivio_dispatcher, Callivio_readonly;
+GRANT EXECUTE ON FUNCTION app.current_user_id() TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher", "Callivio_readonly";
+GRANT EXECUTE ON FUNCTION app.current_business_id() TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher", "Callivio_readonly";
+GRANT EXECUTE ON FUNCTION app.current_actor_type() TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher", "Callivio_readonly";
+GRANT EXECUTE ON FUNCTION app.has_business_membership(uuid) TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher", "Callivio_readonly";
+GRANT EXECUTE ON FUNCTION app.can_access_business(uuid) TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher", "Callivio_readonly";
 
 DO $$
 DECLARE
@@ -100,29 +100,29 @@ BEGIN
     EXECUTE format('ALTER TABLE public.%I FORCE ROW LEVEL SECURITY', auth_table_name);
     EXECUTE format('DROP POLICY IF EXISTS %I_auth_access ON public.%I', auth_table_name, auth_table_name);
     EXECUTE format(
-      'CREATE POLICY %I_auth_access ON public.%I TO Callivio_auth USING (true) WITH CHECK (true)',
+      'CREATE POLICY %I_auth_access ON public.%I TO "Callivio_auth" USING (true) WITH CHECK (true)',
       auth_table_name, auth_table_name
     );
-    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO Callivio_auth', auth_table_name);
+    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO "Callivio_auth"', auth_table_name);
   END LOOP;
 
   ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
   ALTER TABLE public.users FORCE ROW LEVEL SECURITY;
   DROP POLICY IF EXISTS users_self_access ON public.users;
   CREATE POLICY users_self_access ON public.users
-    FOR ALL TO Callivio_app
+    FOR ALL TO "Callivio_app"
     USING (id = app.current_user_id())
     WITH CHECK (id = app.current_user_id());
-  GRANT SELECT (id, platform_role, active_business_id), UPDATE (active_business_id, updated_at) ON public.users TO Callivio_app;
+  GRANT SELECT (id, platform_role, active_business_id), UPDATE (active_business_id, updated_at) ON public.users TO "Callivio_app";
 
   ALTER TABLE public.affiliate_profiles ENABLE ROW LEVEL SECURITY;
   ALTER TABLE public.affiliate_profiles FORCE ROW LEVEL SECURITY;
   DROP POLICY IF EXISTS affiliate_profiles_access ON public.affiliate_profiles;
   CREATE POLICY affiliate_profiles_access ON public.affiliate_profiles
-    FOR ALL TO Callivio_app
+    FOR ALL TO "Callivio_app"
     USING (app.current_actor_type() = 'system' OR user_id = app.current_user_id())
     WITH CHECK (app.current_actor_type() = 'system' OR user_id = app.current_user_id());
-  GRANT SELECT, INSERT, UPDATE, DELETE ON public.affiliate_profiles TO Callivio_app;
+  GRANT SELECT, INSERT, UPDATE, DELETE ON public.affiliate_profiles TO "Callivio_app";
 
   FOREACH table_name IN ARRAY tenant_tables LOOP
     IF to_regclass(format('public.%I', table_name)) IS NULL THEN
@@ -152,18 +152,18 @@ BEGIN
         table_name, table_name
       );
     END IF;
-    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO Callivio_app, Callivio_worker', table_name);
-    EXECUTE format('GRANT SELECT ON public.%I TO Callivio_readonly', table_name);
+    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO "Callivio_app", "Callivio_worker"', table_name);
+    EXECUTE format('GRANT SELECT ON public.%I TO "Callivio_readonly"', table_name);
   END LOOP;
 END
 $$;
 
 DROP POLICY IF EXISTS businesses_dispatcher_select ON public.businesses;
 CREATE POLICY businesses_dispatcher_select ON public.businesses
-  FOR SELECT TO Callivio_dispatcher
+  FOR SELECT TO "Callivio_dispatcher"
   USING (app.current_actor_type() = 'dispatcher');
-GRANT SELECT ON public.businesses TO Callivio_dispatcher;
+GRANT SELECT ON public.businesses TO "Callivio_dispatcher";
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.users, public.accounts, public.sessions, public.verifications TO Callivio_auth;
-GRANT SELECT (id, active_business_id), UPDATE (active_business_id) ON public.users TO Callivio_app;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO Callivio_auth, Callivio_app, Callivio_worker, Callivio_dispatcher;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.users, public.accounts, public.sessions, public.verifications TO "Callivio_auth";
+GRANT SELECT (id, active_business_id), UPDATE (active_business_id) ON public.users TO "Callivio_app";
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO "Callivio_auth", "Callivio_app", "Callivio_worker", "Callivio_dispatcher";

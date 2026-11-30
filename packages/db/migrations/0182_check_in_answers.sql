@@ -15,8 +15,8 @@ DROP POLICY IF EXISTS check_in_answers_tenant_isolation ON public.check_in_answe
 CREATE POLICY check_in_answers_tenant_isolation ON public.check_in_answers
   USING (business_id = app.current_business_id() AND (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR app.has_business_membership(business_id)))
   WITH CHECK (business_id = app.current_business_id() AND (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR app.has_business_membership(business_id)));
-GRANT SELECT, INSERT ON public.check_in_answers TO Callivio_app;
-GRANT SELECT ON public.check_in_answers TO Callivio_readonly;
+GRANT SELECT, INSERT ON public.check_in_answers TO "Callivio_app";
+GRANT SELECT ON public.check_in_answers TO "Callivio_readonly";
 
 -- The check-in now goes to any active owner whose business has had no real
 -- conversation. Signing in or making a test call no longer takes an owner off
@@ -46,7 +46,7 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.resolve_onboarding_followup_recipient(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_onboarding_followup_recipient(uuid) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.resolve_onboarding_followup_recipient(uuid) TO "Callivio_worker";
 
 -- The worker from the previous release keeps calling the old signature while it
 -- drains, so it stays as a thin alias. The date no longer matters. Slice 8 of
@@ -62,4 +62,4 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.resolve_onboarding_followup_recipient(uuid, timestamptz) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_onboarding_followup_recipient(uuid, timestamptz) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.resolve_onboarding_followup_recipient(uuid, timestamptz) TO "Callivio_worker";

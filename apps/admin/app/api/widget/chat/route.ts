@@ -92,7 +92,10 @@ export async function POST(request: Request) {
     // Resume AI.
     const liveChatOn = session.config.liveChat?.enabled === true;
     const automationState = conversation.automationState === "human_handoff" && liveChatOn ? await returnQuietTeamChat(context, { businessId: session.businessId, conversationId }) : conversation.automationState;
-    await appendMessage(context, { businessId: session.businessId, conversationId, body: body.content, direction: "inbound", channel: "web_chat" });
+    // The visitor's messageId is unique per turn. Passing it as the provider
+    // reference makes a retried send reuse the same stored visitor message
+    // instead of writing a duplicate.
+    await appendMessage(context, { businessId: session.businessId, conversationId, body: body.content, direction: "inbound", channel: "web_chat", providerMessageId: `widget:${body.messageId}` });
     const { queueOperatorAlert } = await import("@Callivio/domain");
     await queueOperatorAlert(context, {
       businessId: session.businessId,

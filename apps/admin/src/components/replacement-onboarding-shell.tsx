@@ -3,6 +3,7 @@
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 
+import { CallivioBrandMark } from "@/components/brand/callivio-brand";
 import { BrandMark } from "@/components/brand-mark";
 import { useBranding } from "@/components/branding-provider";
 import { useBrandLinks } from "@/hooks/use-brand-links";
@@ -10,6 +11,8 @@ import { resolveLocale } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 
 type OnboardingShellProps = {
+  /** Shows the CALLIVIO product lockup beneath the deployment's own brand mark. */
+  showProductBrand?: boolean;
   /** Shown above the title. */
   icon?: React.ReactNode;
   eyebrow?: string;
@@ -47,7 +50,7 @@ const legalPrefixKeys = { login: "login.legalPrefix", signup: "signup.legal.pref
 
 const headerButton = "min-w-0 rounded-full px-4 py-3 type-title text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-export function ReplacementOnboardingShell({ icon, eyebrow, title, description, progress, width = "md", children, legalFooter: customLegalFooter, legalAgreement, onBackToDashboard, onSignOut }: OnboardingShellProps) {
+export function ReplacementOnboardingShell({ icon, eyebrow, title, description, progress, width = "md", children, legalFooter: customLegalFooter, legalAgreement, onBackToDashboard, onSignOut, showProductBrand = false }: OnboardingShellProps) {
   const { t, i18n } = useTranslation("onboarding");
   const { t: tAuth } = useTranslation("auth");
   const links = useBrandLinks(resolveLocale(i18n.resolvedLanguage, i18n.language));
@@ -80,6 +83,7 @@ export function ReplacementOnboardingShell({ icon, eyebrow, title, description, 
       <main className={cn("flex flex-1 flex-col items-center px-6 pb-12", onSignOut || onBackToDashboard ? "pt-3 sm:pt-12" : "pt-12")}>
         <div className={cn("my-auto flex w-full flex-col items-center", widths[width])}>
           <BrandMark />
+          {showProductBrand ? <div className="mt-3 flex justify-center"><CallivioBrandMark /></div> : null}
           <div className="mt-10 flex w-full flex-col items-center gap-4 text-center">
             {icon}
             {eyebrow ? <span className="inline-flex items-center rounded-full bg-muted px-3 py-1 type-meta">{eyebrow}</span> : null}
@@ -92,6 +96,7 @@ export function ReplacementOnboardingShell({ icon, eyebrow, title, description, 
       <footer className="flex flex-col items-center gap-4 px-6 pb-12 pt-16">
         {progress ? (
           <nav aria-label={`Onboarding progress: step ${progress.current} of ${progress.total}`}>
+            <p className="pb-2 text-center type-meta">{t("shell.stepLabel", { current: progress.current, total: progress.total })}</p>
             <ol className="flex items-center justify-center gap-1.5">
               {Array.from({ length: progress.total }, (_, index) => index + 1)
                 .map((step) => {

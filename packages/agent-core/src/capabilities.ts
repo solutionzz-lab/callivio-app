@@ -17,6 +17,7 @@ export type ToolKind = "action" | "answer" | "reusable_lookup" | "other";
 const TOOL_USE = {
   getBusinessHours: { kind: "other", progress: "looked up the opening hours" },
   getBusinessServices: { kind: "other", progress: "looked up the services" },
+  getCallerContext: { kind: "other", progress: "checked whether the caller is known" },
   searchKnowledge: { kind: "other", progress: "searched the business's documents" },
   takeMessage: { kind: "action", progress: "tried to save the message" },
   findAvailability: { kind: "reusable_lookup", progress: "looked up open times" },
@@ -212,6 +213,8 @@ export function agentCapabilities(snapshot: BusinessContextSnapshot, conversatio
     transferCall: Boolean(callControl?.transfer) && transfers,
     // Website chats whose widget lets the team join: requestTeamMember checks the opening hours when it's used.
     requestTeamMember: channel === "web_chat" && Boolean(conversation.liveChat && conversation.conversationId) && !intakeOnly && !testChat,
+    // Only a phone call's verified number may be used, and the result is a boolean.
+    getCallerContext: channel === "voice" && Boolean(callerPhone) && !intakeOnly && !testChat,
     endCall: Boolean(callControl),
   };
   const voice = !isWrittenChannel(channel);
@@ -228,6 +231,9 @@ export function agentCapabilities(snapshot: BusinessContextSnapshot, conversatio
           ? "This is a demo of the receptionist. Answer questions and take messages only. Don't book or check appointments, don't transfer the call, and don't promise texts or emails."
           : BOOKING_GUIDANCE[booking],
       employeeGuidance(snapshot, booking),
+      offered.getCallerContext
+        ? "You may check whether the verified caller number is known with getCallerContext. Use it only to choose a warm greeting for a returning caller. Never tell the caller what it says, never name details from it, and never treat a caller number as proof of identity for appointment changes or private information."
+        : "",
       // A phone call can come from another number than the booking's, and
       // callers must not hang up thinking it's done.
       !offered.requestAppointmentCancellation

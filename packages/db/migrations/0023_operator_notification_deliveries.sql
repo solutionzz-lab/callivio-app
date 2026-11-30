@@ -11,8 +11,8 @@ ALTER TABLE public.operator_notification_deliveries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.operator_notification_deliveries FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS operator_notification_deliveries_tenant_isolation ON public.operator_notification_deliveries;
 CREATE POLICY operator_notification_deliveries_tenant_isolation ON public.operator_notification_deliveries USING (business_id = app.current_business_id() AND (app.current_actor_type() = 'worker' OR (app.current_actor_type() = 'operator' AND user_id = app.current_user_id() AND app.has_business_membership(business_id)))) WITH CHECK (business_id = app.current_business_id() AND app.current_actor_type() = 'worker');
-GRANT SELECT ON public.operator_notification_deliveries TO Callivio_app, Callivio_readonly;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.operator_notification_deliveries TO Callivio_worker;
+GRANT SELECT ON public.operator_notification_deliveries TO "Callivio_app", "Callivio_readonly";
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.operator_notification_deliveries TO "Callivio_worker";
 
 DROP FUNCTION IF EXISTS app.resolve_operator_notification_recipients(uuid);
 
@@ -30,4 +30,4 @@ AS $$
     AND m.business_id = target_business_id AND m.status = 'active'
 $$;
 REVOKE ALL ON FUNCTION app.resolve_operator_notification_recipients(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_operator_notification_recipients(uuid) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.resolve_operator_notification_recipients(uuid) TO "Callivio_worker";

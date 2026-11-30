@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, KeyRound, TriangleAlert, X } from "lucide-react";
+import { Check, Eye, EyeOff, KeyRound, TriangleAlert, X } from "lucide-react";
 
 import { ReplacementOnboardingShell } from "@/components/replacement-onboarding-shell";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Turnstile } from "@/components/turnstile";
 import { recordAuthSuccess } from "@/lib/auth-success-analytics";
@@ -58,7 +59,10 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
     return signupSource ? `${target}${target.includes("?") ? "&" : "?"}source=${signupSource}` : target;
   }
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [verificationPending, setVerificationPending] = useState(false);
@@ -71,13 +75,17 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
   const [resendChallengeRequired, setResendChallengeRequired] = useState(false);
   const [resendTurnstileResetKey, setResendTurnstileResetKey] = useState(0);
   const [hasBlurredEmail, setHasBlurredEmail] = useState(false);
+  const [hasBlurredName, setHasBlurredName] = useState(false);
+  const [hasBlurredConfirm, setHasBlurredConfirm] = useState(false);
   const [hasFocusedPassword, setHasFocusedPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const pendingChallengeSubmit = useRef(false);
   const emailInputRef = useRef<HTMLInputElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
   const passwordInputRef = useRef<HTMLInputElement>(null);
+  const confirmInputRef = useRef<HTMLInputElement>(null);
   const autoGoogleStarted = useRef(false);
   const login = mode === "login";
   // Passkeys are for signing in; a new account has none yet. A partner's host offers email and password only.
@@ -129,8 +137,8 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
     event.preventDefault();
     setError(null);
     setSubmitted(true);
-    if (!isEmailValid || !password || isPasswordWeak) {
-      (isEmailValid ? passwordInputRef : emailInputRef).current?.focus();
+    if (!isEmailValid || (!login && !isNameValid) || !password || (!login && !isConfirmValid) || isPasswordWeak) {
+      (isEmailValid ? (!login && !isNameValid ? nameInputRef : !login && !isConfirmValid ? confirmInputRef : passwordInputRef) : emailInputRef).current?.focus();
       return;
     }
     if (mode === "signup" && turnstileSiteKey && !turnstileToken) {
@@ -146,7 +154,7 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
     setError(null);
     setLoading(true);
     try {
-      const body = mode === "login" ? { email, password } : { name: email.split("@")[0] || email, email, password, preferredLocale: resolveLocale(i18n.resolvedLanguage, i18n.language), ...(verifiedToken ? { turnstileToken: verifiedToken } : {}) };
+      const body = mode === "login" ? { email, password } : { name: name.trim(), email, password, preferredLocale: resolveLocale(i18n.resolvedLanguage, i18n.language), ...(verifiedToken ? { turnstileToken: verifiedToken } : {}) };
       const response = await fetch(`/api/auth/${mode === "login" ? "sign-in/email" : "sign-up/email"}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       if (!response.ok) {
         const failure = await response.json().catch(() => null) as { code?: string } | null;
@@ -330,7 +338,7 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
   }
 
   if (verificationPending) return (
-    <ReplacementOnboardingShell {...(login ? {} : { legalAgreement: "verifyEmail" as const })} description={t(login ? "verifyEmail.codeDescription" : "verifyEmail.codeDescriptionSignup", { email: email.trim().toLowerCase() })} title={t("verifyEmail.codeTitle")} width="sm">
+    <ReplacementOnboardingShell showProductBrand={!partner} {...(login ? {} : { legalAgreement: "verifyEmail" as const })} description={t(login ? "verifyEmail.codeDescription" : "verifyEmail.codeDescriptionSignup", { email: email.trim().toLowerCase() })} title={t("verifyEmail.codeTitle")} width="sm">
       <div className="flex w-full flex-col gap-6">
         <form onSubmit={verifyEmail}>
           <FieldGroup className="gap-4">
@@ -364,6 +372,8 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
     </ReplacementOnboardingShell>
   );
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const isNameValid = name.trim().length > 0;
+  const isConfirmValid = confirmPassword === password && confirmPassword.length > 0;
   const passwordCriteria = [
     { label: t("signup.passwordCriteria.minimumLength"), isMet: password.length >= 8 },
     { label: t("signup.passwordCriteria.number"), isMet: /\d/.test(password) },
@@ -371,11 +381,13 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
   ];
   const isPasswordWeak = !login && !passwordCriteria.every((criterion) => criterion.isMet);
   const emailError = !email.trim() ? (submitted ? "emailRequired" : null) : (submitted || hasBlurredEmail) && !isEmailValid ? "emailInvalid" : null;
+  const nameError = !login && (!name.trim() ? (submitted || hasBlurredName ? "nameRequired" : null) : null);
+  const confirmError = !login && (!confirmPassword ? (submitted || hasBlurredConfirm ? "confirmPasswordRequired" : null) : confirmPassword !== password ? "passwordMismatch" : null);
   const passwordError = submitted && !password ? "passwordRequired" : null;
   const passwordInvalid = Boolean(passwordError) || (submitted && Boolean(password) && isPasswordWeak);
   const invalidInputClassName = "border-destructive text-destructive focus-visible:border-destructive focus-visible:ring-destructive/20";
   return (
-    <ReplacementOnboardingShell {...(partner ? { eyebrow: t("partner.eyebrow") } : {})} legalAgreement={login ? "login" : "signup"} progress={login || partner ? null : { current: 1, total: ONBOARDING_DOT_COUNT }} title={login ? t("login.title") : t("signup.title")} width="sm">
+    <ReplacementOnboardingShell showProductBrand={!partner} {...(partner ? { eyebrow: t("partner.eyebrow") } : {})} legalAgreement={login ? "login" : "signup"} progress={login || partner ? null : { current: 1, total: ONBOARDING_DOT_COUNT }} title={login ? t("login.title") : t("signup.title")} width="sm">
       <div className="flex w-full flex-col gap-6">
         {google || offerPasskey ? <>
           <div className="flex flex-col gap-2">
@@ -388,13 +400,37 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
         </> : null}
         <form noValidate onSubmit={submit}>
           <FieldGroup className="gap-4">
+            {login ? null : <Field data-invalid={nameError ? true : undefined}>
+              <FieldLabel htmlFor="auth-name">{t("signup.name")}</FieldLabel>
+              <Input aria-describedby={nameError ? "auth-name-error" : undefined} aria-invalid={nameError ? true : undefined} autoComplete="name" className={cn(nameError && invalidInputClassName)} id="auth-name" onChange={(event) => { setHasBlurredName(false); setName(event.target.value); }} onBlur={() => setHasBlurredName(true)} placeholder={t("signup.namePlaceholder")} ref={nameInputRef} required type="text" value={name} />
+              {nameError ? <FieldError id="auth-name-error">{t(`signup.${nameError}`)}</FieldError> : null}
+            </Field>}
             <Field data-invalid={emailError ? true : undefined}><FieldLabel htmlFor="auth-email">{login ? t("login.email") : t("signup.email")}</FieldLabel><Input aria-describedby={emailError ? "auth-email-error" : undefined} aria-invalid={emailError ? true : undefined} autoComplete={offerPasskey ? "username webauthn" : "email"} className={cn(emailError && invalidInputClassName)} id="auth-email" onBlur={() => setHasBlurredEmail(true)} onChange={(event) => { setHasBlurredEmail(false); setEmail(event.target.value); }} placeholder={login ? t("login.emailPlaceholder") : t("signup.emailPlaceholder")} ref={emailInputRef} required type="email" value={email} />{emailError ? <FieldError className="flex items-center gap-2 font-medium" id="auth-email-error"><TriangleAlert className="size-4 shrink-0" aria-hidden="true" /><span>{t(`${login ? "login" : "signup"}.${emailError}`)}</span></FieldError> : null}</Field>
             <Field data-invalid={passwordInvalid ? true : undefined}>
               <div className="flex items-center justify-between gap-3"><FieldLabel htmlFor="auth-password">{login ? t("login.password") : t("signup.password")}</FieldLabel>{login ? <Link className="type-meta hover:text-foreground" href={forgotPasswordPath}>{t("login.forgotPassword")}</Link> : null}</div>
-              <Input aria-describedby={passwordError ? "auth-password-error" : passwordInvalid ? "auth-password-criteria" : undefined} aria-invalid={passwordInvalid ? true : undefined} autoComplete={login ? "current-password" : "new-password"} className={cn(passwordInvalid && invalidInputClassName)} id="auth-password" minLength={8} onChange={(event) => setPassword(event.target.value)} onFocus={() => setHasFocusedPassword(true)} ref={passwordInputRef} required type="password" value={password} />
+              <InputGroup className={cn(passwordInvalid && invalidInputClassName)}>
+                <InputGroupInput aria-describedby={passwordError ? "auth-password-error" : passwordInvalid ? "auth-password-criteria" : undefined} aria-invalid={passwordInvalid ? true : undefined} autoComplete={login ? "current-password" : "new-password"} id="auth-password" minLength={8} onChange={(event) => setPassword(event.target.value)} onFocus={() => setHasFocusedPassword(true)} ref={passwordInputRef} required type={showPassword ? "text" : "password"} value={password} />
+                <InputGroupAddon align="inline-end">
+                  <InputGroupButton aria-label={showPassword ? t(login ? "login.hidePassword" : "signup.hidePassword") : t(login ? "login.showPassword" : "signup.showPassword")} onClick={() => setShowPassword((shown) => !shown)} type="button">
+                    {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                  </InputGroupButton>
+                </InputGroupAddon>
+              </InputGroup>
               {passwordError ? <FieldError className="flex items-center gap-2 font-medium" id="auth-password-error"><TriangleAlert className="size-4 shrink-0" aria-hidden="true" /><span>{t(`${login ? "login" : "signup"}.${passwordError}`)}</span></FieldError> : null}
               {!login && hasFocusedPassword ? <ul aria-live="polite" className="flex flex-col gap-1 pt-0.5 type-title" id="auth-password-criteria">{passwordCriteria.map((criterion) => <li className={cn("flex items-center gap-2", criterion.isMet ? "text-emerald-700 dark:text-emerald-400" : passwordInvalid ? "text-destructive" : "text-muted-foreground")} key={criterion.label}>{criterion.isMet ? <Check className="size-4 shrink-0" aria-hidden="true" /> : <X className="size-4 shrink-0" aria-hidden="true" />}<span>{criterion.label}</span></li>)}</ul> : null}
             </Field>
+            {login ? null : <Field data-invalid={confirmError ? true : undefined}>
+              <FieldLabel htmlFor="auth-confirm-password">{t("signup.confirmPassword")}</FieldLabel>
+              <InputGroup className={cn(confirmError && invalidInputClassName)}>
+                <InputGroupInput aria-describedby={confirmError ? "auth-confirm-error" : undefined} aria-invalid={confirmError ? true : undefined} autoComplete="new-password" id="auth-confirm-password" onChange={(event) => { setHasBlurredConfirm(false); setConfirmPassword(event.target.value); }} onBlur={() => setHasBlurredConfirm(true)} ref={confirmInputRef} required type={showPassword ? "text" : "password"} value={confirmPassword} />
+                <InputGroupAddon align="inline-end">
+                  <InputGroupButton aria-label={showPassword ? t("signup.hidePassword") : t("signup.showPassword")} onClick={() => setShowPassword((shown) => !shown)} type="button">
+                    {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                  </InputGroupButton>
+                </InputGroupAddon>
+              </InputGroup>
+              {confirmError ? <FieldError id="auth-confirm-error">{t(`signup.${confirmError}`)}</FieldError> : null}
+            </Field>}
             {error ? <div className="flex flex-col gap-2 -mt-1"><FieldError>{error}</FieldError></div> : null}
             <Button className="mt-2 w-full" loading={loading} loadingLabel={login ? t("login.submitting") : t("signup.submitting")} type="submit">{login ? t("login.submit") : t("signup.submit")}</Button>
           </FieldGroup>

@@ -23,7 +23,7 @@ import { InboxPage } from "./inbox-page";
 
 const FRONT = "00000000-0000-4000-8000-000000000001";
 const EVENING = "00000000-0000-4000-8000-000000000002";
-const item = (overrides: Partial<InboxItem>): InboxItem => ({ key: "call:k1", kind: "call", id: "k1", channel: "phone_call", agent: { id: FRONT, name: "Front desk" }, contactName: "Marie", contactPhone: "+15145550100", contactEmail: null, preview: "Asked about fillings", outcome: { kind: "summary", summary: "Asked about fillings" }, status: "completed", automationState: null, occurredAt: "2030-01-08T14:00:00Z", ...overrides });
+const item = (overrides: Partial<InboxItem>): InboxItem => ({ key: "call:k1", kind: "call", id: "k1", channel: "phone_call", agent: { id: FRONT, name: "Front desk" }, contactName: "Marie", contactPhone: "+15145550100", contactEmail: null, preview: "Asked about fillings", outcome: { kind: "summary", summary: "Asked about fillings" }, status: "completed", automationState: null, inboxStatus: null, assignee: null, unreadCount: 0, priority: null, occurredAt: "2030-01-08T14:00:00Z", ...overrides });
 const items = [item({}), item({ key: "conversation:c1", kind: "conversation", id: "c1", channel: "web_chat", agent: { id: EVENING, name: "Evening" }, contactName: "Visitor", preview: "Do you have parking?", outcome: null })];
 const twoAgents = [{ id: FRONT, name: "Front desk" }, { id: EVENING, name: "Evening" }];
 
@@ -36,7 +36,17 @@ function setup(options: { agents?: typeof twoAgents; capabilities?: Array<"activ
   clients.push(client);
   client.setQueryData(["businesses"], { businesses: [{ businessId: "business", active: true }] });
   const fetchMock = vi.fn(async (url: string) => {
-    const body = options.respond?.(new URL(url, "http://admin.test")) ?? { items, nextCursor: null, agents: options.agents ?? twoAgents, instagramOffered: false };
+    const parsed = new URL(url, "http://admin.test");
+    const inboxUrl = parsed.pathname === "/api/inbox";
+    const body = inboxUrl
+      ? options.respond?.(parsed) ?? { items, nextCursor: null, agents: options.agents ?? twoAgents, instagramOffered: false }
+      : parsed.pathname === "/api/inbox/staff" ? { members: [{ id: FRONT, name: "Front desk", email: "front@example.com", role: "scheduler" }] }
+      : parsed.pathname === "/api/inbox/state" ? { state: null }
+      : parsed.pathname === "/api/inbox/notes" ? { events: [] }
+      : parsed.pathname === "/api/inbox/context" ? { contactId: null, contact: null, upcomingAppointments: [], pastAppointments: [], callCount: 0, conversationCount: 0 }
+      : parsed.pathname === "/api/inbox/assistance" ? { summary: null, suggestedAction: "Review the thread.", intent: null }
+      : parsed.pathname === "/api/inbox/analytics" ? { total: 2, byChannel: {}, open: 1, resolved: 0, unassigned: 1, unread: 0, handovers: 0, leads: 0 }
+      : {};
     return body instanceof Promise ? await body as Response : Response.json(body);
   });
   vi.stubGlobal("fetch", fetchMock);
@@ -68,21 +78,21 @@ describe("the Inbox", () => {
     await screen.findByRole("link", { name: /Marie/ });
     expect(fetchMock).toHaveBeenCalledWith(`/api/inbox?limit=50&channel=phone_call&agentId=${FRONT}`, expect.anything());
     expect(screen.queryByRole("button", { name: "inbox:filters.open" })).toBeNull();
-    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.getByRole("textbox", { name: "inbox:search" })).toBeTruthy();
     // The filter uses short channel names; the rows keep the long ones.
-    expect(screen.getByRole("button", { name: "common:channels.phoneCall" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("button", { name: "common:channels.webChat" })).toBeTruthy();
-    await userEvent.click(screen.getByRole("button", { name: "inbox:filters.all" }));
+    expect(screen.getAllByRole("button", { name: "common:channels.phoneCall" })[0]!.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getAllByRole("button", { name: "common:channels.webChat" })[0]).toBeTruthy();
+    await userEvent.click(screen.getAllByRole("button", { name: "inbox:views.all" })[0]!);
     expect(route.router.replace).toHaveBeenLastCalledWith(`/inbox?agent=${FRONT}`, { scroll: false });
   });
 
   it("shows Instagram as a channel only when this server offers it", async () => {
     setup();
     await screen.findByRole("link", { name: /Marie/ });
-    expect(screen.queryByRole("button", { name: "common:channels.instagram" })).toBeNull();
+    expect(screen.queryAllByRole("button", { name: "common:channels.instagram" })).toHaveLength(0);
     cleanup();
     setup({ respond: () => ({ items, nextCursor: null, agents: twoAgents, instagramOffered: true }) });
-    expect(await screen.findByRole("button", { name: "common:channels.instagram" })).toBeTruthy();
+    expect((await screen.findAllByRole("button", { name: "common:channels.instagram" })).length).toBeGreaterThan(0);
   });
 
   it("records opening a conversation", async () => {
@@ -91,11 +101,12 @@ describe("the Inbox", () => {
     telemetryRef.current!.expectEvent("web.messages.thread_opened", { businessId: "business", conversationId: "c1", channel: "web_chat" });
   });
 
-  it("opens the call from the URL inside the Inbox, and links its agent for someone who sets agents up", async () => {
+  it("opens the call from the URL inside the Inbox with staff controls", async () => {
     route.search = "call=k1";
     setup();
     expect(await screen.findByText("call k1 embedded")).toBeTruthy();
-    await waitFor(() => expect(screen.getByRole("link", { name: "Front desk" }).getAttribute("href")).toBe(`/agents/${FRONT}`));
+    expect(screen.getByRole("button", { name: "inbox:actions.resolve" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "inbox:actions.markUnread" })).toBeTruthy();
     expect(screen.getByLabelText("inbox:back").getAttribute("href")).toBe("/inbox");
   });
 
@@ -112,8 +123,7 @@ describe("the Inbox", () => {
       expect(listScroll).toContain("md:overflow-y-auto");
       expect(listScroll).not.toContain("overflow-y-auto");
       const callScroll = screen.getByText("call k1 embedded").parentElement!.className.split(" ");
-      expect(callScroll).toContain("md:overflow-y-auto");
-      expect(callScroll).not.toContain("overflow-y-auto");
+      expect(callScroll).toContain("overflow-y-auto");
     });
 
     it("on a phone, opens an item at the top of the page and returns to the list where it was", async () => {
@@ -177,7 +187,7 @@ describe("the Inbox", () => {
     route.search = "conversation=c1";
     setup({ capabilities: ["activity"] });
     expect(await screen.findByText("thread c1")).toBeTruthy();
-    await waitFor(() => expect(screen.getByText("Evening", { selector: "p span" })).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByText(/Evening/).length).toBeGreaterThan(0));
     expect(screen.queryByRole("link", { name: "Evening" })).toBeNull();
   });
 

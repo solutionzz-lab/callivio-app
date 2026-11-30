@@ -24,6 +24,8 @@ export const BUSINESS_NOTIFICATION_KINDS = [
   "website_import_finished",
   "forwarding_detected",
   "invite_accepted",
+  "inbox_assignment",
+  "inbox_note",
   "product_update",
 ] as const;
 
@@ -67,6 +69,8 @@ export const BUSINESS_NOTIFICATION_RULES: Record<BusinessNotificationKind, Busin
   website_import_finished: { category: "update", capability: "setup", minimumRole: "business_admin", href: "/business/knowledge" },
   forwarding_detected: { category: "update", capability: "setup", minimumRole: "business_admin", href: "/agents/primary/channels/phone" },
   invite_accepted: { category: "update", capability: "team", minimumRole: "viewer", href: "/workspace/team" },
+  inbox_assignment: action("activity", "/inbox", "scheduler"),
+  inbox_note: action("activity", "/inbox", "scheduler"),
   product_update: { category: "update", capability: "activity", minimumRole: "viewer", href: null },
 };
 

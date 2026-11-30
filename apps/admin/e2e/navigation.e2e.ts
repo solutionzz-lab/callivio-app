@@ -18,8 +18,6 @@ const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 
 // Each old address and where it goes now. `primary` resolves on the server, so the redirect keeps it.
 const MOVED: ReadonlyArray<[from: string, to: string]> = [
-  ["/calls", "/inbox?channel=phone_call"],
-  [`/calls/${"1".repeat(8)}-1111-4111-8111-${"1".repeat(12)}`, `/inbox?call=${"1".repeat(8)}-1111-4111-8111-${"1".repeat(12)}`],
   ["/messages", "/inbox"],
   ["/agent", "/agents/primary"],
   ["/agent/basic-settings", "/agents/primary"],
@@ -31,7 +29,6 @@ const MOVED: ReadonlyArray<[from: string, to: string]> = [
   ["/agent/knowledge", "/business/knowledge"],
   ["/agent/services", "/business/services"],
   ["/agent/employees", "/business/employees"],
-  ["/integrations", "/business/integrations"],
   ["/integrations/webhooks", "/workspace/webhooks"],
   ["/widget", "/agents/primary/channels/widget"],
   ["/settings/widget", "/agents/primary/channels/widget"],

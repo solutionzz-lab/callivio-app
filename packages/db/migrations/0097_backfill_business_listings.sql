@@ -28,7 +28,7 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.list_summary_backfill_businesses() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.list_summary_backfill_businesses() TO Callivio_dispatcher;
+GRANT EXECUTE ON FUNCTION app.list_summary_backfill_businesses() TO "Callivio_dispatcher";
 
 -- Businesses with a chunk the re-embed job would pick up: embedded with
 -- another model, not embedded, or pending or failed. Each test reads an index
@@ -60,4 +60,4 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.list_reembed_businesses(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.list_reembed_businesses(text) TO Callivio_dispatcher;
+GRANT EXECUTE ON FUNCTION app.list_reembed_businesses(text) TO "Callivio_dispatcher";

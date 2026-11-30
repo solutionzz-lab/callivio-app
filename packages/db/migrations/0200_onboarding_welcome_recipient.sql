@@ -23,4 +23,4 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.resolve_onboarding_welcome_recipient(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_onboarding_welcome_recipient(uuid) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.resolve_onboarding_welcome_recipient(uuid) TO "Callivio_worker";

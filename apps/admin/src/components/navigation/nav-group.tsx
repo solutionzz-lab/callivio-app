@@ -11,10 +11,13 @@ import { CalendarDaysIcon } from "@/components/ui/calendar-days";
 import { ChartColumnIncreasingIcon } from "@/components/ui/chart-column-increasing";
 import { BriefcaseBusinessIcon } from "@/components/ui/briefcase-business";
 import { ClipboardCheckIcon } from "@/components/ui/clipboard-check";
+import { CreditCardIcon } from "@/components/ui/credit-card";
 import { HomeIcon } from "@/components/ui/home";
 import { MessageSquareMoreIcon } from "@/components/ui/message-square-more";
+import { PlugIcon } from "@/components/ui/plug";
+import { PhoneAnimatedIcon } from "@/components/ui/phone-animated";
 import { SettingsIcon } from "@/components/ui/settings";
-import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { UsersIcon } from "@/components/ui/users";
 import { useAgents } from "@/hooks/use-agents";
 import { useAppointments } from "@/hooks/use-appointments";
@@ -39,7 +42,7 @@ export type NavLink = {
   onSelect?: () => void;
 };
 
-export type NavLinkId = "home" | "inbox" | "appointments" | "contacts" | "analytics" | "agents" | "business" | "settings";
+export type NavLinkId = "home" | "inbox" | "calls" | "callRecovery" | "feedback" | "bookingPage" | "customerPayments" | "phoneNumbers" | "teamManagement" | "integrationsHub" | "appointments" | "contacts" | "analytics" | "voiceIntelligence" | "agents" | "business" | "billing" | "settings";
 
 /**
  * The workspace menu's pages, and a filter that keeps the ones the business
@@ -55,14 +58,26 @@ export function useNavLinks() {
   const links: Record<NavLinkId, NavLink> = {
     home: { label: t("items.home"), href: "/", icon: HomeIcon, isActive: (pathname) => pathname === "/" },
     inbox: { label: t("items.inbox"), href: "/inbox", icon: MessageSquareMoreIcon },
+    calls: { label: t("items.calls"), href: "/calls", icon: PhoneAnimatedIcon, isActive: (pathname) => pathname.startsWith("/calls") },
+    callRecovery: { label: t("items.callRecovery"), href: "/call-recovery", icon: PhoneAnimatedIcon, isActive: (pathname) => pathname.startsWith("/call-recovery") },
+    feedback: { label: t("items.feedback"), href: "/feedback", icon: ClipboardCheckIcon, isActive: (pathname) => pathname.startsWith("/feedback") },
+    bookingPage: { label: t("items.bookingPage"), href: "/booking-page", icon: ClipboardCheckIcon, isActive: (pathname) => pathname.startsWith("/booking-page") },
+    customerPayments: { label: t("items.customerPayments"), href: "/payments", icon: CreditCardIcon, isActive: (pathname) => pathname.startsWith("/payments") },
+    integrationsHub: { label: t("items.integrationsHub"), href: "/integrations", icon: PlugIcon, isActive: (pathname) => pathname.startsWith("/integrations") },
+    teamManagement: { label: t("items.teamManagement"), href: "/team", icon: UsersIcon, isActive: (pathname) => pathname.startsWith("/team") },
+    phoneNumbers: { label: t("items.phoneNumbers"), href: "/phone-numbers", icon: PhoneAnimatedIcon, isActive: (pathname) => pathname.startsWith("/phone-numbers") },
     appointments: { label: t("items.appointments"), href: "/appointments", icon: CalendarDaysIcon as typeof HomeIcon, badge: newAppointments },
     contacts: { label: t("items.contacts"), href: "/contacts", icon: UsersIcon },
     analytics: { label: t("items.analytics"), href: "/analytics", icon: ChartColumnIncreasingIcon },
+    voiceIntelligence: { label: t("items.voiceIntelligence"), href: "/voice-intelligence", icon: ChartColumnIncreasingIcon, isActive: (pathname) => pathname.startsWith("/voice-intelligence") },
     // With several agents, Agents lists them. With one it opens that agent:
     // /agents/primary opens the default agent on the server, before the list loads.
     agents: { label: t("items.agents"), href: hasChoice ? "/agents" : primary ? agentHref(primary.id) : "/agents/primary", icon: ClipboardCheckIcon, isActive: (pathname) => pathname === "/agents" || pathname.startsWith("/agents/") },
     // No business page the person may open means no href, and allowed() leaves the row out.
     business: { label: t("items.business"), href: businessLandingPage(can) ?? "", icon: BriefcaseBusinessIcon, isActive: (pathname) => pathname === "/business" || pathname.startsWith("/business/") },
+    // The billing page already exists; exposing it in the root menu avoids a
+    // partner-only destination while keeping every route and capability check.
+    billing: { label: t("settingsPages.billing"), href: "/workspace/billing", icon: CreditCardIcon, isActive: (pathname) => pathname === "/workspace/billing" },
     settings: { label: t("items.settings"), href: settingsLandingPage(can, opensPartnerBilling), icon: SettingsIcon, isActive: () => false },
   };
   return {
@@ -72,12 +87,13 @@ export function useNavLinks() {
 }
 
 /** A sidebar group of links, with the icon animation, the collapsed rail's tooltips and the new-bookings badge. */
-export function NavGroup({ items }: { items: NavLink[] }) {
+export function NavGroup({ items, labelKey }: { items: NavLink[]; labelKey?: string }) {
   const pathname = usePathname();
   const { t } = useTranslation("nav");
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   return (
     <SidebarGroup>
+      {labelKey ? <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">{t(labelKey)}</SidebarGroupLabel> : null}
       <SidebarMenu>
         {items.map((item) => (
           <Fragment key={item.href}>

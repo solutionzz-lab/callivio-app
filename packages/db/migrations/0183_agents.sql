@@ -76,7 +76,7 @@ AS $$
   END
 $$;
 REVOKE ALL ON FUNCTION app.default_agent_name(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.default_agent_name(text) TO Callivio_app, Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.default_agent_name(text) TO "Callivio_app", "Callivio_worker";
 
 -- Old code can't name an agent, and a column default can't read the business,
 -- so this gives its inserts through the view the translated name. A row that
@@ -154,8 +154,8 @@ CREATE OR REPLACE VIEW public.receptionist_profiles WITH (security_invoker = tru
   FROM public.agents
   WHERE is_default;
 REVOKE ALL ON public.receptionist_profiles FROM PUBLIC;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.receptionist_profiles TO Callivio_app, Callivio_worker;
-GRANT SELECT ON public.receptionist_profiles TO Callivio_readonly;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.receptionist_profiles TO "Callivio_app", "Callivio_worker";
+GRANT SELECT ON public.receptionist_profiles TO "Callivio_readonly";
 
 -- From 0097, reading the renamed table.
 CREATE OR REPLACE FUNCTION app.list_summary_backfill_businesses()

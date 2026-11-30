@@ -24,7 +24,7 @@ DO $$ DECLARE table_name text; BEGIN FOREACH table_name IN ARRAY ARRAY['onboardi
   EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', table_name); EXECUTE format('ALTER TABLE public.%I FORCE ROW LEVEL SECURITY', table_name);
   EXECUTE format('DROP POLICY IF EXISTS %I_tenant_isolation ON public.%I', table_name, table_name);
   EXECUTE format('CREATE POLICY %I_tenant_isolation ON public.%I USING (business_id = app.current_business_id() AND (app.can_access_business(business_id) OR app.current_actor_type() = ''worker'')) WITH CHECK (business_id = app.current_business_id() AND (app.can_access_business(business_id) OR app.current_actor_type() = ''worker''))', table_name, table_name);
-  EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO Callivio_app, Callivio_worker', table_name); EXECUTE format('GRANT SELECT ON public.%I TO Callivio_readonly', table_name);
+  EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO "Callivio_app", "Callivio_worker"', table_name); EXECUTE format('GRANT SELECT ON public.%I TO "Callivio_readonly"', table_name);
 END LOOP; END $$;
 
 CREATE OR REPLACE FUNCTION app.reserve_phone_verification_attempt(target_business_id uuid, target_user_id uuid, target_phone text, target_country text, target_line_type text, fingerprint text)
@@ -39,7 +39,7 @@ BEGIN
   RETURN attempt_id;
 END $$;
 REVOKE ALL ON FUNCTION app.reserve_phone_verification_attempt(uuid,uuid,text,text,text,text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.reserve_phone_verification_attempt(uuid,uuid,text,text,text,text) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.reserve_phone_verification_attempt(uuid,uuid,text,text,text,text) TO "Callivio_app";
 
 CREATE OR REPLACE FUNCTION app.claim_phone_verification_check(target_business_id uuid, target_user_id uuid, target_attempt_id uuid)
 RETURNS TABLE(provider_verification_id text, phone_e164 text) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, app, pg_catalog AS $$
@@ -50,7 +50,7 @@ BEGIN
     RETURNING verification.provider_verification_id::text, verification.phone_e164::text;
 END $$;
 REVOKE ALL ON FUNCTION app.claim_phone_verification_check(uuid,uuid,uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.claim_phone_verification_check(uuid,uuid,uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.claim_phone_verification_check(uuid,uuid,uuid) TO "Callivio_app";
 
 CREATE OR REPLACE FUNCTION app.complete_phone_verification(target_business_id uuid, target_user_id uuid, target_attempt_id uuid, provider_status text)
 RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, app, pg_catalog AS $$
@@ -63,7 +63,7 @@ BEGIN
   RETURN provider_status = 'approved';
 END $$;
 REVOKE ALL ON FUNCTION app.complete_phone_verification(uuid,uuid,uuid,text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.complete_phone_verification(uuid,uuid,uuid,text) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.complete_phone_verification(uuid,uuid,uuid,text) TO "Callivio_app";
 
 CREATE OR REPLACE FUNCTION app.record_phone_verification_check_failure(target_business_id uuid, target_user_id uuid, target_attempt_id uuid, provider_status text)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, app, pg_catalog AS $$
@@ -72,7 +72,7 @@ BEGIN
   UPDATE public.onboarding_phone_verifications SET status = CASE WHEN provider_status IN ('canceled','expired','failed') THEN provider_status ELSE 'pending' END, last_error = 'Verification code was not approved.', updated_at = now() WHERE id = target_attempt_id AND business_id = target_business_id AND user_id = target_user_id;
 END $$;
 REVOKE ALL ON FUNCTION app.record_phone_verification_check_failure(uuid,uuid,uuid,text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.record_phone_verification_check_failure(uuid,uuid,uuid,text) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.record_phone_verification_check_failure(uuid,uuid,uuid,text) TO "Callivio_app";
 
 CREATE OR REPLACE FUNCTION app.reuse_verified_phone_for_business(target_business_id uuid, target_user_id uuid)
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, app, pg_catalog AS $$
@@ -86,4 +86,4 @@ BEGIN
   RETURN new_id;
 END $$;
 REVOKE ALL ON FUNCTION app.reuse_verified_phone_for_business(uuid,uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.reuse_verified_phone_for_business(uuid,uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.reuse_verified_phone_for_business(uuid,uuid) TO "Callivio_app";

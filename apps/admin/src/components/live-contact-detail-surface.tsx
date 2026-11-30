@@ -21,6 +21,7 @@ import {
 import { useTranslation } from "react-i18next";
 
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
+import { ContactCrmPanel } from "@/components/contact-crm-panel";
 import { ContactPasscodeSection, type ContactPasscodeStatus } from "@/components/contact-passcode-section";
 import { CONTACT_CHANNEL_ICONS, ContactChannelIcons } from "@/components/contact-channel-icons";
 import { BackLink, DetailSection, MetadataField, truncateId, useCopiedField } from "@/components/detail-fields";
@@ -54,6 +55,9 @@ type Detail = {
     smsConsentUpdatedAt: string | null;
     smsConsentSource: string | null;
     operatorBlockedAt: string | null;
+    leadStatus?: string | null;
+    followUpAt?: string | null;
+    archivedAt?: string | null;
     createdAt: string;
   } | null;
   /** Stored channel values the contact used; older API responses omit it. */
@@ -64,6 +68,8 @@ type Detail = {
   messages: Array<{ id: string; conversationId: string; direction: string; channel: string; body: string; status: string; createdAt: string }>;
   appointments: Array<{ id: string; startsAt: string; endsAt: string; timezone: string; status: string; sourceChannel: string; calendarSyncState: string; serviceName: string; staffName: string }>;
   activityCounts: { calls: number; messages: number; appointments: number; conversations: number };
+  callOutcomes?: Array<{ outcome: string; value: number }>;
+  appointmentStatuses?: Array<{ status: string; value: number }>;
 };
 
 function dateTime(value: string, locale: string, dateOnly = false): string {
@@ -187,10 +193,12 @@ export function LiveContactDetailSurface({ contactId }: { contactId: string }) {
           <TabsTrigger value="activity"><Activity className="size-4" />{t("detail.tabs.activity")}</TabsTrigger>
           <TabsTrigger value="appointments"><Calendar className="size-4" />{t("detail.tabs.appointments")}</TabsTrigger>
           <TabsTrigger value="details"><Info className="size-4" />{t("detail.tabs.details")}</TabsTrigger>
+          <TabsTrigger value="crm"><User className="size-4" />{t("crm.detailTab")}</TabsTrigger>
         </TabsList>
         <TabsContent value="activity"><ActivityTab data={data} locale={i18n.language} /></TabsContent>
         <TabsContent value="appointments"><AppointmentsTab appointments={data.appointments} locale={i18n.language} /></TabsContent>
         <TabsContent value="details"><DetailsTab businessId={business!.businessId} canMutate={canMutate} contact={contact} copiedField={copiedField} locale={i18n.language} onCopy={copy} passcode={data.passcode} /></TabsContent>
+        <TabsContent value="crm"><ContactCrmPanel appointmentStatuses={data.appointmentStatuses} businessId={business!.businessId} callOutcomes={data.callOutcomes} canMutate={canMutate} contactId={contact.id} followUpAt={contact.followUpAt ?? null} leadStatus={contact.leadStatus ?? null} locale={i18n.language} /></TabsContent>
       </Tabs>
 
       <ConfirmActionDialog cancelLabel={t("detail.blocking.cancel")} confirmLabel={contact.operatorBlockedAt ? t("detail.blocking.unblockConfirm") : t("detail.blocking.blockConfirm")} confirmVariant={contact.operatorBlockedAt ? "default" : "destructive"} description={contact.operatorBlockedAt ? t("detail.blocking.unblockDescription") : t("detail.blocking.blockDescription")} onConfirm={async () => { await updateBlock.mutateAsync(!contact.operatorBlockedAt); }} onOpenChange={(open) => { if (!updateBlock.isPending) setBlockDialogOpen(open); }} open={blockDialogOpen} pending={updateBlock.isPending} title={contact.operatorBlockedAt ? t("detail.blocking.unblockTitle") : t("detail.blocking.blockTitle")} />

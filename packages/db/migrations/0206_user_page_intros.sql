@@ -20,5 +20,5 @@ CREATE POLICY user_page_intros_self ON public.user_page_intros
   WITH CHECK (app.current_actor_type() = 'operator' AND user_id = app.current_user_id());
 
 -- A card closes once and stays closed, so nothing updates or deletes a row.
-GRANT SELECT, INSERT ON public.user_page_intros TO Callivio_app;
-GRANT SELECT ON public.user_page_intros TO Callivio_readonly;
+GRANT SELECT, INSERT ON public.user_page_intros TO "Callivio_app";
+GRANT SELECT ON public.user_page_intros TO "Callivio_readonly";

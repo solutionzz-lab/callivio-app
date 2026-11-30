@@ -10,7 +10,26 @@
     "settings": "Settings",
     "inbox": "Inbox",
     "agents": "Agents",
-    "business": "Business"
+    "business": "Business",
+    "calls": "Calls",
+    "phoneNumbers": "Phone numbers",
+    "teamManagement": "Team management",
+    "integrationsHub": "Integrations hub",
+    "callRecovery": "Call recovery",
+    "feedback": "Feedback",
+    "bookingPage": "Booking page",
+    "customerPayments": "Customer payments",
+    "voiceIntelligence": "Voice Intelligence"
+  },
+  "groups": {
+    "overview": "Overview",
+    "aiReceptionist": "AI Receptionist",
+    "customers": "Customers",
+    "appointments": "Appointments",
+    "knowledge": "Knowledge",
+    "analytics": "Analytics",
+    "billing": "Billing",
+    "settings": "Settings"
   },
   "search": {
     "placeholder": "Search pages, settings, agents and contacts",
@@ -112,7 +131,15 @@
     "connections": "Integrations",
     "webhooks": "Webhooks",
     "apiKeys": "API keys",
-    "partnerAccess": "Partner access"
+    "partnerAccess": "Partner access",
+    "notificationCenter": "Notification center",
+    "communicationLog": "Communication history",
+    "messageTemplates": "Message templates",
+    "reminderSettings": "Reminder settings",
+    "teamManagement": "Team management",
+    "security": "Security center",
+    "integrationsHub": "Integrations hub",
+    "chatWidget": "Website chat widget"
   },
   "accountMenu": "Account menu",
   "agentMenu": {
@@ -152,7 +179,15 @@
     "removeKnowledge": "Its own knowledge will be deleted.",
     "moveTo": "Move to",
     "removed": "{{name}} removed",
-    "removeFailed": "We couldn't remove the agent."
+    "removeFailed": "We couldn't remove the agent.",
+    "voice": "Voice",
+    "language": "Language",
+    "updated": "Updated",
+    "lastCall": "Last call",
+    "noCalls": "No calls yet",
+    "configure": "Configure",
+    "ready": "Ready",
+    "setupRequired": "Setup required"
   },
   "channels": {
     "moveTo": "Move to",
@@ -280,6 +315,14 @@
       "invite_accepted": {
         "title": "{{email}} joined your team",
         "line": "They accepted your invite."
+      },
+      "inbox_assignment": {
+        "title": "A conversation was assigned to you",
+        "line": "Open the Inbox to reply."
+      },
+      "inbox_note": {
+        "title": "A new internal note was added",
+        "line": "Open the Inbox to read it."
       }
     }
   }

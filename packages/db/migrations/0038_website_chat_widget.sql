@@ -67,11 +67,11 @@ CREATE POLICY widget_visitors_tenant_isolation ON public.widget_visitors
     AND (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR app.has_business_membership(business_id))
   );
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.widget_keys TO Callivio_app, Callivio_worker;
-GRANT SELECT ON public.widget_keys TO Callivio_readonly;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.widget_keys TO "Callivio_app", "Callivio_worker";
+GRANT SELECT ON public.widget_keys TO "Callivio_readonly";
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.widget_visitors TO Callivio_app, Callivio_worker;
-GRANT SELECT ON public.widget_visitors TO Callivio_readonly;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.widget_visitors TO "Callivio_app", "Callivio_worker";
+GRANT SELECT ON public.widget_visitors TO "Callivio_readonly";
 
 CREATE OR REPLACE FUNCTION app.resolve_business_by_widget_key(p_key_hash text)
 RETURNS TABLE (business_id uuid, widget_key_id uuid)
@@ -90,4 +90,4 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.resolve_business_by_widget_key(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_business_by_widget_key(text) TO Callivio_app, Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.resolve_business_by_widget_key(text) TO "Callivio_app", "Callivio_worker";

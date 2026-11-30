@@ -1318,6 +1318,508 @@
       "what": "Qué",
       "when": "Cuándo"
     }
+  },
+  "phoneManagement": {
+    "title": "Números de teléfono",
+    "description": "Gestiona los números que enrutan las llamadas a tus recepcionistas IA.",
+    "tabs": {
+      "myNumbers": "Mis números",
+      "connect": "Conectar número existente",
+      "getNew": "Obtener número nuevo",
+      "routing": "Enrutamiento",
+      "activity": "Actividad del número",
+      "configuration": "Configuración"
+    },
+    "table": {
+      "number": "Número",
+      "type": "Tipo",
+      "country": "País",
+      "provider": "Proveedor",
+      "agent": "Recepcionista IA",
+      "status": "Estado",
+      "created": "Añadido",
+      "lastCall": "Última llamada entrante",
+      "empty": "Aún no hay números.",
+      "search": "Buscar números",
+      "allStatuses": "Todos los estados"
+    },
+    "status": {
+      "active": "Activo",
+      "reclaiming": "Liberando",
+      "reclaimed": "Liberado",
+      "provisioning": "Aprovisionando",
+      "verification_pending": "Verificación pendiente",
+      "connected": "Conectado",
+      "awaiting_forwarding": "Esperando desvío",
+      "disconnected": "Desconectado"
+    },
+    "detail": {
+      "title": "Detalles del número",
+      "monthlyPrice": "Precio mensual",
+      "included": "Incluido en el plan",
+      "priceUnavailable": "Precio no disponible",
+      "capabilities": "Funciones",
+      "voice": "Voz",
+      "sms": "SMS",
+      "forwarding": "Desvío",
+      "assignment": "Recepcionista asignado",
+      "assign": "Cambiar recepcionista",
+      "release": "Liberar número",
+      "releaseTitle": "¿Liberar este número?",
+      "releaseDescription": "El número se liberará tras la confirmación del proveedor. Se conserva el historial de llamadas.",
+      "releaseConfirm": "Liberar número",
+      "releaseFailed": "No se pudo liberar el número.",
+      "loadFailed": "No se pudieron cargar los detalles."
+    },
+    "connect": {
+      "title": "Conectar un número existente",
+      "step1": "Tu número actual",
+      "step1Description": "Introduce el número que ya usan tus clientes. El desvío se configura en tu operador actual.",
+      "step2": "Cómo funciona el desvío",
+      "step2Description": "Tu operador desvía las llamadas a tu número CALLIVIO dedicado. El número original no se porta.",
+      "step3": "Número de destino",
+      "step3Description": "Se requiere un número de destino dedicado. Consigue uno si tu espacio no tiene.",
+      "step4": "Configurar el desvío",
+      "step4Description": "En la configuración de desvío de tu operador, redirige las llamadas al número de destino.",
+      "step5": "Verificar",
+      "step5Description": "Haz una llamada de prueba. El estado solo pasa a Conectado cuando se detecta una llamada desviada real.",
+      "noDestination": "Sin número de destino",
+      "getDestination": "Obtener número de destino",
+      "confirmManual": "Configuré el desvío con mi operador",
+      "manualNote": "La confirmación manual queda como verificación pendiente.",
+      "forwardingState": "Estado del desvío",
+      "detectedFrom": "Línea desviada detectada",
+      "unknownNumber": "Introduce un número internacional válido."
+    },
+    "getNew": {
+      "title": "Obtener un número nuevo",
+      "intro": "La disponibilidad y el precio provienen del proveedor configurado.",
+      "review": "Revisa antes de solicitar",
+      "reviewDescription": "Confirma el número y el precio mostrado. La solicitud solo se envía tras tu confirmación.",
+      "priceAfter": "El precio lo confirma el proveedor tras el aprovisionamiento.",
+      "claimed": "Número solicitado. El aprovisionamiento continúa en segundo plano.",
+      "failed": "No se pudo solicitar el número."
+    },
+    "routing": {
+      "title": "Enrutamiento de llamadas",
+      "description": "El enrutamiento sigue al recepcionista IA asignado. Twilio admite transferencia prioritaria al personal; Telnyx no.",
+      "noNumbers": "No hay números que configurar.",
+      "openAgent": "Configurar recepcionista",
+      "telnyxNote": "Telnyx no admite respuesta prioritaria del personal."
+    },
+    "activity": {
+      "title": "Actividad del número",
+      "description": "Los eventos provienen de solicitudes y campos de estado.",
+      "empty": "No hay actividad registrada para este número.",
+      "provisioning": "Aprovisionamiento",
+      "routing": "Enrutamiento",
+      "forwarding": "Desvío",
+      "release": "Liberación",
+      "error": "Error del proveedor"
+    },
+    "configuration": {
+      "title": "Configuración",
+      "description": "Las credenciales del proveedor permanecen en el servidor.",
+      "noNumbers": "Aún no hay números.",
+      "carrier": "Operador",
+      "providerReference": "Referencia del proveedor",
+      "webhookStatus": "Estado del webhook",
+      "lastSync": "Última sincronización",
+      "lastError": "Último error del proveedor",
+      "notAvailable": "No disponible"
+    },
+    "note": {
+      "noLastCall": "No hay llamadas entrantes registradas",
+      "firstNumberIncluded": "El primer número de destino dedicado está incluido en tu suscripción. Tu operador puede cobrar el desvío por separado.",
+      "noPrice": "No hay precio configurado para este número."
+    }
+  },
+  "billingManagement": {
+    "nav": {
+      "overview": "Resumen de facturación",
+      "subscription": "Suscripción",
+      "usage": "Uso",
+      "invoices": "Facturas",
+      "paymentMethods": "Métodos de pago",
+      "settings": "Ajustes de facturación"
+    },
+    "invoices": {
+      "title": "Historial de facturas",
+      "description": "Descripción",
+      "search": "Buscar facturas",
+      "allStatuses": "Todos los estados",
+      "allKinds": "Todos los tipos",
+      "from": "Desde",
+      "to": "Hasta",
+      "date": "Fecha",
+      "amount": "Importe",
+      "status": "Estado",
+      "invoice": "Factura",
+      "kindOrder": "Suscripción / pedido",
+      "kindRefund": "Reembolso",
+      "empty": "Aún no hay facturas ni pagos registrados.",
+      "failed": "No se pudo cargar el historial.",
+      "open": "Abrir factura",
+      "noInvoice": "No disponible"
+    },
+    "payment": {
+      "title": "Métodos de pago",
+      "description": "Las tarjetas se gestionan de forma segura en el proveedor. CALLIVIO no almacena números de tarjeta ni tokens.",
+      "portal": "Abrir ajustes de pago",
+      "portalNote": "Se abre una página segura del proveedor para añadir, cambiar o eliminar métodos de pago.",
+      "noPortal": "La gestión de métodos de pago no está disponible para esta cuenta.",
+      "safe": "CALLIVIO no muestra datos sensibles de pago."
+    },
+    "subscription": {
+      "title": "Suscripción",
+      "description": "Plan y estado confirmados por el proveedor.",
+      "plan": "Plan actual",
+      "status": "Estado",
+      "interval": "Periodicidad",
+      "renewal": "Próxima renovación",
+      "price": "Precio",
+      "currency": "Moneda",
+      "entitlement": "Acceso activo",
+      "upgrade": "Cambiar plan",
+      "cancel": "Cancelar",
+      "manage": "Gestionar en el proveedor",
+      "noAccount": "Esta cuenta aún no tiene una suscripción.",
+      "note": "Los cambios surten efecto según la fecha confirmada por el proveedor."
+    },
+    "overview": {
+      "title": "Área de facturación",
+      "description": "Gestiona tu suscripción, uso, facturas y pagos.",
+      "open": "Abrir"
+    }
+  },
+  "communication": {
+    "notifications": {
+      "title": "Notificaciones",
+      "description": "Alertas y novedades reales de este espacio.",
+      "all": "Todas",
+      "unread": "No leídas",
+      "read": "Leídas",
+      "action": "Acción requerida",
+      "update": "Novedades",
+      "empty": "Ninguna notificación coincide con estos filtros.",
+      "failed": "No se pudieron cargar las notificaciones.",
+      "markAll": "Marcar todo como leído",
+      "category": "Categoría",
+      "status": "Estado",
+      "opened": "Abrir registro relacionado"
+    },
+    "log": {
+      "title": "Historial de comunicaciones",
+      "description": "Mensajes entrantes y salientes registrados realmente.",
+      "search": "Buscar mensajes",
+      "allChannels": "Todos los canales",
+      "allStatuses": "Todos los estados",
+      "allDirections": "Todas las direcciones",
+      "from": "Desde",
+      "to": "Hasta",
+      "date": "Fecha",
+      "recipient": "Destinatario",
+      "channel": "Canal",
+      "type": "Tipo",
+      "statusColumn": "Estado",
+      "empty": "Ningún mensaje coincide con estos filtros.",
+      "failed": "No se pudo cargar el historial.",
+      "inbound": "Entrante",
+      "outbound": "Saliente",
+      "restricted": "El contenido está disponible solo para administradores.",
+      "providerRef": "Referencia del proveedor"
+    },
+    "templates": {
+      "title": "Plantillas de mensajes",
+      "description": "CALLIVIO usa plantillas localizadas gestionadas por el sistema. Esta página muestra las variables admitidas y una vista previa con datos de ejemplo; no se envía ningún mensaje.",
+      "variables": "Variables admitidas",
+      "preview": "Vista previa",
+      "sample": "La vista previa usa solo valores de ejemplo.",
+      "businessName": "Nombre del negocio",
+      "customerName": "Nombre del cliente",
+      "serviceName": "Servicio",
+      "appointmentDate": "Fecha de la cita",
+      "appointmentTime": "Hora de la cita",
+      "businessPhone": "Teléfono",
+      "bookingReference": "Referencia",
+      "confirmed": "Confirmación",
+      "reminder": "Recordatorio",
+      "cancelled": "Cancelación",
+      "rescheduled": "Reprogramación",
+      "videoLink": "Enlace de vídeo",
+      "systemManaged": "Gestionado por el sistema",
+      "stopFooter": "El texto STOP/HELP exigido por el proveedor no se puede editar aquí."
+    },
+    "reminders": {
+      "title": "Ajustes de recordatorios",
+      "description": "Cómo programa CALLIVIO los recordatorios actualmente.",
+      "current": "Comportamiento actual",
+      "timing": "Los recordatorios se programan 24 horas antes de una cita confirmada cuando el cliente autorizó los SMS y el remitente es válido.",
+      "revalidate": "La cita se vuelve a comprobar antes del envío; las citas canceladas o movidas no reciben el recordatorio anterior.",
+      "channel": "Canal",
+      "consent": "Consentimiento",
+      "noCustom": "Los intervalos personalizados no están disponibles hasta aprobar la política comercial.",
+      "link": "Preferencias de notificación"
+    }
+  },
+  "teamManagement": {
+    "title": "Gestión del equipo",
+    "description": "Miembros, invitaciones y accesos de este negocio.",
+    "tabs": {
+      "overview": "Resumen",
+      "members": "Miembros",
+      "invitations": "Invitaciones",
+      "roles": "Roles y permisos",
+      "activity": "Historial"
+    },
+    "overview": {
+      "totalMembers": "Miembros",
+      "activeMembers": "Miembros activos",
+      "pendingInvitations": "Invitaciones pendientes",
+      "owners": "Propietarios",
+      "admins": "Administradores",
+      "recentActivity": "Actividad reciente"
+    },
+    "directory": {
+      "search": "Buscar nombre o correo",
+      "allRoles": "Todos los roles",
+      "allStatuses": "Todos los estados",
+      "sort": "Ordenar",
+      "sortRecent": "Más recientes",
+      "sortName": "Nombre",
+      "name": "Miembro",
+      "email": "Correo",
+      "role": "Rol",
+      "status": "Estado",
+      "joined": "Alta",
+      "actions": "Acciones",
+      "empty": "Ningún miembro coincide con los filtros.",
+      "failed": "No se pudo cargar el equipo.",
+      "next": "Siguiente",
+      "previous": "Anterior"
+    },
+    "roles": {
+      "business_owner": "Propietario",
+      "business_admin": "Administrador",
+      "scheduler": "Planificador",
+      "viewer": "Lector",
+      "active": "Activo",
+      "pending": "Pendiente",
+      "removed": "Eliminado",
+      "revoked": "Revocada",
+      "accepted": "Aceptada",
+      "expired": "Caducada"
+    },
+    "members": {
+      "role": "Rol",
+      "changeRole": "Cambiar rol",
+      "changed": "Rol actualizado.",
+      "changeFailed": "No se pudo cambiar el rol.",
+      "finalOwner": "El último propietario no puede cambiar.",
+      "remove": "Eliminar miembro",
+      "removeTitle": "¿Eliminar este miembro?",
+      "removeDescription": "Su acceso termina de inmediato. Su cuenta e historial se conservan.",
+      "removed": "Miembro eliminado."
+    },
+    "invitations": {
+      "title": "Invitaciones",
+      "resend": "Reenviar invitación",
+      "resent": "Se encoló un nuevo enlace de invitación.",
+      "resendFailed": "No se pudo reenviar la invitación.",
+      "revoke": "Revocar invitación",
+      "revoked": "Invitación revocada.",
+      "expires": "Caduca",
+      "noInvitations": "Ninguna invitación coincide con los filtros."
+    },
+    "permissions": {
+      "title": "Autoridades aplicadas por el servidor",
+      "description": "Estos niveles se aplican en rutas API y servicios. Ocultar un control no concede ni quita acceso.",
+      "rank": "Rango",
+      "minimum": "Rol mínimo",
+      "teamManagement": "Invitar, eliminar y cambiar roles",
+      "billingManagement": "Gestionar facturación y pagos",
+      "ownerSafety": "El último propietario no puede eliminarse ni degradarse",
+      "customRoles": "Los roles personalizados no están implementados.",
+      "accessNote": "Las capacidades también dependen del nivel de acceso y del socio."
+    },
+    "activity": {
+      "title": "Actividad de miembros",
+      "empty": "No hay eventos registrados.",
+      "failed": "No se pudo cargar la actividad.",
+      "invitation_created": "Invitación creada",
+      "invitation_resent": "Invitación reenviada",
+      "invitation_accepted": "Invitación aceptada",
+      "invitation_revoked": "Invitación revocada",
+      "member_role_changed": "Rol cambiado",
+      "member_removed": "Miembro eliminado",
+      "actor": "Autor",
+      "when": "Cuándo"
+    }
+  },
+  "securityCenter": {
+    "title": "Centro de seguridad",
+    "description": "Seguridad de la cuenta, actividad de auditoría y protección de datos.",
+    "tabs": {
+      "overview": "Resumen",
+      "activity": "Actividad",
+      "audit": "Registros de auditoría",
+      "sessions": "Sesiones",
+      "privacy": "Privacidad"
+    },
+    "overview": {
+      "members": "Miembros",
+      "activeSessions": "Sesiones activas",
+      "apiKeys": "Claves API",
+      "recentEvents": "Eventos recientes",
+      "recommendations": "Recomendaciones",
+      "passkeys": "Passkeys",
+      "mfaNote": "El proveedor actual no ofrece MFA TOTP; las passkeys son el segundo factor compatible.",
+      "apiKeysNote": "Las claves API se gestionan en su página.",
+      "passwordNote": "Use una contraseña única y cámbiela si pudo exponerse."
+    },
+    "audit": {
+      "title": "Explorador de auditoría",
+      "search": "Buscar acción, recurso o id",
+      "allCategories": "Todas las categorías",
+      "allActors": "Todos los actores",
+      "allOutcomes": "Todos los resultados",
+      "from": "Desde",
+      "to": "Hasta",
+      "sort": "Ordenar",
+      "newest": "Más recientes",
+      "oldest": "Más antiguos",
+      "action": "Acción",
+      "actor": "Autor",
+      "resource": "Recurso",
+      "category": "Categoría",
+      "when": "Cuándo",
+      "details": "Detalles",
+      "empty": "No hay eventos que coincidan con los filtros.",
+      "failed": "No se pudieron cargar los registros.",
+      "denied": "El historial requiere rol de administrador.",
+      "success": "Éxito",
+      "failure": "Error",
+      "close": "Cerrar"
+    },
+    "sessions": {
+      "title": "Sesiones activas",
+      "description": "Las sesiones provienen del proveedor de autenticación. Nunca se muestran tokens.",
+      "current": "Sesión actual",
+      "created": "Creada",
+      "expires": "Caduca",
+      "device": "Dispositivo",
+      "revokeOther": "Cerrar otras sesiones",
+      "revoked": "Se revocaron las otras sesiones.",
+      "failed": "No se pudieron revocar las sesiones.",
+      "empty": "No hay información de sesiones."
+    },
+    "privacy": {
+      "title": "Privacidad y datos",
+      "description": "Solicite una exportación o una revisión de eliminación. Las solicitudes se registran y auditan; nada se elimina de inmediato.",
+      "export": "Solicitar exportación",
+      "delete": "Solicitar revisión de eliminación",
+      "submitted": "Solicitud registrada.",
+      "failed": "No se pudo registrar la solicitud.",
+      "history": "Historial",
+      "kindExport": "Exportación",
+      "kindDelete": "Revisión de eliminación",
+      "status": "Estado",
+      "created": "Creada",
+      "retention": "Política de retención",
+      "retentionNote": "La retención la gestiona la plataforma. Las duraciones configurables y las obligaciones legales requieren una decisión de producto y legal.",
+      "enabled": "Activada",
+      "disabled": "Desactivada",
+      "configuredDays": "Días configurados",
+      "notConfigured": "Sin configurar"
+    }
+  },
+  "integrationsHub": {
+    "title": "Centro de integraciones",
+    "description": "Conecte y supervise los servicios con los que trabaja CALLIVIO.",
+    "categories": {
+      "all": "Todas",
+      "calendar": "Calendario",
+      "telephony": "Telefonía",
+      "payments": "Pagos",
+      "communication": "Comunicación",
+      "automation": "Automatización",
+      "developer": "Herramientas de desarrollo"
+    },
+    "overview": {
+      "connected": "Integraciones conectadas",
+      "attention": "Requieren atención",
+      "apiKeys": "Claves API",
+      "recentActivity": "Actividad reciente",
+      "checkedAt": "Estado local comprobado el"
+    },
+    "status": {
+      "healthy": "Saludable",
+      "degraded": "Degradado",
+      "authentication_required": "Autenticación requerida",
+      "disconnected": "Sin conectar",
+      "unknown": "Desconocido"
+    },
+    "actions": {
+      "configure": "Configurar",
+      "manage": "Gestionar",
+      "unavailable": "No disponible",
+      "learn": "Documentación"
+    },
+    "health": {
+      "title": "Estado de integraciones",
+      "note": "Los estados provienen del estado local almacenado, no de comprobaciones en vivo."
+    },
+    "activity": {
+      "title": "Actividad de integraciones",
+      "empty": "No hay eventos registrados.",
+      "denied": "La actividad requiere rol de administrador."
+    },
+    "unavailable": "No hay interfaz de conexión implementada para este proveedor."
+  },
+  "chatWidgetHub": {
+    "title": "Widget de chat web",
+    "description": "Instala y gestiona la experiencia de chat IA en tu sitio.",
+    "tabs": {
+      "overview": "Resumen",
+      "installation": "Instalación",
+      "appearance": "Apariencia",
+      "conversations": "Conversaciones",
+      "analytics": "Analítica"
+    },
+    "overview": {
+      "keys": "Widgets web",
+      "lastActivity": "Última actividad",
+      "notInstalled": "Aún no se usa en un sitio",
+      "enabled": "Se pueden crear widgets",
+      "disabled": "Creación de widgets desactivada",
+      "agent": "Recepcionista asignado",
+      "origins": "Orígenes permitidos",
+      "openConversations": "Conversaciones abiertas",
+      "security": "Los orígenes se comprueban en cada petición del widget, no solo en el navegador.",
+      "issuance": "Creación de widgets"
+    },
+    "install": {
+      "title": "Instalar el widget",
+      "step1": "Copia este snippet",
+      "step1Description": "Pégalo antes de la etiqueta body de cierre en cada página donde deba aparecer.",
+      "step2": "HTML simple",
+      "step3": "React",
+      "step3Description": "Añade el snippet una vez en el componente raíz con useEffect y elimínalo al limpiar.",
+      "step4": "Next.js",
+      "step4Description": "Usa next/script con strategy afterInteractive en el layout raíz. No importes claves API privadas en el navegador.",
+      "test": "Prueba de instalación",
+      "testDescription": "Abre una página con el snippet, pulsa el lanzador y envía un mensaje. La conversación aparece en la bandeja de entrada.",
+      "copy": "Copiar snippet",
+      "copied": "Snippet copiado.",
+      "noKeys": "Crea una clave de widget antes de instalar."
+    },
+    "links": {
+      "conversations": "Abrir conversaciones",
+      "analytics": "Ver analítica",
+      "configure": "Configurar widgets"
+    },
+    "note": {
+      "publishOrigin": "Usa el origen configurado de la aplicación. Desarrollo local y preproducción tienen sus propios orígenes."
+    }
   }
 }
-

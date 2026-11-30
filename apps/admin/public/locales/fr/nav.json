@@ -11,7 +11,21 @@
     "settings": "Réglages",
     "inbox": "Boîte de réception",
     "agents": "Agents",
-    "business": "Entreprise"
+    "business": "Entreprise",
+    "calls": "Appels",
+    "phoneNumbers": "Numéros de téléphone",
+    "teamManagement": "Gestion de l’équipe",
+    "integrationsHub": "Hub d’intégrations"
+  },
+  "groups": {
+    "overview": "Aperçu",
+    "aiReceptionist": "Réceptionniste IA",
+    "customers": "Clients",
+    "appointments": "Rendez-vous",
+    "knowledge": "Connaissances",
+    "analytics": "Analytique",
+    "billing": "Facturation",
+    "settings": "Paramètres"
   },
   "search": {
     "placeholder": "Rechercher pages, réglages, agents et contacts",
@@ -113,7 +127,20 @@
     "connections": "Intégrations",
     "webhooks": "Webhooks",
     "apiKeys": "Clés API",
-    "partnerAccess": "Accès du partenaire"
+    "partnerAccess": "Accès du partenaire",
+    "notificationCenter": "Centre de notifications",
+    "communicationLog": "Historique des communications",
+    "messageTemplates": "Modèles de messages",
+    "reminderSettings": "Paramètres des rappels",
+    "teamManagement": "Gestion de l’équipe",
+    "security": "Centre de sécurité",
+    "integrationsHub": "Hub d’intégrations",
+    "chatWidget": "Widget de chat web",
+    "callRecovery": "Récupération d'appels",
+    "feedback": "Commentaires",
+    "bookingPage": "Réservation en ligne",
+    "customerPayments": "Paiements clients",
+    "voiceIntelligence": "Intelligence vocale"
   },
   "accountMenu": "Menu du compte",
   "agentMenu": {
@@ -155,7 +182,15 @@
     "removeKnowledge": "Ses propres connaissances seront supprimées.",
     "moveTo": "Transférer à",
     "removed": "{{name}} retiré",
-    "removeFailed": "Impossible de retirer l'agent."
+    "removeFailed": "Impossible de retirer l'agent.",
+    "voice": "Voix",
+    "language": "Langue",
+    "updated": "Mis à jour",
+    "lastCall": "Dernier appel",
+    "noCalls": "Aucun appel",
+    "configure": "Configurer",
+    "ready": "Prêt",
+    "setupRequired": "Configuration requise"
   },
   "channels": {
     "moveTo": "Transférer à",
@@ -286,6 +321,14 @@
       "invite_accepted": {
         "title": "{{email}} a rejoint votre équipe",
         "line": "Cette personne a accepté votre invitation."
+      },
+      "inbox_assignment": {
+        "title": "Une conversation vous a été attribuée",
+        "line": "Ouvrez la boîte de réception pour répondre."
+      },
+      "inbox_note": {
+        "title": "Une note interne a été ajoutée",
+        "line": "Ouvrez la boîte de réception pour la lire."
       }
     }
   }

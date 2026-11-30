@@ -115,4 +115,4 @@ AS $$
   ORDER BY business.id
 $$;
 REVOKE ALL ON FUNCTION app.list_partner_business_billing(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.list_partner_business_billing(uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.list_partner_business_billing(uuid) TO "Callivio_app";

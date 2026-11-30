@@ -138,63 +138,63 @@ ALTER TABLE billing_transactions FORCE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS affiliate_profiles_access ON affiliate_profiles;
 CREATE POLICY affiliate_profiles_access ON affiliate_profiles
-  FOR ALL TO Callivio_app, Callivio_worker, Callivio_dispatcher
+  FOR ALL TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher"
   USING (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR user_id = app.current_user_id())
   WITH CHECK (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR user_id = app.current_user_id());
-GRANT SELECT, INSERT, UPDATE, DELETE ON affiliate_profiles TO Callivio_app, Callivio_worker, Callivio_dispatcher;
+GRANT SELECT, INSERT, UPDATE, DELETE ON affiliate_profiles TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher";
 
 DROP POLICY IF EXISTS billing_transactions_tenant_isolation ON billing_transactions;
 CREATE POLICY billing_transactions_tenant_isolation ON billing_transactions
-  FOR ALL TO Callivio_app, Callivio_worker, Callivio_dispatcher
+  FOR ALL TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher"
   USING (business_id = app.current_business_id() AND (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR app.has_business_membership(business_id)))
   WITH CHECK (business_id = app.current_business_id() AND (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR app.has_business_membership(business_id)));
-GRANT SELECT, INSERT, UPDATE, DELETE ON billing_transactions TO Callivio_app, Callivio_worker, Callivio_dispatcher;
+GRANT SELECT, INSERT, UPDATE, DELETE ON billing_transactions TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher";
 
 DROP POLICY IF EXISTS affiliate_attributions_tenant_isolation ON affiliate_attributions;
 CREATE POLICY affiliate_attributions_tenant_isolation ON affiliate_attributions
-  FOR ALL TO Callivio_app, Callivio_worker, Callivio_dispatcher
+  FOR ALL TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher"
   USING ((business_id = app.current_business_id() AND (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR app.has_business_membership(business_id))) OR EXISTS (SELECT 1 FROM affiliate_profiles profile WHERE profile.id = affiliate_profile_id AND profile.user_id = app.current_user_id()))
   WITH CHECK ((business_id = app.current_business_id() AND (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR app.has_business_membership(business_id))) OR EXISTS (SELECT 1 FROM affiliate_profiles profile WHERE profile.id = affiliate_profile_id AND profile.user_id = app.current_user_id()));
-GRANT SELECT, INSERT, UPDATE, DELETE ON affiliate_attributions TO Callivio_app, Callivio_worker, Callivio_dispatcher;
+GRANT SELECT, INSERT, UPDATE, DELETE ON affiliate_attributions TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher";
 
 DROP POLICY IF EXISTS affiliate_voided_sources_tenant_isolation ON affiliate_voided_sources;
 CREATE POLICY affiliate_voided_sources_tenant_isolation ON affiliate_voided_sources
-  FOR ALL TO Callivio_app, Callivio_worker, Callivio_dispatcher
+  FOR ALL TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher"
   USING (business_id = app.current_business_id() AND (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR app.has_business_membership(business_id)))
   WITH CHECK (business_id = app.current_business_id() AND (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR app.has_business_membership(business_id)));
-GRANT SELECT, INSERT, UPDATE, DELETE ON affiliate_voided_sources TO Callivio_app, Callivio_worker, Callivio_dispatcher;
+GRANT SELECT, INSERT, UPDATE, DELETE ON affiliate_voided_sources TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher";
 
 DROP POLICY IF EXISTS affiliate_commissions_tenant_isolation ON affiliate_commissions;
 CREATE POLICY affiliate_commissions_tenant_isolation ON affiliate_commissions
-  FOR ALL TO Callivio_app, Callivio_worker, Callivio_dispatcher
+  FOR ALL TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher"
   USING (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR (referred_business_id = app.current_business_id() AND app.has_business_membership(referred_business_id)) OR EXISTS (SELECT 1 FROM affiliate_profiles profile WHERE profile.id = affiliate_profile_id AND profile.user_id = app.current_user_id()))
   WITH CHECK (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR (referred_business_id = app.current_business_id() AND app.has_business_membership(referred_business_id)) OR EXISTS (SELECT 1 FROM affiliate_profiles profile WHERE profile.id = affiliate_profile_id AND profile.user_id = app.current_user_id()));
-GRANT SELECT, INSERT, UPDATE, DELETE ON affiliate_commissions TO Callivio_app, Callivio_worker, Callivio_dispatcher;
+GRANT SELECT, INSERT, UPDATE, DELETE ON affiliate_commissions TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher";
 
 DROP POLICY IF EXISTS affiliate_profile_stats_access ON affiliate_profile_stats;
 CREATE POLICY affiliate_profile_stats_access ON affiliate_profile_stats
-  FOR ALL TO Callivio_app, Callivio_worker, Callivio_dispatcher
+  FOR ALL TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher"
   USING (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR EXISTS (SELECT 1 FROM affiliate_profiles profile WHERE profile.id = affiliate_profile_id AND profile.user_id = app.current_user_id()))
   WITH CHECK (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR EXISTS (SELECT 1 FROM affiliate_profiles profile WHERE profile.id = affiliate_profile_id AND profile.user_id = app.current_user_id()));
-GRANT SELECT, INSERT, UPDATE, DELETE ON affiliate_profile_stats TO Callivio_app, Callivio_worker, Callivio_dispatcher;
+GRANT SELECT, INSERT, UPDATE, DELETE ON affiliate_profile_stats TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher";
 
 DROP POLICY IF EXISTS affiliate_clicks_access ON affiliate_clicks;
 CREATE POLICY affiliate_clicks_access ON affiliate_clicks
-  FOR ALL TO Callivio_app, Callivio_worker, Callivio_dispatcher
+  FOR ALL TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher"
   USING (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR EXISTS (SELECT 1 FROM affiliate_profiles profile WHERE profile.id = affiliate_profile_id AND profile.user_id = app.current_user_id()))
   WITH CHECK (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR EXISTS (SELECT 1 FROM affiliate_profiles profile WHERE profile.id = affiliate_profile_id AND profile.user_id = app.current_user_id()));
-GRANT SELECT, INSERT, UPDATE, DELETE ON affiliate_clicks TO Callivio_app, Callivio_worker, Callivio_dispatcher;
+GRANT SELECT, INSERT, UPDATE, DELETE ON affiliate_clicks TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher";
 
 DROP POLICY IF EXISTS affiliate_payout_items_access ON affiliate_payout_items;
 CREATE POLICY affiliate_payout_items_access ON affiliate_payout_items
-  FOR ALL TO Callivio_app, Callivio_worker, Callivio_dispatcher
+  FOR ALL TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher"
   USING (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR EXISTS (SELECT 1 FROM affiliate_profiles profile WHERE profile.id = affiliate_profile_id AND profile.user_id = app.current_user_id()))
   WITH CHECK (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR EXISTS (SELECT 1 FROM affiliate_profiles profile WHERE profile.id = affiliate_profile_id AND profile.user_id = app.current_user_id()));
-GRANT SELECT, INSERT, UPDATE, DELETE ON affiliate_payout_items TO Callivio_app, Callivio_worker, Callivio_dispatcher;
+GRANT SELECT, INSERT, UPDATE, DELETE ON affiliate_payout_items TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher";
 
 DROP POLICY IF EXISTS affiliate_payout_runs_access ON affiliate_payout_runs;
 CREATE POLICY affiliate_payout_runs_access ON affiliate_payout_runs
-  FOR ALL TO Callivio_app, Callivio_worker, Callivio_dispatcher
+  FOR ALL TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher"
   USING (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR EXISTS (SELECT 1 FROM affiliate_payout_items item JOIN affiliate_profiles profile ON profile.id = item.affiliate_profile_id WHERE item.payout_run_id = affiliate_payout_runs.id AND profile.user_id = app.current_user_id()))
   WITH CHECK (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR EXISTS (SELECT 1 FROM affiliate_payout_items item JOIN affiliate_profiles profile ON profile.id = item.affiliate_profile_id WHERE item.payout_run_id = affiliate_payout_runs.id AND profile.user_id = app.current_user_id()));
-GRANT SELECT, INSERT, UPDATE, DELETE ON affiliate_payout_runs TO Callivio_app, Callivio_worker, Callivio_dispatcher;
+GRANT SELECT, INSERT, UPDATE, DELETE ON affiliate_payout_runs TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher";

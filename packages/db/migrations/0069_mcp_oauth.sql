@@ -159,8 +159,8 @@ BEGIN
     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', table_name);
     EXECUTE format('ALTER TABLE public.%I FORCE ROW LEVEL SECURITY', table_name);
     EXECUTE format('DROP POLICY IF EXISTS %I_auth_access ON public.%I', table_name, table_name);
-    EXECUTE format('CREATE POLICY %I_auth_access ON public.%I TO Callivio_auth USING (true) WITH CHECK (true)', table_name, table_name);
-    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO Callivio_auth', table_name);
+    EXECUTE format('CREATE POLICY %I_auth_access ON public.%I TO "Callivio_auth" USING (true) WITH CHECK (true)', table_name, table_name);
+    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO "Callivio_auth"', table_name);
   END LOOP;
 END
 $$;
@@ -181,28 +181,28 @@ AS $$
 $$;
 
 DROP POLICY IF EXISTS oauth_consents_operator ON public.oauth_consents;
-CREATE POLICY oauth_consents_operator ON public.oauth_consents TO Callivio_app
+CREATE POLICY oauth_consents_operator ON public.oauth_consents TO "Callivio_app"
   USING (app.can_manage_oauth_reference(reference_id))
   WITH CHECK (app.can_manage_oauth_reference(reference_id));
-GRANT SELECT, DELETE ON public.oauth_consents TO Callivio_app;
+GRANT SELECT, DELETE ON public.oauth_consents TO "Callivio_app";
 
 DROP POLICY IF EXISTS oauth_access_tokens_operator ON public.oauth_access_tokens;
-CREATE POLICY oauth_access_tokens_operator ON public.oauth_access_tokens TO Callivio_app
+CREATE POLICY oauth_access_tokens_operator ON public.oauth_access_tokens TO "Callivio_app"
   USING (app.can_manage_oauth_reference(reference_id))
   WITH CHECK (app.can_manage_oauth_reference(reference_id));
-GRANT SELECT (id, client_id, user_id, reference_id, expires_at, created_at, revoked), UPDATE (revoked) ON public.oauth_access_tokens TO Callivio_app;
+GRANT SELECT (id, client_id, user_id, reference_id, expires_at, created_at, revoked), UPDATE (revoked) ON public.oauth_access_tokens TO "Callivio_app";
 
 DROP POLICY IF EXISTS oauth_refresh_tokens_operator ON public.oauth_refresh_tokens;
-CREATE POLICY oauth_refresh_tokens_operator ON public.oauth_refresh_tokens TO Callivio_app
+CREATE POLICY oauth_refresh_tokens_operator ON public.oauth_refresh_tokens TO "Callivio_app"
   USING (app.can_manage_oauth_reference(reference_id))
   WITH CHECK (app.can_manage_oauth_reference(reference_id));
-GRANT SELECT (id, client_id, user_id, reference_id, expires_at, created_at, revoked), UPDATE (revoked) ON public.oauth_refresh_tokens TO Callivio_app;
+GRANT SELECT (id, client_id, user_id, reference_id, expires_at, created_at, revoked), UPDATE (revoked) ON public.oauth_refresh_tokens TO "Callivio_app";
 
 -- Client names and links for the business's connected apps. Secrets stay hidden.
 DROP POLICY IF EXISTS oauth_clients_operator ON public.oauth_clients;
-CREATE POLICY oauth_clients_operator ON public.oauth_clients FOR SELECT TO Callivio_app
+CREATE POLICY oauth_clients_operator ON public.oauth_clients FOR SELECT TO "Callivio_app"
   USING (EXISTS (SELECT 1 FROM public.oauth_consents consent WHERE consent.client_id = oauth_clients.client_id AND app.can_manage_oauth_reference(consent.reference_id)));
-GRANT SELECT (id, client_id, name, uri, client_discovery_id, disabled) ON public.oauth_clients TO Callivio_app;
+GRANT SELECT (id, client_id, name, uri, client_discovery_id, disabled) ON public.oauth_clients TO "Callivio_app";
 
 -- Who connected each app. users_self_access lets the app role read only its
 -- own users row, so the connected apps list reads grantor names through this
@@ -227,7 +227,7 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.list_oauth_grantors(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.list_oauth_grantors(uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.list_oauth_grantors(uuid) TO "Callivio_app";
 
 -- MCP requests arrive without a tenant context. This resolver maps an access
 -- token hash to its grant and business. It returns nothing when the token is
@@ -262,7 +262,7 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.resolve_oauth_access_token(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_oauth_access_token(text) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.resolve_oauth_access_token(text) TO "Callivio_worker";
 
 -- Records when a grant was last used, at most once a minute.
 CREATE OR REPLACE FUNCTION app.touch_oauth_grant(p_grant_id text)
@@ -278,4 +278,4 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.touch_oauth_grant(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.touch_oauth_grant(text) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.touch_oauth_grant(text) TO "Callivio_worker";

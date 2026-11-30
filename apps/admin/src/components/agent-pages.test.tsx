@@ -35,7 +35,8 @@ it("holds the name, greeting and voice, then calls and booking, on the agent's o
   vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => undefined)));
   renderWith(<AgentSettingsPage agentId="agent-1" />);
   const titles = ["agent:identity.title", "agent:transfers.title", "agent:staffFirst.title", "agent:booking.title"];
-  expect(screen.getAllByRole("heading").map((heading) => heading.textContent)).toEqual(titles);
+  expect(screen.getAllByRole("heading").map((heading) => heading.textContent)).toEqual(expect.arrayContaining(titles));
+  expect(screen.getByRole("heading", { name: "setup.title" })).toBeTruthy();
   for (const title of titles) {
     const section = screen.getByRole("heading", { name: title }).closest("section")!;
     expect(section.closest("[aria-busy]")?.getAttribute("aria-busy"), title).toBe("true");

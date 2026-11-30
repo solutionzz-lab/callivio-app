@@ -4,7 +4,7 @@ import { enqueueOutbox, inOrder, withBusinessTransaction, type DatabaseTransacti
 import { agentRules, agents, businesses, businessHours, closures, defaultAgentIdOf, defaultAgentOf, phoneNumbers, services, staff, staffServiceAssignments } from "@Callivio/db";
 
 import { requireBusinessAdmin, requireBusinessMembership } from "../authz";
-import { isDiscountPercent, servicePriceTypes, type ServicePriceType } from "@Callivio/shared";
+import { isDiscountPercent, isServiceCategory, servicePriceTypes, type ServiceCategory, type ServicePriceType } from "@Callivio/shared";
 import { normalizeClosures, normalizeHoursWindows, sameHoursWindows } from "../hours";
 import { writeBusinessHoursInTransaction } from "./businessHours";
 import type { DomainContext } from "./context";
@@ -44,7 +44,7 @@ export async function listCatalog(
  * clears them). A range's upper bound must be above its lower one. Fields left
  * out aren't checked.
  */
-function assertServiceFields(input: { name?: string | undefined; slug?: string | undefined; durationMinutes?: number | undefined; description?: string | null | undefined; active?: boolean | undefined; priceType?: ServicePriceType | undefined; priceMinor?: number | null | undefined; priceMaxMinor?: number | null | undefined; discountPercent?: number | undefined }): void {
+function assertServiceFields(input: { name?: string | undefined; slug?: string | undefined; durationMinutes?: number | undefined; description?: string | null | undefined; category?: ServiceCategory | null | undefined; active?: boolean | undefined; priceType?: ServicePriceType | undefined; priceMinor?: number | null | undefined; priceMaxMinor?: number | null | undefined; discountPercent?: number | undefined }): void {
   const invalid = (field: string) => Object.assign(new Error(`${field} is invalid.`), { status: 400 });
   const text = (value: unknown, maxLength: number) => typeof value === "string" && value.trim().length > 0 && value.trim().length <= maxLength;
   const amount = (value: number) => Number.isSafeInteger(value) && value >= 0 && value <= 1_000_000_000_000;
@@ -52,6 +52,7 @@ function assertServiceFields(input: { name?: string | undefined; slug?: string |
   if (input.slug !== undefined && !text(input.slug, 160)) throw invalid("slug");
   if (input.durationMinutes !== undefined && !(Number.isInteger(input.durationMinutes) && input.durationMinutes >= 1 && input.durationMinutes <= 1_440)) throw invalid("durationMinutes");
   if (input.description != null && !text(input.description, 2_000)) throw invalid("description");
+  if (input.category != null && !isServiceCategory(input.category)) throw invalid("category");
   if (input.active !== undefined && typeof input.active !== "boolean") throw invalid("active");
   if (input.priceType !== undefined && !(servicePriceTypes as readonly unknown[]).includes(input.priceType)) throw invalid("priceType");
   if (input.priceMinor != null && !amount(input.priceMinor)) throw invalid("priceMinor");
@@ -72,7 +73,7 @@ function priceColumns(input: { priceType?: ServicePriceType | undefined; priceMi
 
 export async function createService(
   context: DomainContext,
-  input: { userId: string; businessId: string; name: string; slug: string; durationMinutes: number; description?: string; active?: boolean; priceType?: ServicePriceType; priceMinor?: number | null; priceMaxMinor?: number | null; discountPercent?: number },
+  input: { userId: string; businessId: string; name: string; slug: string; durationMinutes: number; description?: string; category?: ServiceCategory | null; active?: boolean; priceType?: ServicePriceType; priceMinor?: number | null; priceMaxMinor?: number | null; discountPercent?: number },
 ): Promise<string> {
   assertServiceFields(input);
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
@@ -84,7 +85,7 @@ export async function createService(
 /** Adds a service and refreshes the agent snapshot. Callers authorize first. */
 export async function insertServiceInTransaction(
   tx: DatabaseTransaction,
-  input: { businessId: string; name: string; slug: string; durationMinutes: number; description?: string | undefined; active?: boolean | undefined; priceType?: ServicePriceType | undefined; priceMinor?: number | null | undefined; priceMaxMinor?: number | null | undefined },
+  input: { businessId: string; name: string; slug: string; durationMinutes: number; description?: string | undefined; category?: ServiceCategory | null | undefined; active?: boolean | undefined; priceType?: ServicePriceType | undefined; priceMinor?: number | null | undefined; priceMaxMinor?: number | null | undefined },
 ): Promise<typeof services.$inferSelect> {
   const [service] = await tx.insert(services).values({
     businessId: input.businessId,
@@ -92,6 +93,7 @@ export async function insertServiceInTransaction(
     slug: input.slug.trim().toLowerCase(),
     durationMinutes: input.durationMinutes,
     description: input.description?.trim(),
+    category: input.category ?? null,
     ...priceColumns({ ...input, priceType: input.priceType ?? "fixed" }),
     active: input.active ?? true,
   }).returning();
@@ -111,7 +113,7 @@ export async function insertServiceInTransaction(
 
 export async function updateService(
   context: DomainContext,
-  input: { userId: string; businessId: string; serviceId: string; name?: string; slug?: string; durationMinutes?: number; description?: string | null; active?: boolean; priceType?: ServicePriceType; priceMinor?: number | null; priceMaxMinor?: number | null; discountPercent?: number },
+  input: { userId: string; businessId: string; serviceId: string; name?: string; slug?: string; durationMinutes?: number; description?: string | null; category?: ServiceCategory | null; active?: boolean; priceType?: ServicePriceType; priceMinor?: number | null; priceMaxMinor?: number | null; discountPercent?: number },
 ): Promise<void> {
   assertServiceFields(input);
   await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
@@ -123,13 +125,14 @@ export async function updateService(
 /** Changes the fields given on a service that isn't deleted and refreshes the snapshot. Null when there is no such service. Callers authorize first. */
 export async function updateServiceInTransaction(
   tx: DatabaseTransaction,
-  input: { businessId: string; serviceId: string; name?: string | undefined; slug?: string | undefined; durationMinutes?: number | undefined; description?: string | null | undefined; active?: boolean | undefined; priceType?: ServicePriceType | undefined; priceMinor?: number | null | undefined; priceMaxMinor?: number | null | undefined },
+  input: { businessId: string; serviceId: string; name?: string | undefined; slug?: string | undefined; durationMinutes?: number | undefined; description?: string | null | undefined; category?: ServiceCategory | null | undefined; active?: boolean | undefined; priceType?: ServicePriceType | undefined; priceMinor?: number | null | undefined; priceMaxMinor?: number | null | undefined },
 ): Promise<typeof services.$inferSelect | null> {
   const [service] = await tx.update(services).set({
     ...(input.name !== undefined ? { name: input.name.trim() } : {}),
     ...(input.slug !== undefined ? { slug: input.slug.trim().toLowerCase() } : {}),
     durationMinutes: input.durationMinutes,
     description: typeof input.description === "string" ? input.description.trim() : input.description,
+    ...(input.category !== undefined ? { category: input.category } : {}),
     ...priceColumns(input),
     active: input.active,
     updatedAt: new Date(),

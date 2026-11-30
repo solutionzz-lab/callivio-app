@@ -6,6 +6,6 @@
 -- reads which ones still have an active member. It sees only these two columns.
 DROP POLICY IF EXISTS business_memberships_dispatcher_select ON public.business_memberships;
 CREATE POLICY business_memberships_dispatcher_select ON public.business_memberships
-  FOR SELECT TO Callivio_dispatcher
+  FOR SELECT TO "Callivio_dispatcher"
   USING (app.current_actor_type() = 'dispatcher');
-GRANT SELECT (business_id, status) ON public.business_memberships TO Callivio_dispatcher;
+GRANT SELECT (business_id, status) ON public.business_memberships TO "Callivio_dispatcher";

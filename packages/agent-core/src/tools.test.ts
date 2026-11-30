@@ -7,6 +7,7 @@ vi.mock("@Callivio/domain", async () => ({
   KNOWLEDGE_SEARCH_TOKEN_BUDGET: 3000,
   knowledgeQueryTerms: (await import("../../domain/src/knowledgeRanking")).knowledgeQueryTerms,
   searchKnowledgeEvidence: vi.fn(),
+  getCallerContextForAgent: vi.fn(async () => ({ returningCustomer: false })),
   recordUnansweredQuestion: vi.fn(async () => null),
   bookForCaller: vi.fn(async () => ({ ok: true })),
   requestCancellationForCaller: vi.fn(async () => ({ ok: true, inboxItemId: "inbox_1" })),
@@ -14,7 +15,7 @@ vi.mock("@Callivio/domain", async () => ({
   resolveEmployee: vi.fn(),
 }));
 
-import { bookForCaller, recordUnansweredQuestion, requestCancellationForCaller, requestRescheduleForCaller, resolveEmployee, searchKnowledgeEvidence } from "@Callivio/domain";
+import { bookForCaller, getCallerContextForAgent, recordUnansweredQuestion, requestCancellationForCaller, requestRescheduleForCaller, resolveEmployee, searchKnowledgeEvidence } from "@Callivio/domain";
 import { agentCapabilities, type Conversation } from "./capabilities";
 import { createAgentTools, type AgentChannel } from "./tools";
 
@@ -35,6 +36,19 @@ describe("createAgentTools", () => {
     ] as Array<[BusinessContextSnapshot, Conversation]>) {
       expect(Object.keys(createAgentTools({ domain: { db: {} as never }, snapshot, ...conversation }))).toEqual(agentCapabilities(snapshot, conversation).tools);
     }
+  });
+
+
+  it("exposes only a returning-customer boolean from a verified call number", async () => {
+    const conversation: Conversation = { channel: "voice", callerPhone: "+14165550100", callId: "call_1" };
+    const agentTools = createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, ...conversation });
+    expect(agentTools.getCallerContext).toBeDefined();
+    vi.mocked(getCallerContextForAgent).mockResolvedValueOnce({ returningCustomer: true });
+    const execute = agentTools.getCallerContext!.execute as unknown as (input: object, options: object) => Promise<Record<string, unknown>>;
+    await expect(execute({}, { toolCallId: "1", messages: [] })).resolves.toEqual({ returningCustomer: true });
+    expect(getCallerContextForAgent).toHaveBeenCalledWith(expect.anything(), { businessId: demoSnapshot.businessId, phone: "+14165550100" });
+    const chatTools = createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_chat" });
+    expect(chatTools.getCallerContext).toBeUndefined();
   });
 
   // GPT-Live said goodbye before it handed the call over, so a reply would be a second one.

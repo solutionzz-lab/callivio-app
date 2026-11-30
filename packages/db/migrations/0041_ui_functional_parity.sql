@@ -37,5 +37,5 @@ CREATE POLICY inbox_items_tenant_isolation ON public.inbox_items
     AND (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR app.has_business_membership(business_id))
   );
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.inbox_items TO Callivio_app, Callivio_worker;
-GRANT SELECT ON public.inbox_items TO Callivio_readonly;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.inbox_items TO "Callivio_app", "Callivio_worker";
+GRANT SELECT ON public.inbox_items TO "Callivio_readonly";

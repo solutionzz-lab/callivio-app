@@ -15,7 +15,7 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.current_actor_type() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.current_actor_type() TO Callivio_app, Callivio_worker, Callivio_dispatcher, Callivio_readonly;
+GRANT EXECUTE ON FUNCTION app.current_actor_type() TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher", "Callivio_readonly";
 
 CREATE OR REPLACE FUNCTION app.can_access_business(target_business_id uuid)
 RETURNS boolean
@@ -29,10 +29,10 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.can_access_business(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.can_access_business(uuid) TO Callivio_app, Callivio_worker, Callivio_dispatcher, Callivio_readonly;
+GRANT EXECUTE ON FUNCTION app.can_access_business(uuid) TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher", "Callivio_readonly";
 
 DROP POLICY IF EXISTS businesses_tenant_isolation ON public.businesses;
 CREATE POLICY businesses_tenant_isolation ON public.businesses
-  TO Callivio_app, Callivio_worker
+  TO "Callivio_app", "Callivio_worker"
   USING (app.can_access_business(id) OR (app.current_actor_type() IN ('system', 'worker') AND id = app.current_business_id()))
   WITH CHECK ((app.current_actor_type() IN ('system', 'worker') AND id = app.current_business_id()) OR app.can_access_business(id));

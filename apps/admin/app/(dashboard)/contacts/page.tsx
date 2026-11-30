@@ -1,5 +1,5 @@
-import { LiveContactsSurface } from "@/components/live-contacts-surface";
+import { CrmSurface } from "@/components/crm-surface";
 
 export default function ContactsPage() {
-  return <LiveContactsSurface />;
+  return <CrmSurface />;
 }

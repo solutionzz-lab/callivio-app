@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { CallivioBrandMark, PoweredByNote } from "@/components/brand/callivio-brand";
 import { WorkspaceSwitcher } from "@/components/layout/workspace-switcher";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { NumberTrialCard } from "@/components/number-trial-card";
@@ -67,15 +68,21 @@ function WorkspaceMenu({ onDrillIn, section }: { onDrillIn: () => void; section:
     }) }
     : { ...links.agents, trailing: trailing(sectionAgent ? section : "root"), ...(sectionAgent ? drill(section) : {}) };
   const sectionLink = (link: NavLink, level: MenuLevel): NavLink => ({ ...link, isActive: () => section === level, trailing: trailing(level), ...drill(level) });
-  // Three groups with a line between them: the conversations, the records, then the sections that open their own menus.
+  // The approved CALLIVIO groups. Every row is an existing, capability-checked
+  // route; groups with no permitted rows are omitted, so no placeholder links appear.
   const groups = [
-    allowed([links.home, links.inbox]),
-    allowed([links.appointments, links.contacts, links.analytics]),
-    allowed([agentsLink, sectionLink(links.business, "business"), sectionLink(links.settings, "settings")]),
-  ].filter((items) => items.length > 0);
-  return groups.map((items, index) => <Fragment key={items[0]!.href}>
+    { labelKey: "groups.overview", items: allowed([links.home]) },
+    { labelKey: "groups.aiReceptionist", items: allowed([links.inbox, links.calls, links.callRecovery, links.phoneNumbers, links.teamManagement, links.integrationsHub, agentsLink]) },
+    { labelKey: "groups.customers", items: allowed([links.contacts, links.feedback, links.bookingPage]) },
+    { labelKey: "groups.appointments", items: allowed([links.appointments]) },
+    { labelKey: "groups.knowledge", items: allowed([sectionLink(links.business, "business")]) },
+    { labelKey: "groups.analytics", items: allowed([links.analytics, links.voiceIntelligence]) },
+    { labelKey: "groups.billing", items: allowed([links.billing, links.customerPayments]) },
+    { labelKey: "groups.settings", items: allowed([sectionLink(links.settings, "settings")]) },
+  ].filter((group) => group.items.length > 0);
+  return groups.map(({ labelKey, items }, index) => <Fragment key={labelKey}>
     {index > 0 ? <Separator className="mx-5 w-auto! bg-sidebar-border group-data-[collapsible=icon]:mx-3" data-sidebar="separator" /> : null}
-    <NavGroup items={items} />
+    <NavGroup items={items} labelKey={labelKey} />
   </Fragment>);
 }
 
@@ -119,6 +126,9 @@ export function NavigationSidebar({ partnerConsole = false, user }: { partnerCon
   return (
     <Sidebar className="absolute inset-y-0 h-full" collapsible="icon" variant="sidebar">
       <SidebarHeader>
+        <div className="flex min-w-0 items-center gap-2 px-1 pb-1 group-data-[collapsible=icon]:justify-center">
+          <CallivioBrandMark />
+        </div>
         {/* The bell sits beside the switcher, and stays when the sidebar folds to icons. */}
         <div className="flex items-center gap-1 group-data-[collapsible=icon]:justify-center">
           <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden"><WorkspaceSwitcher /></div>
@@ -138,6 +148,9 @@ export function NavigationSidebar({ partnerConsole = false, user }: { partnerCon
       <SidebarFooter>
         <NumberTrialCard collapsible />
         <AccountMenu partnerConsole={partnerConsole} user={user} />
+        <div className="px-3 pb-1 group-data-[collapsible=icon]:hidden">
+          <PoweredByNote />
+        </div>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

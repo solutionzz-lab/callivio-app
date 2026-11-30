@@ -34,7 +34,7 @@ AS $$
   LIMIT LEAST(GREATEST(p_limit, 1), 500)
 $$;
 REVOKE ALL ON FUNCTION app.partner_businesses_due_for_deletion(integer, uuid[]) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.partner_businesses_due_for_deletion(integer, uuid[]) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.partner_businesses_due_for_deletion(integer, uuid[]) TO "Callivio_worker";
 
 -- Whether a number is being bought for the business right now, as 0137
 -- defined it. It also answers the worker inside the business, which deletes
@@ -62,7 +62,7 @@ AS $$
     )
 $$;
 REVOKE ALL ON FUNCTION app.business_number_claim_in_progress(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.business_number_claim_in_progress(uuid) TO Callivio_app, Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.business_number_claim_in_progress(uuid) TO "Callivio_app", "Callivio_worker";
 
 -- Before it deletes a business that pays for its package, the worker checks
 -- that the subscription is on the partner's connected account, which it can
@@ -71,4 +71,4 @@ GRANT EXECUTE ON FUNCTION app.business_number_claim_in_progress(uuid) TO Callivi
 DROP POLICY IF EXISTS partner_stripe_accounts_worker_read ON public.partner_stripe_accounts;
 CREATE POLICY partner_stripe_accounts_worker_read ON public.partner_stripe_accounts FOR SELECT
   USING (app.current_actor_type() = 'worker' AND partner_id = app.business_partner(app.current_business_id()));
-GRANT SELECT ON public.partner_stripe_accounts TO Callivio_worker;
+GRANT SELECT ON public.partner_stripe_accounts TO "Callivio_worker";

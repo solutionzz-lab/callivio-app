@@ -58,6 +58,10 @@ export function notificationCopy(item: Pick<BusinessNotificationItem, "kind" | "
       return { title: k("title"), line: k("line", { from: text(p.from) ?? "" }) };
     case "invite_accepted":
       return { title: k("title", { email: text(p.email) ?? "" }), line: k("line") };
+    case "inbox_assignment":
+      return { title: k("title"), line: k("line") };
+    case "inbox_note":
+      return { title: k("title"), line: k("line") };
     case "product_update": {
       const copy = productUpdateCopy(p, language);
       return { title: copy?.title ?? "", line: copy?.description ?? "" };

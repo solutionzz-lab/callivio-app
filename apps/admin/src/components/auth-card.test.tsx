@@ -52,7 +52,9 @@ describe("original login and signup behavior", () => {
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({ token: "session", user: { id: "operator" } }));
     render(<AuthCard mode="signup" />);
     await userEvent.type(screen.getByLabelText("signup.email"), "owner@example.invalid");
+    await userEvent.type(screen.getByLabelText("signup.name"), "Owner Example");
     await userEvent.type(screen.getByLabelText("signup.password"), "Valid-Password-123!");
+    await userEvent.type(screen.getByLabelText("signup.confirmPassword"), "Valid-Password-123!");
     await userEvent.click(screen.getByRole("button", { name: "signup.submit" }));
     await waitFor(() => expect(analytics.record).toHaveBeenCalledWith("web.auth.signup_succeeded", { method: "email", source: "calculator" }));
   });
@@ -60,7 +62,9 @@ describe("original login and signup behavior", () => {
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({ token: null, user: { id: "operator" } }));
     render(<AuthCard mode="signup" />);
     await userEvent.type(screen.getByLabelText("signup.email"), "owner@example.invalid");
+    await userEvent.type(screen.getByLabelText("signup.name"), "Owner Example");
     await userEvent.type(screen.getByLabelText("signup.password"), "Valid-Password-123!");
+    await userEvent.type(screen.getByLabelText("signup.confirmPassword"), "Valid-Password-123!");
     await userEvent.click(screen.getByRole("button", { name: "signup.submit" }));
     expect(await screen.findByLabelText("verifyEmail.codeLabel")).toBeTruthy();
     expect(document.querySelectorAll('[data-slot="input-otp-slot"]')).toHaveLength(6);
@@ -84,7 +88,9 @@ describe("original login and signup behavior", () => {
       .mockResolvedValueOnce(Response.json({ token: "session", user: { id: "operator" } }));
     render(<AuthCard mode="signup" />);
     await userEvent.type(screen.getByLabelText("signup.email"), "Owner@Example.invalid");
+    await userEvent.type(screen.getByLabelText("signup.name"), "Owner Example");
     await userEvent.type(screen.getByLabelText("signup.password"), "Valid-Password-123!");
+    await userEvent.type(screen.getByLabelText("signup.confirmPassword"), "Valid-Password-123!");
     await userEvent.click(screen.getByRole("button", { name: "signup.submit" }));
     await userEvent.type(await screen.findByLabelText("verifyEmail.codeLabel"), "12ab3456");
     await userEvent.click(screen.getByRole("button", { name: "verifyEmail.verify" }));
@@ -104,7 +110,9 @@ describe("original login and signup behavior", () => {
     else vi.mocked(fetch).mockRejectedValueOnce(new Error("offline"));
     render(<AuthCard mode="signup" />);
     await userEvent.type(screen.getByLabelText("signup.email"), "owner@example.invalid");
+    await userEvent.type(screen.getByLabelText("signup.name"), "Owner Example");
     await userEvent.type(screen.getByLabelText("signup.password"), "Valid-Password-123!");
+    await userEvent.type(screen.getByLabelText("signup.confirmPassword"), "Valid-Password-123!");
     await userEvent.click(screen.getByRole("button", { name: "signup.submit" }));
     await userEvent.type(await screen.findByLabelText("verifyEmail.codeLabel"), "123456");
     await userEvent.click(screen.getByRole("button", { name: "verifyEmail.verify" }));
@@ -123,7 +131,9 @@ describe("original login and signup behavior", () => {
       .mockResolvedValueOnce(Response.json({ success: true }));
     render(<AuthCard mode="signup" />);
     await userEvent.type(screen.getByLabelText("signup.email"), "owner@example.invalid");
+    await userEvent.type(screen.getByLabelText("signup.name"), "Owner Example");
     await userEvent.type(screen.getByLabelText("signup.password"), "Valid-Password-123!");
+    await userEvent.type(screen.getByLabelText("signup.confirmPassword"), "Valid-Password-123!");
     await userEvent.click(screen.getByRole("button", { name: "signup.submit" }));
     const code = await screen.findByLabelText("verifyEmail.codeLabel") as HTMLInputElement;
     await userEvent.type(code, "123456");
@@ -141,7 +151,9 @@ describe("original login and signup behavior", () => {
       .mockResolvedValueOnce(Response.json({ success: true }));
     render(<AuthCard mode="signup" />);
     await userEvent.type(screen.getByLabelText("signup.email"), "owner@example.invalid");
+    await userEvent.type(screen.getByLabelText("signup.name"), "Owner Example");
     await userEvent.type(screen.getByLabelText("signup.password"), "Valid-Password-123!");
+    await userEvent.type(screen.getByLabelText("signup.confirmPassword"), "Valid-Password-123!");
     await userEvent.click(screen.getByRole("button", { name: "Solve challenge" }));
     await userEvent.click(screen.getByRole("button", { name: "signup.submit" }));
     const resend = await screen.findByRole("button", { name: "verifyEmail.resend" });
@@ -190,7 +202,9 @@ describe("original login and signup behavior", () => {
     vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "fixture-site-key");
     render(<AuthCard mode="signup" />);
     await userEvent.type(screen.getByLabelText("signup.email"), "owner@example.invalid");
+    await userEvent.type(screen.getByLabelText("signup.name"), "Owner Example");
     await userEvent.type(screen.getByLabelText("signup.password"), "abcde1!f");
+    await userEvent.type(screen.getByLabelText("signup.confirmPassword"), "abcde1!f");
     await userEvent.click(screen.getByRole("button", { name: "signup.submit" }));
     expect(screen.getByText("errors.turnstileRequired")).toBeTruthy();
     expect(fetch).not.toHaveBeenCalled();
@@ -203,8 +217,10 @@ describe("original login and signup behavior", () => {
     render(<AuthCard mode="signup" />);
     expect(screen.queryByText("signup.passwordCriteria.minimumLength")).toBeNull();
     await userEvent.type(screen.getByLabelText("signup.email"), "owner@example.invalid");
+    await userEvent.type(screen.getByLabelText("signup.name"), "Owner Example");
     const password = screen.getByLabelText("signup.password");
     await userEvent.type(password, "abcdefgh");
+    await userEvent.type(screen.getByLabelText("signup.confirmPassword"), "abcdefgh");
     expect(screen.getByText("signup.passwordCriteria.minimumLength")).toBeTruthy();
     const submit = screen.getByRole("button", { name: "signup.submit" }) as HTMLButtonElement;
     expect(submit.disabled).toBe(false);
@@ -213,6 +229,7 @@ describe("original login and signup behavior", () => {
     expect(password.getAttribute("aria-invalid")).toBe("true");
     expect(document.activeElement).toBe(password);
     await userEvent.type(password, "1!");
+    await userEvent.type(screen.getByLabelText("signup.confirmPassword"), "1!");
     await userEvent.click(submit);
     await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/auth/sign-up/email", expect.anything()));
   });
@@ -220,7 +237,9 @@ describe("original login and signup behavior", () => {
     vi.mocked(fetch).mockResolvedValue(Response.json({ token: null, user: { id: "synthetic" } }));
     render(<AuthCard mode="signup" />);
     await userEvent.type(screen.getByLabelText("signup.email"), "Owner@Example.invalid");
+    await userEvent.type(screen.getByLabelText("signup.name"), "Owner Example");
     await userEvent.type(screen.getByLabelText("signup.password"), "abcde1!f");
+    await userEvent.type(screen.getByLabelText("signup.confirmPassword"), "abcde1!f");
     await userEvent.click(screen.getByRole("button", { name: "signup.submit" }));
     expect(await screen.findByText((_, element) => element?.tagName === "P" && element.textContent?.includes("verifyEmail.existingAccountHelp") === true)).toBeTruthy();
     expect(screen.queryByText("errors.accountExists")).toBeNull();
@@ -240,6 +259,10 @@ it.each(["login", "signup"] as const)("records %s success only after the authent
   vi.mocked(fetch).mockResolvedValue(Response.json({ user: { id: "operator" } }));
   render(<AuthCard mode={mode} />);
   await userEvent.type(screen.getByLabelText(`${mode}.email`), "owner@example.invalid");
+  if (mode === "signup") {
+    await userEvent.type(screen.getByLabelText("signup.name"), "Owner Example");
+    await userEvent.type(screen.getByLabelText("signup.confirmPassword"), "Valid-Password-123!");
+  }
   await userEvent.type(screen.getByLabelText(`${mode}.password`), "Valid-Password-123!");
   await userEvent.click(screen.getByRole("button", { name: `${mode}.submit` }));
   await waitFor(() => expect(analytics.record).toHaveBeenCalledExactlyOnceWith(`web.auth.${mode}_succeeded`, { method: "email" }));
@@ -302,8 +325,8 @@ describe("the sign-up agreement line", () => {
 
   it("keeps the host's terms and privacy on the host's domain", () => {
     render(<AuthCard mode="signup" />);
-    expect(screen.getByRole("link", { name: "signup.legal.terms" }).getAttribute("href")).toMatch(/^https:\/\/Callivio\.com\/(en\/)?terms\/$/);
-    expect(screen.getByRole("link", { name: "signup.legal.privacy" }).getAttribute("href")).toMatch(/^https:\/\/Callivio\.com\/(en\/)?privacy\/$/);
+    expect(screen.getByRole("link", { name: "signup.legal.terms" }).getAttribute("href")).toMatch(/^https:\/\/callivio\.com\/(en\/)?terms\/$/i);
+    expect(screen.getByRole("link", { name: "signup.legal.privacy" }).getAttribute("href")).toMatch(/^https:\/\/callivio\.com\/(en\/)?privacy\/$/i);
   });
 });
 

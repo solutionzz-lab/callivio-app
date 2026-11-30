@@ -188,6 +188,6 @@ describe("contact detail loading state", () => {
     renderDetail("en");
     expect(await screen.findByRole("heading", { level: 1, name: "Ana" })).toBeTruthy();
     expect(skeletons()).toBe(0);
-    expect(screen.getAllByRole("tab").length).toBe(3);
+    expect(screen.getAllByRole("tab").length).toBe(4);
   });
 });

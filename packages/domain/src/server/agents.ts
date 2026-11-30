@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq, inArray, isNull, ne, notInArray, sql } from "drizzle-orm";
 
-import { agentKnowledgeExclusions, agentRules, agents, conversations, inOrder, instagramAccounts, knowledgeDocuments, knowledgeSnippets, phoneNumbers, storageObjects, widgetKeys, withBusinessTransaction, type DatabaseTransaction } from "@Callivio/db";
+import { agentKnowledgeExclusions, agentRules, agents, calls, conversations, inOrder, instagramAccounts, knowledgeDocuments, knowledgeSnippets, phoneNumbers, storageObjects, widgetKeys, withBusinessTransaction, type DatabaseTransaction } from "@Callivio/db";
 import { billingErrorCodes, defaultAppointmentChangePolicy, type Entitlement } from "@Callivio/shared";
 
 import { requireBusinessAdmin, requireBusinessMembership } from "../authz";
@@ -24,6 +24,11 @@ export type AgentSummary = Pick<Agent, "id" | "name" | "isDefault" | "createdAt"
   phoneNumbers: number;
   widgetKeys: number;
   instagramAccounts: number;
+  /** Operator-facing summary fields, read in the same list query to avoid an N+1 on the management page. */
+  voice: string;
+  greeting: string;
+  /** Start of the most recent completed call answered by this agent, or null. */
+  lastCallAt: Date | null;
 };
 
 function agentError(message: string, status: number, code: string): Error {
@@ -76,11 +81,17 @@ export async function listAgents(context: DomainContext, input: { userId: string
     await requireBusinessMembership(tx, input);
     const active = await listActiveAgentsInTransaction(tx, input.businessId);
     // One transaction runs one query at a time.
-    const [numbers, widgets, instagram, entitlement] = await inOrder([
+    const [numbers, widgets, instagram, entitlement, lastCalls] = await inOrder([
       () => tx.select({ agentId: phoneNumbers.agentId, total: count() }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, input.businessId), notInArray(phoneNumbers.status, ["reclaimed", "released"]))).groupBy(phoneNumbers.agentId),
       () => tx.select({ agentId: widgetKeys.agentId, total: count() }).from(widgetKeys).where(and(eq(widgetKeys.businessId, input.businessId), ne(widgetKeys.status, "revoked"))).groupBy(widgetKeys.agentId),
       () => tx.select({ agentId: instagramAccounts.agentId, total: count() }).from(instagramAccounts).where(eq(instagramAccounts.businessId, input.businessId)).groupBy(instagramAccounts.agentId),
       () => loadEntitlement(tx, input.businessId),
+      () => active.length
+        ? tx.select({ agentId: calls.agentId, lastCallAt: sql<Date>`max(${calls.startedAt})` })
+            .from(calls)
+            .where(and(eq(calls.businessId, input.businessId), eq(calls.status, "completed"), inArray(calls.agentId, active.map((agent) => agent.id))))
+            .groupBy(calls.agentId)
+        : Promise.resolve([] as Array<{ agentId: string | null; lastCallAt: Date }>),
     ]);
     const counted = (rows: Array<{ agentId: string | null; total: number }>, agentId: string) => Number(rows.find((row) => row.agentId === agentId)?.total ?? 0);
     const paused = pausedAgentIds(entitlement, active);
@@ -94,6 +105,9 @@ export async function listAgents(context: DomainContext, input: { userId: string
       phoneNumbers: counted(numbers, agent.id),
       widgetKeys: counted(widgets, agent.id),
       instagramAccounts: counted(instagram, agent.id),
+      voice: agent.voice,
+      greeting: agent.greeting,
+      lastCallAt: lastCalls.find((row) => row.agentId === agent.id)?.lastCallAt ?? null,
     }));
   });
 }

@@ -2,34 +2,44 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { keepPreviousData, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, AtSign, Globe, MessageSquare, Monitor, Phone, type LucideIcon } from "lucide-react";
-import { Trans, useTranslation } from "react-i18next";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, AtSign, CheckCheck, Circle, Globe, Inbox, MessageSquare, Monitor, Phone, type LucideIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
-import { useBusinessCan } from "@/components/business-capabilities-provider";
-import { LiveCallDetailSurface } from "@/components/live-call-detail-surface";
 import { HiddenTextSkeleton } from "@/components/loading-skeletons";
 import { PageHeader } from "@/components/page-header";
 import { useTelemetry } from "@/components/product-analytics";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Input } from "@/components/ui/input";
 import { ScrollRow } from "@/components/ui/scroll-row";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useActiveBusiness } from "@/hooks/use-active-business";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { agentHref } from "@/lib/agent-pages";
 import { formatCallOutcomeSummary } from "@/lib/call-outcome";
 import { getChannelLabel, getContactDisplayName } from "@/lib/contact-display";
 import { formatDateTime } from "@/lib/locale";
 import { subscribeRealtimeQuery } from "@/lib/realtime-query";
 import { requestJson } from "@/lib/request-json";
 import { cn } from "@/lib/utils";
-import { ConversationThread } from "./conversation-thread";
-import { INBOX_CHANNELS, inboxFilters, inboxHref, inboxRequestUrl, openItemChange, openKey, type InboxAgent, type InboxChannel, type InboxItem, type InboxPage as InboxResponse } from "./inbox-data";
+import { InboxConversationPanel } from "./inbox-conversation-panel";
+import { INBOX_CHANNELS, INBOX_VIEWS, inboxFilters, inboxHref, inboxRequestUrl, openItemChange, openKey, type InboxChannel, type InboxItem, type InboxMember, type InboxPage as InboxResponse, type InboxView } from "./inbox-data";
 
 const CHANNEL_ICONS: Record<InboxChannel, LucideIcon> = { phone_call: Phone, web_call: Monitor, web_chat: Globe, instagram: AtSign, sms: MessageSquare };
+const VIEW_ICONS: Record<InboxView, LucideIcon> = { all: Inbox, unread: Circle, open: MessageSquare, waiting_for_staff: Phone, resolved: CheckCheck, archived: Inbox, assigned_to_me: CheckCheck, unassigned: Circle };
+
+const VIEW_LABELS: Record<InboxView, string> = {
+  all: "inbox:views.all",
+  unread: "inbox:views.unread",
+  open: "inbox:views.open",
+  waiting_for_staff: "inbox:views.waiting",
+  resolved: "inbox:views.resolved",
+  archived: "inbox:views.archived",
+  assigned_to_me: "inbox:views.assignedToMe",
+  unassigned: "inbox:views.unassigned",
+};
 
 function useInbox(filters: ReturnType<typeof inboxFilters>) {
   const { business } = useActiveBusiness();
@@ -53,8 +63,9 @@ function useInbox(filters: ReturnType<typeof inboxFilters>) {
     const seen = new Set<string>();
     return (inbox.data?.pages ?? []).flatMap((page) => page.items).filter((item) => !seen.has(item.key) && Boolean(seen.add(item.key)));
   }, [inbox.data]);
+  const staff = useQuery({ queryKey: ["inbox", "staff", businessId], queryFn: () => requestJson<{ members: InboxMember[] }>("/api/inbox/staff"), enabled: Boolean(business) });
   const first = inbox.data?.pages[0];
-  return { inbox, items, agents: first?.agents ?? [], instagramOffered: first?.instagramOffered === true, loading: !business || inbox.isPending };
+  return { inbox, items, agents: first?.agents ?? [], members: staff.data?.members ?? [], instagramOffered: first?.instagramOffered === true, loading: !business || inbox.isPending };
 }
 
 function InboxRow({ href, item, onOpen, selected, showAgent }: { href: string; item: InboxItem; onOpen: () => void; selected: boolean; showAgent: boolean }) {
@@ -72,17 +83,14 @@ function InboxRow({ href, item, onOpen, selected, showAgent }: { href: string; i
       {preview ? <span className="ph-mask line-clamp-2 text-muted-foreground">{preview}</span> : null}
       <span className="flex min-w-0 items-center gap-1.5 type-caption text-muted-foreground">
         <Icon aria-hidden="true" className="size-3.5 shrink-0" /><span>{getChannelLabel(item.channel, t)}</span>
+        {item.inboxStatus ? <span className="truncate">· {t(`inbox:status.${item.inboxStatus}`)}</span> : null}
+        {item.assignee ? <span className="truncate">· {item.assignee.name}</span> : null}
+        {item.unreadCount > 0 ? <span aria-label={t("inbox:unreadBadge")} className="size-2 shrink-0 rounded-full bg-primary" /> : null}
+        {item.priority === "high" ? <span className="truncate">· {t("inbox:priorityValues.high")}</span> : null}
         {showAgent && item.agent ? <><span aria-hidden="true">·</span><span className="truncate">{item.agent.name}</span></> : null}
       </span>
     </Link>
   );
-}
-
-/** Which agent answered. Someone who can set agents up opens that agent's page from it. */
-function HandledBy({ agent, linked }: { agent: InboxAgent; linked: boolean }) {
-  const { t } = useTranslation("inbox");
-  const name = linked ? <Link className="font-medium text-foreground underline underline-offset-4" href={agentHref(agent.id)} /> : <span className="font-medium text-foreground" />;
-  return <p className="type-body-muted border-b px-4 py-2"><Trans components={{ agent: name }} i18nKey="handledBy" ns="inbox" t={t} values={{ name: agent.name }} /></p>;
 }
 
 function RowsSkeleton() {
@@ -144,15 +152,15 @@ export function InboxPage() {
   const { t } = useTranslation(["inbox", "common"]);
   const telemetry = useTelemetry();
   const { business } = useActiveBusiness();
-  const canSetUp = useBusinessCan()("setup");
   const filters = inboxFilters(params);
-  const { inbox, items, agents, instagramOffered, loading } = useInbox(filters);
+  const { inbox, items, agents, members, instagramOffered, loading } = useInbox(filters);
   const hasChoice = agents.length > 1;
+  const [search, setSearch] = useState(filters.search ?? "");
+  useEffect(() => setSearch(filters.search ?? ""), [filters.search]);
 
   const open = openKey(params);
   const callId = params.get("call");
   const conversationId = params.get("conversation");
-  const openItem = items.find((item) => item.key === open);
   const { sectionRef, rememberListScroll } = usePhoneScroll(open);
   const channels = INBOX_CHANNELS.filter((channel) => channel !== "instagram" || instagramOffered || filters.channel === "instagram");
   const href = (change: Record<string, string | null>) => inboxHref(pathname, params, change);
@@ -164,13 +172,30 @@ export function InboxPage() {
     if (business && item.kind === "conversation") telemetry.track("web.messages.thread_opened", { businessId: business.businessId, conversationId: item.id, channel: item.channel });
   };
 
+  const navButton = (view: InboxView) => {
+    const Icon = VIEW_ICONS[view];
+    return <Button aria-current={filters.view === view ? "page" : undefined} className="justify-start" key={view} onClick={() => filterBy({ view: view === "all" ? null : view, channel: null })} size="sm" variant={filters.view === view ? "secondary" : "ghost"}><Icon aria-hidden="true" className="size-4" />{t(VIEW_LABELS[view])}</Button>;
+  };
   return (
-    <section className="@container/inbox flex min-w-0 gap-6 md:h-full" data-slot="inbox" ref={sectionRef}>
+    <section className="@container/inbox flex min-w-0 gap-4 md:h-full" data-slot="inbox" ref={sectionRef}>
+      <nav aria-label={t("inbox:views.all")} className="hidden w-44 shrink-0 flex-col gap-1 @min-[64rem]/inbox:flex" data-slot="inbox-nav">
+        {INBOX_VIEWS.map(navButton)}
+        <p className="mt-3 px-2 type-caption uppercase tracking-wide text-muted-foreground">{t("inbox:views.channels")}</p>
+        {channels.map((channel) => {
+          const Icon = CHANNEL_ICONS[channel];
+          return <Button aria-pressed={filters.channel === channel} className="justify-start" key={channel} onClick={() => filterBy({ channel: filters.channel === channel ? null : channel, view: null })} size="sm" variant={filters.channel === channel ? "secondary" : "ghost"}><Icon aria-hidden="true" className="size-4" />{getChannelLabel(channel, t)}</Button>;
+        })}
+      </nav>
       <div className={cn("flex w-full min-w-0 flex-col gap-3 @min-[50rem]/inbox:w-72 2xl:w-80", open && "hidden @min-[50rem]/inbox:flex")} data-slot="inbox-list">
         <PageHeader className="py-0" title={t("inbox:title")} />
+        <form onSubmit={(event) => { event.preventDefault(); filterBy({ search: search.trim() || null }); }}>
+          <Input aria-label={t("inbox:search")} onChange={(event) => setSearch(event.target.value)} placeholder={t("inbox:search")} value={search} />
+        </form>
         <ScrollRow aria-label={t("inbox:filters.label")} className="scroll-row-bleed" role="group">
-          <Button aria-pressed={!filters.channel} onClick={() => filterBy({ channel: null })} size="sm" variant={!filters.channel ? "secondary" : "ghost"}>{t("inbox:filters.all")}</Button>
-          {channels.map((channel) => <Button aria-pressed={filters.channel === channel} key={channel} onClick={() => filterBy({ channel: filters.channel === channel ? null : channel })} size="sm" variant={filters.channel === channel ? "secondary" : "ghost"}>{getChannelLabel(channel, t)}</Button>)}
+          {INBOX_VIEWS.map((view) => <Button aria-pressed={filters.view === view} key={view} onClick={() => filterBy({ view: view === "all" ? null : view, channel: null })} size="sm" variant={filters.view === view ? "secondary" : "ghost"}>{t(VIEW_LABELS[view])}</Button>)}
+        </ScrollRow>
+        <ScrollRow aria-label={t("inbox:views.channels")} className="scroll-row-bleed" role="group">
+          {channels.map((channel) => <Button aria-pressed={filters.channel === channel} key={channel} onClick={() => filterBy({ channel: filters.channel === channel ? null : channel, view: null })} size="sm" variant={filters.channel === channel ? "secondary" : "ghost"}>{getChannelLabel(channel, t)}</Button>)}
         </ScrollRow>
         {hasChoice ? (
           <Select items={[{ value: "all", label: t("inbox:filters.allAgents") }, ...agents.map((agent) => ({ value: agent.id, label: agent.name }))]} onValueChange={(value) => filterBy({ agent: !value || value === "all" ? null : String(value) })} value={filters.agentId ?? "all"}>
@@ -178,17 +203,19 @@ export function InboxPage() {
             <SelectContent><SelectGroup><SelectItem value="all">{t("inbox:filters.allAgents")}</SelectItem>{agents.map((agent) => <SelectItem key={agent.id} value={agent.id}>{agent.name}</SelectItem>)}</SelectGroup></SelectContent>
           </Select>
         ) : null}
+        <Select items={[{ value: "all", label: t("inbox:allStaff") }, ...members.map((member) => ({ value: member.id, label: member.name ?? member.email }))]} onValueChange={(value) => filterBy({ assignee: !value || value === "all" ? null : String(value) })} value={filters.assigneeId ?? "all"}>
+          <SelectTrigger aria-label={t("inbox:staff")} className="w-full"><SelectValue /></SelectTrigger>
+          <SelectContent><SelectGroup><SelectItem value="all">{t("inbox:allStaff")}</SelectItem>{members.map((member) => <SelectItem key={member.id} value={member.id}>{member.name ?? member.email}</SelectItem>)}</SelectGroup></SelectContent>
+        </Select>
         <div aria-busy={loading || undefined} className="-mx-1 no-scrollbar px-1 md:min-h-0 md:flex-1 md:overflow-y-auto">
           {loading ? <RowsSkeleton /> : null}
-          {!loading && !items.length ? <EmptyState title={filters.channel || filters.agentId ? t("inbox:noMatch") : t("inbox:empty")} /> : null}
+          {!loading && !items.length ? <EmptyState title={filters.channel || filters.agentId || filters.search || filters.view ? t("inbox:noMatch") : t("inbox:empty")} /> : null}
           {items.map((item) => <InboxRow href={href(openItemChange(item))} item={item} key={item.key} onOpen={() => openRow(item)} selected={item.key === open} showAgent={hasChoice} />)}
           {inbox.hasNextPage ? <Button className="w-full" loading={inbox.isFetchingNextPage} onClick={() => void inbox.fetchNextPage()} size="sm" variant="ghost">{t("inbox:loadMore")}</Button> : null}
         </div>
       </div>
       <div className={cn("min-w-0 flex-1 flex-col overflow-hidden rounded-xl border bg-background", open ? "flex" : "hidden @min-[50rem]/inbox:flex")} data-slot="inbox-detail">
-        {open && openItem?.agent && hasChoice ? <HandledBy agent={openItem.agent} linked={canSetUp} /> : null}
-        {callId ? <div className="p-4 sm:p-6 md:min-h-0 md:flex-1 md:overflow-y-auto"><div className="mb-4 @min-[50rem]/inbox:hidden">{back}</div><LiveCallDetailSurface callId={callId} embedded key={callId} /></div>
-          : conversationId ? <ConversationThread back={back} conversationId={conversationId} key={conversationId} />
+        {callId || conversationId ? <InboxConversationPanel back={back} key={open ?? undefined} source={callId ? { kind: "call", id: callId } : { kind: "conversation", id: conversationId! }} />
           : loading ? <div className="m-auto p-8"><HiddenTextSkeleton className="type-body">{t("inbox:pick")}</HiddenTextSkeleton></div>
           : <div className="m-auto p-8 text-center type-body-muted">{t("inbox:pick")}</div>}
       </div>

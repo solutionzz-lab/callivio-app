@@ -104,4 +104,4 @@ BEGIN
   RETURN provider_status = 'approved';
 END $$;
 REVOKE ALL ON FUNCTION app.finish_phone_verification(uuid,uuid,uuid,text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.finish_phone_verification(uuid,uuid,uuid,text) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.finish_phone_verification(uuid,uuid,uuid,text) TO "Callivio_app";

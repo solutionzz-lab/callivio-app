@@ -24,4 +24,4 @@ AS $$
   LIMIT 1
 $$;
 REVOKE ALL ON FUNCTION app.resolve_business_owner_verified_phone(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_business_owner_verified_phone(uuid) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.resolve_business_owner_verified_phone(uuid) TO "Callivio_worker";

@@ -69,10 +69,10 @@ CREATE POLICY user_active_businesses_self ON public.user_active_businesses
   USING (app.current_actor_type() IN ('operator', 'system') AND user_id = app.current_user_id())
   WITH CHECK (app.current_actor_type() IN ('operator', 'system') AND user_id = app.current_user_id() AND app.business_partner(business_id) = partner_id);
 
-GRANT SELECT, INSERT, DELETE ON public.user_active_businesses TO Callivio_app;
+GRANT SELECT, INSERT, DELETE ON public.user_active_businesses TO "Callivio_app";
 -- An update only moves the person to another business of the same partner.
-GRANT UPDATE (business_id, updated_at) ON public.user_active_businesses TO Callivio_app;
-GRANT SELECT ON public.user_active_businesses TO Callivio_readonly;
+GRANT UPDATE (business_id, updated_at) ON public.user_active_businesses TO "Callivio_app";
+GRANT SELECT ON public.user_active_businesses TO "Callivio_readonly";
 
 -- A partner's business is billed outside LobbyStack until packages arrive,
 -- and no tier limits it yet, so it holds a live entitlement, as
@@ -141,7 +141,7 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.list_user_businesses(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.list_user_businesses(uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.list_user_businesses(uuid) TO "Callivio_app";
 
 -- The console's Businesses page. A partner member has no membership in the
 -- partner's businesses, so RLS shows them none of their rows; this answers
@@ -195,7 +195,7 @@ AS $$
   ORDER BY business.name, business.id
 $$;
 REVOKE ALL ON FUNCTION app.list_partner_businesses(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.list_partner_businesses(uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.list_partner_businesses(uuid) TO "Callivio_app";
 
 -- A partner's businesses never get MCP. Their owners can't grant an MCP
 -- client access, since the consent screen lists only direct businesses, and
@@ -230,4 +230,4 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.resolve_oauth_access_token(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_oauth_access_token(text) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.resolve_oauth_access_token(text) TO "Callivio_worker";

@@ -93,7 +93,7 @@ export function BaseProviders({ branding = DEFAULT_BRANDING_SNAPSHOT, children, 
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
         <BrandingProvider i18n={i18n} initial={branding}>
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem forcedTheme={forcedTheme} disableTransitionOnChange>
+          <ThemeProvider attribute="class" defaultTheme="light" enableSystem forcedTheme={forcedTheme} disableTransitionOnChange>
             <AppearanceProvider>
               {/* Mount before children so toasts fired from their mount effects reach a subscribed Toaster. */}
               <Toaster mobileOffset={{ bottom: "calc(16px + var(--mobile-tab-bar-offset, 0px))" }} richColors />

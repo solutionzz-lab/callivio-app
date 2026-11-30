@@ -1310,6 +1310,508 @@
       "what": "What",
       "when": "When"
     }
+  },
+  "phoneManagement": {
+    "title": "Phone numbers",
+    "description": "Manage the numbers that route calls to your AI receptionists.",
+    "tabs": {
+      "myNumbers": "My phone numbers",
+      "connect": "Connect existing number",
+      "getNew": "Get a new number",
+      "routing": "Call routing",
+      "activity": "Number activity",
+      "configuration": "Configuration"
+    },
+    "table": {
+      "number": "Phone number",
+      "type": "Type",
+      "country": "Country",
+      "provider": "Provider",
+      "agent": "AI receptionist",
+      "status": "Status",
+      "created": "Added",
+      "lastCall": "Last inbound call",
+      "empty": "No phone numbers yet.",
+      "search": "Search numbers",
+      "allStatuses": "All statuses"
+    },
+    "status": {
+      "active": "Active",
+      "reclaiming": "Releasing",
+      "reclaimed": "Released",
+      "provisioning": "Provisioning",
+      "verification_pending": "Verification pending",
+      "connected": "Connected",
+      "awaiting_forwarding": "Awaiting forwarding",
+      "disconnected": "Disconnected"
+    },
+    "detail": {
+      "title": "Number details",
+      "monthlyPrice": "Monthly price",
+      "included": "Included in plan",
+      "priceUnavailable": "Price not available",
+      "capabilities": "Capabilities",
+      "voice": "Voice",
+      "sms": "SMS",
+      "forwarding": "Forwarding",
+      "assignment": "Assigned receptionist",
+      "assign": "Change receptionist",
+      "release": "Release number",
+      "releaseTitle": "Release this number?",
+      "releaseDescription": "The number will be released from your account after the provider confirms. Call history is kept.",
+      "releaseConfirm": "Release number",
+      "releaseFailed": "Could not release the number.",
+      "loadFailed": "Could not load phone number details."
+    },
+    "connect": {
+      "title": "Connect an existing business number",
+      "step1": "Your current number",
+      "step1Description": "Enter the number your customers already call. Calls are forwarded from your existing carrier to a dedicated CALLIVIO destination number.",
+      "step2": "How forwarding works",
+      "step2Description": "Your existing carrier forwards calls to your CALLIVIO number. The original number stays public and is not ported. Carrier forwarding charges may apply.",
+      "step3": "Destination number",
+      "step3Description": "A dedicated destination number is required per business. Get one first if your workspace has none.",
+      "step4": "Configure forwarding",
+      "step4Description": "In your carrier’s call-forwarding settings, forward incoming calls to the destination number below.",
+      "step5": "Verify",
+      "step5Description": "Forward a test call from your existing number. Status becomes Connected only after a real forwarded call is detected.",
+      "noDestination": "No destination number yet",
+      "getDestination": "Get a destination number",
+      "confirmManual": "I configured forwarding with my carrier",
+      "manualNote": "Manual confirmation is marked as verification pending. It does not prove forwarding works.",
+      "forwardingState": "Forwarding status",
+      "detectedFrom": "Forwarded line detected",
+      "unknownNumber": "Enter a valid international phone number."
+    },
+    "getNew": {
+      "title": "Get a new phone number",
+      "intro": "Search available numbers from the configured provider. Availability and price come from the provider, never from cached examples.",
+      "review": "Review before claiming",
+      "reviewDescription": "Confirm the number and any displayed price. A claim is submitted only after you confirm.",
+      "priceAfter": "Price is confirmed by the provider after provisioning.",
+      "claimed": "Number claimed. Provisioning continues in the background.",
+      "failed": "The number could not be claimed."
+    },
+    "routing": {
+      "title": "Call routing",
+      "description": "Routing follows the assigned AI receptionist. Twilio supports staff-first transfer; Telnyx does not.",
+      "noNumbers": "No numbers to configure.",
+      "openAgent": "Configure receptionist",
+      "telnyxNote": "Telnyx does not support staff-first answering."
+    },
+    "activity": {
+      "title": "Number activity",
+      "description": "Events below come from claim records and number status fields.",
+      "empty": "No activity recorded for this number yet.",
+      "provisioning": "Provisioning",
+      "routing": "Routing",
+      "forwarding": "Forwarding",
+      "release": "Release",
+      "error": "Provider error"
+    },
+    "configuration": {
+      "title": "Configuration",
+      "description": "Provider credentials stay on the server and are never shown here.",
+      "noNumbers": "No phone numbers yet.",
+      "carrier": "Carrier",
+      "providerReference": "Provider reference",
+      "webhookStatus": "Webhook status",
+      "lastSync": "Last synced",
+      "lastError": "Last provider error",
+      "notAvailable": "Not available"
+    },
+    "note": {
+      "noLastCall": "No inbound call recorded",
+      "firstNumberIncluded": "The first dedicated destination number is included in your subscription. Your carrier may charge separately for forwarding.",
+      "noPrice": "Pricing is not configured for this number."
+    }
+  },
+  "billingManagement": {
+    "nav": {
+      "overview": "Billing overview",
+      "subscription": "Subscription",
+      "usage": "Usage",
+      "invoices": "Invoices",
+      "paymentMethods": "Payment methods",
+      "settings": "Billing settings"
+    },
+    "invoices": {
+      "title": "Invoice history",
+      "description": "Description",
+      "search": "Search invoices",
+      "allStatuses": "All statuses",
+      "allKinds": "All types",
+      "from": "From",
+      "to": "To",
+      "date": "Date",
+      "amount": "Amount",
+      "status": "Status",
+      "invoice": "Invoice",
+      "kindOrder": "Subscription / order",
+      "kindRefund": "Refund",
+      "empty": "No invoices or payments have been recorded yet.",
+      "failed": "Could not load invoice history.",
+      "open": "Open provider invoice",
+      "noInvoice": "Not available"
+    },
+    "payment": {
+      "title": "Payment methods",
+      "description": "Cards and payment methods are managed securely by the payment provider. CALLIVIO never stores card numbers or tokens.",
+      "portal": "Open payment settings",
+      "portalNote": "A secure, provider-hosted page opens where you can add, replace or remove payment methods.",
+      "noPortal": "Payment method management is not available for this account.",
+      "safe": "No sensitive payment details are shown in CALLIVIO."
+    },
+    "subscription": {
+      "title": "Subscription",
+      "description": "The plan and status confirmed by the payment provider.",
+      "plan": "Current plan",
+      "status": "Status",
+      "interval": "Billing interval",
+      "renewal": "Next renewal",
+      "price": "Price",
+      "currency": "Currency",
+      "entitlement": "Active entitlement",
+      "upgrade": "Change plan",
+      "cancel": "Cancel subscription",
+      "manage": "Manage in provider portal",
+      "noAccount": "No subscription has been created for this account yet.",
+      "note": "Plan changes and cancellations take effect according to the provider’s confirmed schedule. No proration or refund terms are assumed here."
+    },
+    "overview": {
+      "title": "Billing section",
+      "description": "Manage your subscription, usage, invoices and payment settings.",
+      "open": "Open"
+    }
+  },
+  "communication": {
+    "notifications": {
+      "title": "Notifications",
+      "description": "Actual alerts and updates for this workspace.",
+      "all": "All",
+      "unread": "Unread",
+      "read": "Read",
+      "action": "Action required",
+      "update": "Updates",
+      "empty": "No notifications match these filters.",
+      "failed": "Could not load notifications.",
+      "markAll": "Mark all as read",
+      "category": "Category",
+      "status": "Status",
+      "opened": "Open related record"
+    },
+    "log": {
+      "title": "Communication history",
+      "description": "Real inbound and outbound messages recorded for this business.",
+      "search": "Search messages",
+      "allChannels": "All channels",
+      "allStatuses": "All statuses",
+      "allDirections": "All directions",
+      "from": "From",
+      "to": "To",
+      "date": "Date",
+      "recipient": "Recipient",
+      "channel": "Channel",
+      "type": "Type",
+      "statusColumn": "Status",
+      "empty": "No messages match these filters.",
+      "failed": "Could not load communication history.",
+      "inbound": "Inbound",
+      "outbound": "Outbound",
+      "restricted": "Message content is available to admins only.",
+      "providerRef": "Provider reference"
+    },
+    "templates": {
+      "title": "Message templates",
+      "description": "CALLIVIO uses system-managed, localized templates for transactional messages. This page shows the supported variables and previews them with sample data; no message is sent.",
+      "variables": "Supported variables",
+      "preview": "Preview",
+      "sample": "Preview uses sample values only. No customer data is used or sent.",
+      "businessName": "Business name",
+      "customerName": "Customer name",
+      "serviceName": "Service name",
+      "appointmentDate": "Appointment date",
+      "appointmentTime": "Appointment time",
+      "businessPhone": "Business phone",
+      "bookingReference": "Booking reference",
+      "confirmed": "Appointment confirmation",
+      "reminder": "Appointment reminder",
+      "cancelled": "Appointment cancellation",
+      "rescheduled": "Appointment rescheduled",
+      "videoLink": "Video link update",
+      "systemManaged": "System-managed",
+      "stopFooter": "Provider-required STOP/HELP wording cannot be edited here."
+    },
+    "reminders": {
+      "title": "Reminder settings",
+      "description": "How CALLIVIO schedules appointment reminders today.",
+      "current": "Current behavior",
+      "timing": "Reminders are scheduled 24 hours before a confirmed appointment when the customer has permitted texts and a reachable sender.",
+      "revalidate": "The appointment is rechecked before dispatch; cancelled or moved appointments do not receive the old reminder.",
+      "channel": "Channel",
+      "consent": "Consent",
+      "noCustom": "Custom intervals are not available until the commercial policy is approved.",
+      "link": "Notification preferences"
+    }
+  },
+  "teamManagement": {
+    "title": "Team management",
+    "description": "Members, invitations and access for this business.",
+    "tabs": {
+      "overview": "Team overview",
+      "members": "Members",
+      "invitations": "Invitations",
+      "roles": "Roles & permissions",
+      "activity": "Activity history"
+    },
+    "overview": {
+      "totalMembers": "Total members",
+      "activeMembers": "Active members",
+      "pendingInvitations": "Pending invitations",
+      "owners": "Owners",
+      "admins": "Admins",
+      "recentActivity": "Recent membership activity"
+    },
+    "directory": {
+      "search": "Search name or email",
+      "allRoles": "All roles",
+      "allStatuses": "All statuses",
+      "sort": "Sort",
+      "sortRecent": "Newest",
+      "sortName": "Name",
+      "name": "Member",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "joined": "Joined",
+      "actions": "Actions",
+      "empty": "No members match these filters.",
+      "failed": "Could not load the team.",
+      "next": "Next",
+      "previous": "Previous"
+    },
+    "roles": {
+      "business_owner": "Owner",
+      "business_admin": "Admin",
+      "scheduler": "Scheduler",
+      "viewer": "Viewer",
+      "active": "Active",
+      "pending": "Pending",
+      "removed": "Removed",
+      "revoked": "Revoked",
+      "accepted": "Accepted",
+      "expired": "Expired"
+    },
+    "members": {
+      "role": "Role",
+      "changeRole": "Change role",
+      "changed": "Role updated.",
+      "changeFailed": "Could not update the role.",
+      "finalOwner": "The final owner cannot be changed.",
+      "remove": "Remove member",
+      "removeTitle": "Remove this member?",
+      "removeDescription": "Their membership ends immediately. Their user account and business history are kept.",
+      "removed": "Member removed."
+    },
+    "invitations": {
+      "title": "Invitations",
+      "resend": "Resend invitation",
+      "resent": "A fresh invitation link was queued for delivery.",
+      "resendFailed": "Could not resend the invitation.",
+      "revoke": "Revoke invitation",
+      "revoked": "Invitation revoked.",
+      "expires": "Expires",
+      "noInvitations": "No invitations match these filters."
+    },
+    "permissions": {
+      "title": "Server-enforced authority",
+      "description": "These levels are enforced in API routes and domain services. Hiding a control never grants or removes access.",
+      "rank": "Role rank",
+      "minimum": "Minimum role",
+      "teamManagement": "Invite, remove and change roles",
+      "billingManagement": "Manage billing and payments",
+      "ownerSafety": "The final owner cannot be removed or demoted",
+      "customRoles": "Custom roles are not implemented; only built-in roles are available.",
+      "accessNote": "Capabilities also depend on the business access level and partner status."
+    },
+    "activity": {
+      "title": "Membership activity",
+      "empty": "No membership events recorded yet.",
+      "failed": "Could not load activity.",
+      "invitation_created": "Invitation created",
+      "invitation_resent": "Invitation resent",
+      "invitation_accepted": "Invitation accepted",
+      "invitation_revoked": "Invitation revoked",
+      "member_role_changed": "Role changed",
+      "member_removed": "Member removed",
+      "actor": "Actor",
+      "when": "When"
+    }
+  },
+  "securityCenter": {
+    "title": "Security center",
+    "description": "Account security, audit activity and data protection for this workspace.",
+    "tabs": {
+      "overview": "Overview",
+      "activity": "Security activity",
+      "audit": "Audit logs",
+      "sessions": "Sessions",
+      "privacy": "Privacy"
+    },
+    "overview": {
+      "members": "Team members",
+      "activeSessions": "Active sessions",
+      "apiKeys": "API keys",
+      "recentEvents": "Recent security events",
+      "recommendations": "Security recommendations",
+      "passkeys": "Passkeys",
+      "mfaNote": "TOTP MFA is not offered by the current auth provider; passkeys are the supported second factor.",
+      "apiKeysNote": "API keys are managed on the API keys page.",
+      "passwordNote": "Use a unique password and change it if it may have been exposed."
+    },
+    "audit": {
+      "title": "Audit log explorer",
+      "search": "Search action, resource or id",
+      "allCategories": "All categories",
+      "allActors": "All actor ids",
+      "allOutcomes": "All outcomes",
+      "from": "From",
+      "to": "To",
+      "sort": "Sort",
+      "newest": "Newest",
+      "oldest": "Oldest",
+      "action": "Action",
+      "actor": "Actor",
+      "resource": "Resource",
+      "category": "Category",
+      "when": "When",
+      "details": "Details",
+      "empty": "No audit events match these filters.",
+      "failed": "Could not load audit events.",
+      "denied": "Audit history requires an admin role.",
+      "success": "Success",
+      "failure": "Failure",
+      "close": "Close"
+    },
+    "sessions": {
+      "title": "Active sessions",
+      "description": "Sessions are listed from the authentication provider. Tokens are never displayed.",
+      "current": "Current session",
+      "created": "Created",
+      "expires": "Expires",
+      "device": "Device",
+      "revokeOther": "Sign out other sessions",
+      "revoked": "Other sessions were revoked.",
+      "failed": "Could not revoke sessions.",
+      "empty": "No session information is available."
+    },
+    "privacy": {
+      "title": "Privacy & data management",
+      "description": "Request a data export or a deletion review. Requests are recorded and audited; nothing is deleted immediately.",
+      "export": "Request data export",
+      "delete": "Request deletion review",
+      "submitted": "Request recorded.",
+      "failed": "Could not record the request.",
+      "history": "Request history",
+      "kindExport": "Data export",
+      "kindDelete": "Deletion review",
+      "status": "Status",
+      "created": "Created",
+      "retention": "Retention policy",
+      "retentionNote": "Retention is platform-managed. Business-configurable durations and legal holds require a product and legal decision.",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "configuredDays": "Configured days",
+      "notConfigured": "Not configured"
+    }
+  },
+  "integrationsHub": {
+    "title": "Integrations hub",
+    "description": "Connect and monitor the services CALLIVIO works with.",
+    "categories": {
+      "all": "All",
+      "calendar": "Calendar & scheduling",
+      "telephony": "Telephony & voice",
+      "payments": "Payments & billing",
+      "communication": "Communication",
+      "automation": "Automation & workflow",
+      "developer": "Developer tools"
+    },
+    "overview": {
+      "connected": "Connected integrations",
+      "attention": "Requiring attention",
+      "apiKeys": "API keys",
+      "recentActivity": "Recent integration activity",
+      "checkedAt": "Local status checked at"
+    },
+    "status": {
+      "healthy": "Healthy",
+      "degraded": "Degraded",
+      "authentication_required": "Authentication required",
+      "disconnected": "Not connected",
+      "unknown": "Unknown"
+    },
+    "actions": {
+      "configure": "Configure",
+      "manage": "Manage",
+      "unavailable": "Unavailable",
+      "learn": "Documentation"
+    },
+    "health": {
+      "title": "Integration health",
+      "note": "Statuses come from stored local state, not live provider checks."
+    },
+    "activity": {
+      "title": "Integration activity",
+      "empty": "No integration events recorded yet.",
+      "denied": "Integration activity requires an admin role."
+    },
+    "unavailable": "No connection interface is implemented for this provider."
+  },
+  "chatWidgetHub": {
+    "title": "Website chat widget",
+    "description": "Install and manage the AI chat experience on your website.",
+    "tabs": {
+      "overview": "Overview",
+      "installation": "Installation",
+      "appearance": "Appearance",
+      "conversations": "Conversations",
+      "analytics": "Analytics"
+    },
+    "overview": {
+      "keys": "Website widgets",
+      "lastActivity": "Last widget activity",
+      "notInstalled": "Not used on a website yet",
+      "enabled": "New widgets can be created",
+      "disabled": "New widget creation is disabled",
+      "agent": "Assigned receptionist",
+      "origins": "Allowed origins",
+      "openConversations": "Open conversations",
+      "security": "Origins are checked on every widget request, not only in the browser.",
+      "issuance": "Widget issuance"
+    },
+    "install": {
+      "title": "Install the chat widget",
+      "step1": "Copy this snippet",
+      "step1Description": "Paste it before the closing body tag of every page where the widget should appear.",
+      "step2": "Plain HTML",
+      "step3": "React",
+      "step3Description": "Render the snippet once in your root component with a useEffect and remove the script on cleanup.",
+      "step4": "Next.js",
+      "step4Description": "Use next/script with strategy afterInteractive in your root layout. Do not import private API keys into the browser.",
+      "test": "Installation test",
+      "testDescription": "Open a page with the snippet, click the launcher, and send a message. The conversation then appears in your dashboard inbox.",
+      "copy": "Copy snippet",
+      "copied": "Installation snippet copied.",
+      "noKeys": "Create a widget key before installing."
+    },
+    "links": {
+      "conversations": "Open conversations",
+      "analytics": "View analytics",
+      "configure": "Configure widgets"
+    },
+    "note": {
+      "publishOrigin": "Use your configured application origin. Local development and staging use their own configured origins."
+    }
   }
 }
-

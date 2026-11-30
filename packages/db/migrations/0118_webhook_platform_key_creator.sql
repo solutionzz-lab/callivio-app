@@ -39,4 +39,4 @@ BEGIN
   RETURN disabled_count;
 END $$;
 REVOKE ALL ON FUNCTION app.disable_removed_platform_key_webhooks(uuid[]) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.disable_removed_platform_key_webhooks(uuid[]) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.disable_removed_platform_key_webhooks(uuid[]) TO "Callivio_worker";

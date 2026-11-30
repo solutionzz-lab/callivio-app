@@ -11,7 +11,21 @@
     "settings": "Podešavanja",
     "inbox": "Prijemno sanduče",
     "agents": "Agenti",
-    "business": "Poslovanje"
+    "business": "Poslovanje",
+    "calls": "Pozivi",
+    "phoneNumbers": "Brojevi telefona",
+    "teamManagement": "Upravljanje timom",
+    "integrationsHub": "Čvorište integracija"
+  },
+  "groups": {
+    "overview": "Pregled",
+    "aiReceptionist": "AI recepcioner",
+    "customers": "Kupci",
+    "appointments": "Termini",
+    "knowledge": "Znanje",
+    "analytics": "Analitika",
+    "billing": "Fakturisanje",
+    "settings": "Podešavanja"
   },
   "search": {
     "placeholder": "Pretražite stranice, podešavanja, agente i kontakte",
@@ -113,7 +127,20 @@
     "connections": "Integracije",
     "webhooks": "Webhooks",
     "apiKeys": "API ključevi",
-    "partnerAccess": "Pristup partnera"
+    "partnerAccess": "Pristup partnera",
+    "notificationCenter": "Centar za obaveštenja",
+    "communicationLog": "Istorija komunikacija",
+    "messageTemplates": "Šabloni poruka",
+    "reminderSettings": "Podešavanja podsetnika",
+    "teamManagement": "Upravljanje timom",
+    "security": "Bezbednosni centar",
+    "integrationsHub": "Čvorište integracija",
+    "chatWidget": "Veb chat widget",
+    "callRecovery": "Oporavak poziva",
+    "feedback": "Povratne informacije",
+    "bookingPage": "Rezervacija",
+    "customerPayments": "Plaćanja kupaca",
+    "voiceIntelligence": "Glasovna inteligencija"
   },
   "accountMenu": "Meni naloga",
   "agentMenu": {
@@ -155,7 +182,15 @@
     "removeKnowledge": "Njegovo sopstveno znanje biće obrisano.",
     "moveTo": "Premesti na",
     "removed": "Agent {{name}} je uklonjen",
-    "removeFailed": "Nismo uspeli da uklonimo agenta."
+    "removeFailed": "Nismo uspeli da uklonimo agenta.",
+    "voice": "Glas",
+    "language": "Jezik",
+    "updated": "Ažurirano",
+    "lastCall": "Poslednji poziv",
+    "noCalls": "Još nema poziva",
+    "configure": "Podesi",
+    "ready": "Spreman",
+    "setupRequired": "Potrebno podešavanje"
   },
   "channels": {
     "moveTo": "Premesti na",
@@ -286,6 +321,14 @@
       "invite_accepted": {
         "title": "{{email}} je sada u Vašem timu",
         "line": "Vaša pozivnica je prihvaćena."
+      },
+      "inbox_assignment": {
+        "title": "Razgovor vam je dodeljen",
+        "line": "Otvorite prijemno sanduče da odgovorite."
+      },
+      "inbox_note": {
+        "title": "Dodata je interna napomena",
+        "line": "Otvorite prijemno sanduče da je pročitate."
       }
     }
   }

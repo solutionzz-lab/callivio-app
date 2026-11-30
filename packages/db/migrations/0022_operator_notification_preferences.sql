@@ -37,5 +37,5 @@ CREATE POLICY operator_notification_preferences_tenant_isolation ON public.opera
     AND app.has_business_membership(business_id)
   );
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.operator_notification_preferences TO Callivio_app;
-GRANT SELECT ON public.operator_notification_preferences TO Callivio_worker, Callivio_readonly;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.operator_notification_preferences TO "Callivio_app";
+GRANT SELECT ON public.operator_notification_preferences TO "Callivio_worker", "Callivio_readonly";

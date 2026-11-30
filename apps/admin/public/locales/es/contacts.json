@@ -214,5 +214,96 @@
     "saving": "Creando...",
     "saved": "Contacto creado.",
     "failed": "No se pudo crear el contacto. Inténtalo de nuevo."
+  },
+  "crm": {
+    "overview": {
+      "title": "Resumen de clientes",
+      "totalContacts": "Contactos",
+      "newContacts": "Contactos nuevos",
+      "returningCustomers": "Clientes recurrentes",
+      "leads": "Oportunidades abiertas",
+      "upcoming": "Citas próximas",
+      "recentlyContacted": "Contactados recientemente",
+      "followUps": "Seguimientos pendientes",
+      "period": "Últimos {{days}} días"
+    },
+    "tabs": {
+      "contacts": "Clientes",
+      "leads": "Oportunidades",
+      "activity": "Actividad de contactos",
+      "segments": "Segmentos"
+    },
+    "filters": {
+      "search": "Buscar contactos",
+      "allStages": "Todas las etapas",
+      "sort": "Ordenar",
+      "sortRecent": "Más recientes",
+      "sortName": "Nombre",
+      "sortCreated": "Fecha de alta",
+      "sortCalls": "Más llamadas",
+      "from": "Añadido después de",
+      "to": "Añadido antes de",
+      "export": "Exportar CSV",
+      "exportFailed": "No se pudieron exportar los contactos."
+    },
+    "stages": {
+      "new": "Nueva",
+      "contacted": "Contactada",
+      "interested": "Interesada",
+      "converted": "Convertida",
+      "not_interested": "Sin interés",
+      "unset": "Cliente"
+    },
+    "segments": {
+      "new_customers": "Clientes nuevos",
+      "returning_customers": "Clientes recurrentes",
+      "upcoming_appointments": "Citas próximas",
+      "no_recent_interaction": "Sin contacto reciente",
+      "leads": "Oportunidades",
+      "cancelled_appointments": "Citas canceladas",
+      "completed_appointments": "Citas completadas"
+    },
+    "leads": {
+      "title": "Oportunidades",
+      "stage": "Etapa",
+      "followUp": "Fecha de seguimiento",
+      "markFollowedUp": "Marcar como seguida",
+      "saveFailed": "No se pudo guardar la oportunidad.",
+      "saved": "Oportunidad guardada."
+    },
+    "notes": {
+      "title": "Notas internas",
+      "add": "Añadir nota",
+      "placeholder": "Escribe una nota interna. Los llamantes nunca la ven.",
+      "save": "Guardar nota",
+      "saved": "Nota guardada.",
+      "failed": "No se pudo guardar la nota.",
+      "empty": "Aún no hay notas internas.",
+      "edit": "Editar",
+      "cancel": "Cancelar",
+      "private": "Solo tu equipo puede verla."
+    },
+    "timeline": {
+      "title": "Cronología de actividad",
+      "empty": "Aún no hay actividad registrada.",
+      "call": "Llamada",
+      "message": "Mensaje",
+      "appointment": "Cita",
+      "note": "Nota interna",
+      "lead": "Actualización de oportunidad"
+    },
+    "stats": {
+      "answered": "Llamadas contestadas",
+      "missed": "Llamadas perdidas",
+      "aiHandled": "Llamadas atendidas por IA",
+      "transferred": "Llamadas transferidas",
+      "upcoming": "Citas próximas",
+      "cancelled": "Citas canceladas",
+      "completed": "Citas completadas"
+    },
+    "archived": "Archivado",
+    "restore": "Restaurar contacto",
+    "restored": "Contacto restaurado.",
+    "detailTab": "CRM"
   }
 }

@@ -32,7 +32,7 @@ describe("agentCapabilities", () => {
   });
 
   it("offers no booking actions when booking is off", () => {
-    expect(capabilities({ bookingMode: "off" }, { channel: "voice", callerPhone }).tools).toEqual(["getBusinessHours", "getBusinessServices", "searchKnowledge", "takeMessage"]);
+    expect(capabilities({ bookingMode: "off" }, { channel: "voice", callerPhone }).tools).toEqual(["getBusinessHours", "getBusinessServices", "searchKnowledge", "takeMessage", "getCallerContext"]);
   });
 
   it.each(["instant", "request", "off"] as const)("keeps a test chat to read-only tools with booking %s", (bookingMode) => {

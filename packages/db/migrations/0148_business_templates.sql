@@ -64,5 +64,5 @@ CREATE POLICY business_template_files_admin_delete ON public.business_template_f
   USING (app.current_actor_type() IN ('operator', 'system') AND app.partner_role(partner_id) IN ('owner', 'admin'));
 
 -- A template doesn't change once saved: a new setup is a new template.
-GRANT SELECT, INSERT, DELETE ON public.business_templates, public.business_template_files TO Callivio_app;
-GRANT SELECT ON public.business_templates, public.business_template_files TO Callivio_readonly;
+GRANT SELECT, INSERT, DELETE ON public.business_templates, public.business_template_files TO "Callivio_app";
+GRANT SELECT ON public.business_templates, public.business_template_files TO "Callivio_readonly";

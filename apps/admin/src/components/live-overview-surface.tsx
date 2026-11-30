@@ -23,6 +23,7 @@ import { PageHeader } from "@/components/page-header";
 import { CallForwardingFromLink } from "@/components/call-forwarding-dialog";
 import { ANSWERS_FIRST_KEYS, HomePhoneCard, type HomePhoneLine } from "@/components/home-phone-card";
 import { DashboardActivationCard } from "@/components/dashboard-activation-card";
+import { DashboardInsights } from "@/components/dashboard-insights";
 import { LiveSetupGuideSurface, useSetupGuide } from "@/components/live-setup-guide-surface";
 import { needsHoursForBooking, useBusinessHours } from "@/components/business-hours-section";
 import { AppointmentDetailsSheet } from "@/components/appointment-details-sheet";
@@ -124,6 +125,7 @@ export function LiveOverviewSurface() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t("home.title")} />
+      <DashboardInsights phoneLines={summary.data?.phoneLines ?? []} lastCallAt={summary.data?.recentCalls?.[0]?.startedAt} />
       {/* The extra margin makes the visible gap match the one between the page title and Getting started. */}
       {showGuide ? (
         <div className="mb-4"><LiveSetupGuideSurface businessId={businessId!} /></div>

@@ -1,6 +1,6 @@
-import { LiveAnalyticsSurface } from "@/components/live-analytics-surface";
+import { AnalyticsHubSurface } from "@/components/analytics-hub-surface";
 import { PageIntro } from "@/components/page-intros/page-intro";
 
 export default function AnalyticsPage() {
-  return <><LiveAnalyticsSurface /><PageIntro page="analytics" /></>;
+  return <><AnalyticsHubSurface /><PageIntro page="analytics" /></>;
 }

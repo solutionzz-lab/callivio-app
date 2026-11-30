@@ -2,13 +2,16 @@
 
 import { useTable, type PaginationState } from "@tanstack/react-table";
 import { FileText, Globe, Text } from "lucide-react";
-import { Fragment, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { DataTablePagination, paginationFeatures, useDataTablePaginationLabels } from "@/components/data-table/pagination";
 import { DataTablePaginationSkeleton, KnowledgeRowsSkeleton } from "@/components/loading-skeletons";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Status } from "@/components/ui/status";
 import { Table, TableActionsColumn, TableBody, TableCard, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { KnowledgeSource } from "@/hooks/use-knowledge-sources";
@@ -125,13 +128,57 @@ export function KnowledgeSourcesTable({ rows, loading, selection, onOpen, isOff,
   const { i18n, t } = useTranslation("agent");
   const paginationLabels = useDataTablePaginationLabels("agent");
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
-  const table = useTable({ features: paginationFeatures, data: rows, columns: [], onPaginationChange: setPagination, state: { pagination } });
+  const [search, setSearch] = useState("");
+  const [kind, setKind] = useState("all");
+  const [status, setStatus] = useState("all");
+  const overviewLabel = (key: string) => t(`sections.knowledge.overview.${key}`) as string;
+  const filtered = useMemo(() => {
+    const needle = search.trim().toLowerCase();
+    return rows.filter((source) => {
+      if (kind !== "all" && source.kind !== kind) return false;
+      const statusKey = source.status === "pending" || source.status === "processing" ? "processing" : source.status === "error" || source.status === "failed" ? "failed" : "ready";
+      if (status !== "all" && statusKey !== status) return false;
+      return !needle || source.title.toLowerCase().includes(needle) || (source.preview ?? "").toLowerCase().includes(needle) || (source.sourceUrl ?? "").toLowerCase().includes(needle);
+    });
+  }, [rows, search, kind, status]);
+  const table = useTable({ features: paginationFeatures, data: filtered, columns: [], onPaginationChange: setPagination, state: { pagination } });
   const pageRows = table.getRowModel().rows.map((row) => row.original);
   const selecting = Boolean(selection?.selecting);
   const columns = 4 + (selecting ? 1 : 0) + (toggle ? 1 : 0) + (menu ? 1 : 0);
   const filled = loading || pageRows.length > 0;
   return (
     <div className="flex w-full flex-col gap-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <Input aria-label={overviewLabel("search")} className="w-full sm:max-w-xs" onChange={(event) => { setSearch(event.target.value); setPagination((current) => ({ ...current, pageIndex: 0 })); }} placeholder={overviewLabel("search")} value={search} />
+        <Select items={[
+          { value: "all", label: overviewLabel("allTypes") },
+          { value: "website", label: overviewLabel("typeWebsite") },
+          { value: "file", label: overviewLabel("typeFile") },
+          { value: "text", label: overviewLabel("typeText") },
+        ]} onValueChange={(value) => { setKind(typeof value === "string" ? value : "all"); setPagination((current) => ({ ...current, pageIndex: 0 })); }} value={kind}>
+          <SelectTrigger aria-label={overviewLabel("allTypes")} className="w-full sm:w-44"><SelectValue /></SelectTrigger>
+          <SelectContent><SelectGroup>{[
+            ["all", overviewLabel("allTypes")],
+            ["website", overviewLabel("typeWebsite")],
+            ["file", overviewLabel("typeFile")],
+            ["text", overviewLabel("typeText")],
+          ].map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectGroup></SelectContent>
+        </Select>
+        <Select items={[
+          { value: "all", label: overviewLabel("allStatuses") },
+          { value: "ready", label: overviewLabel("statusReady") },
+          { value: "processing", label: overviewLabel("statusProcessing") },
+          { value: "failed", label: overviewLabel("statusFailed") },
+        ]} onValueChange={(value) => { setStatus(typeof value === "string" ? value : "all"); setPagination((current) => ({ ...current, pageIndex: 0 })); }} value={status}>
+          <SelectTrigger aria-label={overviewLabel("allStatuses")} className="w-full sm:w-44"><SelectValue /></SelectTrigger>
+          <SelectContent><SelectGroup>{[
+            ["all", overviewLabel("allStatuses")],
+            ["ready", overviewLabel("statusReady")],
+            ["processing", overviewLabel("statusProcessing")],
+            ["failed", overviewLabel("statusFailed")],
+          ].map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectGroup></SelectContent>
+        </Select>
+      </div>
       <TableCard>
         <Table aria-label={label} className={cn("w-full table-fixed", filled && "min-w-[60rem]")}>
           <colgroup>
@@ -165,7 +212,7 @@ export function KnowledgeSourcesTable({ rows, loading, selection, onOpen, isOff,
                 </TableRow>
                 {expandedId === source.id && expanded ? <TableRow className="bg-muted/20 hover:bg-muted/20"><TableCell colSpan={columns}>{expanded}</TableCell></TableRow> : null}
               </Fragment>
-            )) : <TableRow><TableCell className="h-24 text-center whitespace-normal text-muted-foreground" colSpan={columns}>{emptyText}</TableCell></TableRow>}
+            )) : <TableRow><TableCell className="h-32" colSpan={columns}><EmptyState className="w-full" title={emptyText} /></TableCell></TableRow>}
           </TableBody>
         </Table>
       </TableCard>

@@ -437,6 +437,12 @@ export async function getAnalytics(context: DomainContext, analyticsInput: Analy
       appointments: { current: Number(appointmentTotals?.current ?? 0), previous: Number(appointmentTotals?.previous ?? 0) },
       messages: { current: Number(messageTotals?.current ?? 0), previous: Number(messageTotals?.previous ?? 0) },
       averageCallDurationSeconds: { current: Number(callTotals?.averageSeconds ?? 0), previous: Number(callTotals?.previousAverageSeconds ?? 0) },
+      // The totals row already carries the exact average over the same calls;
+      // multiplying by the count gives total seconds without another query.
+      totalCallSeconds: {
+        current: Math.round(Number(callTotals?.averageSeconds ?? 0) * Number(callTotals?.current ?? 0)),
+        previous: Math.round(Number(callTotals?.previousAverageSeconds ?? 0) * Number(callTotals?.previous ?? 0)),
+      },
       agentResponseSeconds: { current: currentCount ? Math.round(currentSeconds / currentCount) : 0, previous: previousCount ? Math.round(previousSeconds / previousCount) : 0 },
       series: [...buckets.values()].map((point) => ({ ...point, agentResponseSeconds: (responseBuckets.get(point.bucket) ?? 0) })).sort((left, right) => left.bucket.localeCompare(right.bucket)),
       outcomes: ["completed", "transferred", "live", "missed"].map((outcome) => ({ outcome, count: Number(outcomes.find((row) => row.outcome === outcome)?.count ?? 0) })),

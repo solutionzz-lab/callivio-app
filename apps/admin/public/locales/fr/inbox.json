@@ -11,5 +11,87 @@
   "pick": "Choisissez une conversation pour la lire.",
   "loadMore": "Charger plus",
   "back": "Boîte de réception",
-  "handledBy": "Pris en charge par <agent>{{name}}</agent>"
+  "handledBy": "Pris en charge par <agent>{{name}}</agent>",
+  "views": {
+    "all": "Toutes les conversations",
+    "unread": "Non lues",
+    "open": "Ouvertes",
+    "waiting": "En attente de l’équipe",
+    "resolved": "Résolues",
+    "archived": "Archivées",
+    "assignedToMe": "Mes conversations",
+    "unassigned": "Non attribuées",
+    "channels": "Canaux"
+  },
+  "search": "Rechercher un nom, un téléphone, un e-mail ou un ID",
+  "staff": "Attribution",
+  "allStaff": "Tout le monde",
+  "from": "Depuis le",
+  "to": "Jusqu’au",
+  "unreadBadge": "Non lue",
+  "priority": "Priorité",
+  "tabs": {
+    "conversation": "Conversation",
+    "customer": "Client",
+    "notes": "Notes internes",
+    "insights": "Suggestions",
+    "analytics": "Analyses"
+  },
+  "actions": {
+    "assign": "Attribuer",
+    "unassign": "Retirer",
+    "resolve": "Résoudre",
+    "reopen": "Rouvrir",
+    "archive": "Archiver",
+    "markRead": "Marquer comme lue",
+    "markUnread": "Marquer comme non lue",
+    "saveNote": "Enregistrer la note",
+    "notePlaceholder": "Écrivez une note pour l’équipe…",
+    "refresh": "Actualiser"
+  },
+  "notes": {
+    "empty": "Aucune note interne.",
+    "staffOnly": "Votre équipe seule voit ces notes."
+  },
+  "assistance": {
+    "label": "Suggestion assistée par IA",
+    "summary": "Résumé enregistré",
+    "noSummary": "Aucun résumé enregistré.",
+    "intent": "Intention détectée",
+    "next": "Prochaine étape suggérée",
+    "disclaimer": "Vérifiez avant d’envoyer. Rien n’est envoyé automatiquement."
+  },
+  "customer": {
+    "contact": "Contact",
+    "lead": "Statut du prospect",
+    "appointments": "Rendez-vous",
+    "history": "Historique des interactions",
+    "calls": "appels",
+    "chats": "chats",
+    "openProfile": "Ouvrir le profil CRM",
+    "empty": "Aucun contact CRM lié."
+  },
+  "analytics": {
+    "total": "Conversations",
+    "byChannel": "Par canal",
+    "open": "Ouvertes",
+    "resolved": "Résolues",
+    "unassigned": "Non attribuées",
+    "unread": "Indicateurs non lus",
+    "handovers": "Transferts humains",
+    "leads": "Contacts issus des conversations"
+  },
+  "status": {
+    "open": "Ouverte",
+    "waiting_for_staff": "En attente de l’équipe",
+    "waiting_for_customer": "En attente du client",
+    "resolved": "Résolue",
+    "archived": "Archivée"
+  },
+  "priorityValues": {
+    "low": "Basse",
+    "normal": "Normale",
+    "high": "Haute"
+  },
+  "noStaff": "Aucun membre actif à qui attribuer."
 }

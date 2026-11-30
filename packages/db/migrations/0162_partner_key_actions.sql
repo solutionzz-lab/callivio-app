@@ -18,7 +18,7 @@ AS $$
   SELECT NULLIF(current_setting('app.platform_key_id', true), '')::uuid
 $$;
 REVOKE ALL ON FUNCTION app.current_platform_key_id() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.current_platform_key_id() TO Callivio_app, Callivio_worker, Callivio_dispatcher, Callivio_readonly;
+GRANT EXECUTE ON FUNCTION app.current_platform_key_id() TO "Callivio_app", "Callivio_worker", "Callivio_dispatcher", "Callivio_readonly";
 
 -- A person's role comes first. A transaction for a key names no person, so
 -- the key's admin rights never mix with someone's own.
@@ -44,7 +44,7 @@ AS $$
   )
 $$;
 REVOKE ALL ON FUNCTION app.partner_role(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.partner_role(uuid) TO Callivio_app, Callivio_worker, Callivio_readonly;
+GRANT EXECUTE ON FUNCTION app.partner_role(uuid) TO "Callivio_app", "Callivio_worker", "Callivio_readonly";
 
 -- Checks that a key is one of the partner's and still active, and holds a
 -- share lock on its row until the transaction ends, so a revoke waits for
@@ -65,7 +65,7 @@ BEGIN
   RETURN FOUND;
 END $$;
 REVOKE ALL ON FUNCTION app.lock_partner_platform_key(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.lock_partner_platform_key(uuid, uuid) TO Callivio_app, Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.lock_partner_platform_key(uuid, uuid) TO "Callivio_app", "Callivio_worker";
 
 -- The owner who made a key, while they're still one of the partner's active
 -- owners, or null. A tier checkout is made out to a person, and a key has
@@ -84,7 +84,7 @@ AS $$
   WHERE key.id = p_key_id AND key.partner_id = p_partner_id AND key.revoked_at IS NULL
 $$;
 REVOKE ALL ON FUNCTION app.partner_platform_key_owner(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.partner_platform_key_owner(uuid, uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.partner_platform_key_owner(uuid, uuid) TO "Callivio_app";
 
 -- Whether the transaction's key is the partner's, active, and holds a scope.
 -- What only an owner may do in the console, a key does only with a scope an
@@ -106,7 +106,7 @@ AS $$
   )
 $$;
 REVOKE ALL ON FUNCTION app.partner_key_has_scope(uuid, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.partner_key_has_scope(uuid, text) TO Callivio_app, Callivio_worker, Callivio_readonly;
+GRANT EXECUTE ON FUNCTION app.partner_key_has_scope(uuid, text) TO "Callivio_app", "Callivio_worker", "Callivio_readonly";
 
 -- The pool's overage, as 0153 set it, which a key an owner granted
 -- partner.billing:write may now change as well.
@@ -134,7 +134,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.set_partner_pool_overage(uuid, boolean, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.set_partner_pool_overage(uuid, boolean, integer) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.set_partner_pool_overage(uuid, boolean, integer) TO "Callivio_app";
 
 -- A key invites people to the partner's team as the partner. Its invitation
 -- names the key instead of a person, and works while the key does.
@@ -187,8 +187,8 @@ DROP POLICY IF EXISTS partner_api_idempotency_keys_key_access ON public.partner_
 CREATE POLICY partner_api_idempotency_keys_key_access ON public.partner_api_idempotency_keys FOR ALL
   USING (app.current_actor_type() = 'operator' AND app.current_user_id() IS NULL AND app.current_platform_key_id() IS NOT NULL AND app.partner_role(partner_id) IS NOT NULL)
   WITH CHECK (app.current_actor_type() = 'operator' AND app.current_user_id() IS NULL AND app.current_platform_key_id() IS NOT NULL AND app.partner_role(partner_id) IS NOT NULL);
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.partner_api_idempotency_keys TO Callivio_app;
-GRANT SELECT ON public.partner_api_idempotency_keys TO Callivio_readonly;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.partner_api_idempotency_keys TO "Callivio_app";
+GRANT SELECT ON public.partner_api_idempotency_keys TO "Callivio_readonly";
 
 -- Owners read their partner's tier checkouts, as 0144 lets them, and so does
 -- a key an owner granted a billing scope.

@@ -133,7 +133,7 @@ CREATE POLICY partner_packages_business_read ON public.partner_packages FOR SELE
         AND account.package_id = partner_packages.id
     )
   );
-GRANT SELECT ON public.partner_packages TO Callivio_worker;
+GRANT SELECT ON public.partner_packages TO "Callivio_worker";
 
 -- A partner's business is live while it's billed outside LobbyStack, which
 -- is when it has no package, or while its package's Stripe subscription is
@@ -191,4 +191,4 @@ AS $$
   ORDER BY business.id
 $$;
 REVOKE ALL ON FUNCTION app.list_partner_business_billing(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.list_partner_business_billing(uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.list_partner_business_billing(uuid) TO "Callivio_app";

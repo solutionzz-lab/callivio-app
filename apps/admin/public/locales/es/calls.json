@@ -104,7 +104,13 @@
     "emptyDescription": "Seleccione una llamada para revisar la conversación guardada.",
     "descriptionWithDate": "Revise los turnos guardados del cliente y del asistente del {{date}}.",
     "descriptionEmpty": "Seleccione una llamada para revisar la conversación guardada.",
-    "noSegments": "Aún no hay fragmentos de transcripción para esta llamada."
+    "noSegments": "Aún no hay fragmentos de transcripción para esta llamada.",
+    "search": "Buscar en la transcripción",
+    "copy": "Copiar transcripción",
+    "copied": "Transcripción copiada.",
+    "copyFailed": "No se pudo copiar la transcripción.",
+    "noMatch": "Ningún segmento coincide con la búsqueda.",
+    "noTimestamps": "El orden se muestra por secuencia; no se guardan horas por segmento."
   },
   "outcome": {
     "answeredByTeam": "Atendida por su equipo",
@@ -158,7 +164,8 @@
     "tabs": {
       "transcript": "Transcripción",
       "recording": "Grabación",
-      "details": "Detalles"
+      "details": "Detalles",
+      "summary": "Resumen"
     },
     "transcript": {
       "caller": "Cliente",
@@ -191,5 +198,75 @@
     },
     "notFound": "Llamada no encontrada.",
     "notFoundDescription": "Esta llamada no existe o no tiene acceso a ella."
+  },
+  "summary": {
+    "aiLabel": "Resumen generado por IA",
+    "disclaimer": "Este resumen fue escrito por IA a partir de la conversación. No prueba que una reserva o transferencia se haya completado; comprueba los eventos verificados y las citas.",
+    "empty": "No hay resumen de IA para esta llamada.",
+    "verified": "Resultado verificado",
+    "noOutcome": "No hay resultado verificado registrado",
+    "generatedAt": "Generado el {{time}}"
+  },
+  "management": {
+    "tabs": {
+      "all": "Todas las llamadas",
+      "missed": "Llamadas perdidas",
+      "ai": "Atendidas por IA",
+      "transferred": "Transferidas",
+      "failed": "Llamadas fallidas",
+      "analytics": "Analítica de llamadas"
+    },
+    "metrics": {
+      "total": "Llamadas",
+      "answered": "Contestadas",
+      "missed": "Perdidas",
+      "failed": "Fallidas",
+      "aiHandled": "Atendidas por IA",
+      "transferred": "Transferidas",
+      "avgDuration": "Duración media",
+      "totalMinutes": "Minutos totales"
+    },
+    "filters": {
+      "search": "Buscar llamadas",
+      "allStatuses": "Todos los estados",
+      "allDirections": "Todas las direcciones",
+      "allAgents": "Todos los agentes",
+      "allOutcomes": "Todos los resultados",
+      "phone": "Teléfono",
+      "browser": "Navegador",
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "last7": "Últimos 7 días",
+      "last30": "Últimos 30 días",
+      "custom": "Rango personalizado",
+      "from": "Desde",
+      "to": "Hasta",
+      "sort": "Ordenar",
+      "sortRecent": "Más recientes",
+      "sortOldest": "Más antiguas",
+      "sortLongest": "Más largas",
+      "sortShortest": "Más cortas",
+      "export": "Exportar CSV",
+      "exportFailed": "No se pudieron exportar las llamadas."
+    },
+    "table": {
+      "agent": "Agente",
+      "outcome": "Resultado",
+      "direction": "Dirección",
+      "recording": "Grabación",
+      "transcript": "Transcripción",
+      "contact": "Contacto",
+      "status": "Estado",
+      "duration": "Duración",
+      "started": "Inicio",
+      "caller": "Llamante"
+    },
+    "available": "Disponible",
+    "pending": "Pendiente",
+    "none": "Ninguno",
+    "empty": "Ninguna llamada coincide con los filtros.",
+    "analyticsTitle": "Volumen de llamadas",
+    "volumeNote": "Llamadas agrupadas por día en la zona horaria del negocio.",
+    "timezone": "Zona horaria"
   }
 }

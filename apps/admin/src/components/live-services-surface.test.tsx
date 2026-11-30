@@ -40,12 +40,12 @@ describe("services loading states", () => {
     expect(screen.queryByRole("button", { name: /sections.services.addKnowledge/ })).toBeNull();
   });
 
-  it("shows the add button and no search box once the services have loaded", () => {
+  it("shows the add button and the search box once the services have loaded", () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } }); clients.push(client);
     client.setQueryData(["businesses"], { businesses: [{ businessId: "business", active: true, role: "business_owner" }] });
     client.setQueryData(["catalog", "business"], { services: [], currency: "USD" });
     render(<QueryClientProvider client={client}><LiveServicesSurface /></QueryClientProvider>);
-    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.getByRole("textbox", { name: "sections.services.management.search" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /sections.services.addKnowledge/ })).toBeTruthy();
     expect(skeletons("tbody")).toBe(0);
   });

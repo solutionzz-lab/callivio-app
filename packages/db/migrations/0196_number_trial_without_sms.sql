@@ -8,7 +8,7 @@ ALTER TABLE public.number_trials ALTER COLUMN verified_phone DROP NOT NULL;
 -- The trial's pre-check reads the account's verified email the way the claim
 -- does, from the dashboard (app) and from the API (worker). Both could already
 -- read users' email; this adds the flag.
-GRANT SELECT (email_verified) ON public.users TO Callivio_app, Callivio_worker;
+GRANT SELECT (email_verified) ON public.users TO "Callivio_app", "Callivio_worker";
 
 -- Reserves a trial number, with or without the claimer's verified mobile.
 -- `selection->>'withoutSms' = 'true'` marks an offer the dashboard signed

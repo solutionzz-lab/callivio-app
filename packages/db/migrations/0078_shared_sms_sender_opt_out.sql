@@ -26,4 +26,4 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.list_businesses_by_contact_phone(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.list_businesses_by_contact_phone(text) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.list_businesses_by_contact_phone(text) TO "Callivio_worker";

@@ -1,5 +1,6 @@
 {
   "shell": {
+    "stepLabel": "Paso {{current}} de {{total}}",
     "signOut": "Cerrar sesión",
     "terms": "Términos",
     "privacy": "Privacidad",
@@ -68,6 +69,15 @@
     "continue": "Continuar",
     "submitting": "Guardando...",
     "submitFailed": "No pudimos guardar ese negocio en este momento. Inténtelo de nuevo."
+  },
+  "businessSetup": {
+    "businessType": "Tipo de negocio",
+    "businessTypeHint": "Nos ayuda a adaptar la configuración. Puedes cambiarlo después.",
+    "businessTypes": {
+      "salon_spa": "Salón o spa",
+      "beauty_wellness": "Belleza y bienestar",
+      "service_company": "Otro negocio de servicios"
+    }
   },
   "website": {
     "title": "Ahora entrenemos a {{appName}} con su sitio web",

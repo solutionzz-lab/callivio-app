@@ -1318,6 +1318,508 @@
       "what": "Šta",
       "when": "Kada"
     }
+  },
+  "phoneManagement": {
+    "title": "Brojevi telefona",
+    "description": "Upravljajte brojevima koji usmeravaju pozive ka vašim AI recepcionarima.",
+    "tabs": {
+      "myNumbers": "Moji brojevi",
+      "connect": "Poveži postojeći broj",
+      "getNew": "Dobij novi broj",
+      "routing": "Usmeravanje poziva",
+      "activity": "Aktivnost broja",
+      "configuration": "Konfiguracija"
+    },
+    "table": {
+      "number": "Broj telefona",
+      "type": "Tip",
+      "country": "Zemlja",
+      "provider": "Provajder",
+      "agent": "AI recepcionar",
+      "status": "Status",
+      "created": "Dodato",
+      "lastCall": "Poslednji dolazni poziv",
+      "empty": "Još nema brojeva.",
+      "search": "Pretraži brojeve",
+      "allStatuses": "Svi statusi"
+    },
+    "status": {
+      "active": "Aktivan",
+      "reclaiming": "Oslobađanje",
+      "reclaimed": "Oslobođen",
+      "provisioning": "Priprema",
+      "verification_pending": "Verifikacija u toku",
+      "connected": "Povezan",
+      "awaiting_forwarding": "Čeka preusmeravanje",
+      "disconnected": "Odvojen"
+    },
+    "detail": {
+      "title": "Detalji broja",
+      "monthlyPrice": "Mesečna cena",
+      "included": "Uključeno u plan",
+      "priceUnavailable": "Cena nije dostupna",
+      "capabilities": "Mogućnosti",
+      "voice": "Glas",
+      "sms": "SMS",
+      "forwarding": "Preusmeravanje",
+      "assignment": "Dodeljeni recepcionar",
+      "assign": "Promeni recepcionara",
+      "release": "Oslobodi broj",
+      "releaseTitle": "Osloboditi ovaj broj?",
+      "releaseDescription": "Broj će biti oslobođen nakon potvrde provajdera. Istorija poziva ostaje.",
+      "releaseConfirm": "Oslobodi broj",
+      "releaseFailed": "Neuspešno oslobađanje broja.",
+      "loadFailed": "Neuspešno učitavanje detalja."
+    },
+    "connect": {
+      "title": "Poveži postojeći broj",
+      "step1": "Vaš trenutni broj",
+      "step1Description": "Unesite broj koji vaši korisnici već zovu. Preusmeravanje se podešava kod vašeg operatera.",
+      "step2": "Kako radi preusmeravanje",
+      "step2Description": "Vaš operater preusmerava pozive na vaš posvećeni CALLIVIO broj. Originalni broj ostaje javni i ne prenosi se.",
+      "step3": "Odredišni broj",
+      "step3Description": "Potreban je posvećeni odredišni broj. Nabavite ga ako ga vaš prostor nema.",
+      "step4": "Podesite preusmeravanje",
+      "step4Description": "U podešavanjima preusmeravanja kod operatera usmerite pozive na odredišni broj.",
+      "step5": "Provera",
+      "step5Description": "Uputite test poziv. Status postaje Povezan samo kada se otkrije stvarni preusmereni poziv.",
+      "noDestination": "Nema odredišnog broja",
+      "getDestination": "Dobij odredišni broj",
+      "confirmManual": "Podesio sam preusmeravanje kod operatera",
+      "manualNote": "Ručna potvrda ostaje kao verifikacija u toku.",
+      "forwardingState": "Status preusmeravanja",
+      "detectedFrom": "Otkriven preusmereni broj",
+      "unknownNumber": "Unesite važeći međunarodni broj."
+    },
+    "getNew": {
+      "title": "Dobij novi broj",
+      "intro": "Dostupnost i cena dolaze od konfigurisane telekomunikacione kompanije.",
+      "review": "Proveri pre potvrde",
+      "reviewDescription": "Potvrdite broj i prikazanu cenu. Zahtev se šalje tek nakon vaše potvrde.",
+      "priceAfter": "Cenu potvrđuje provajder nakon pripreme broja.",
+      "claimed": "Broj je zatražen. Priprema se nastavlja u pozadini.",
+      "failed": "Neuspešan zahtev za broj."
+    },
+    "routing": {
+      "title": "Usmeravanje poziva",
+      "description": "Usmeravanje prati dodeljenog AI recepcionara. Twilio podržava prvo javljanje zaposlenih, Telnyx ne.",
+      "noNumbers": "Nema brojeva za podešavanje.",
+      "openAgent": "Podesi recepcionara",
+      "telnyxNote": "Telnyx ne podržava prvo javljanje zaposlenih."
+    },
+    "activity": {
+      "title": "Aktivnost broja",
+      "description": "Događaji dolaze iz zahteva i polja statusa.",
+      "empty": "Nema zabeležene aktivnosti za ovaj broj.",
+      "provisioning": "Priprema",
+      "routing": "Usmeravanje",
+      "forwarding": "Preusmeravanje",
+      "release": "Oslobađanje",
+      "error": "Greška provajdera"
+    },
+    "configuration": {
+      "title": "Konfiguracija",
+      "description": "Akreditive provajdera ostaju na serveru.",
+      "noNumbers": "Još nema brojeva.",
+      "carrier": "Operater",
+      "providerReference": "Referenca provajdera",
+      "webhookStatus": "Status vebhuka",
+      "lastSync": "Poslednja sinhronizacija",
+      "lastError": "Poslednja greška provajdera",
+      "notAvailable": "Nedostupno"
+    },
+    "note": {
+      "noLastCall": "Nema zabeleženih dolaznih poziva",
+      "firstNumberIncluded": "Prvi posvećeni odredišni broj uključen je u vašu pretplatu. Operater može naplaćivati preusmeravanje.",
+      "noPrice": "Cena za ovaj broj nije konfigurisana."
+    }
+  },
+  "billingManagement": {
+    "nav": {
+      "overview": "Pregled naplate",
+      "subscription": "Pretplata",
+      "usage": "Korišćenje",
+      "invoices": "Računi",
+      "paymentMethods": "Načini plaćanja",
+      "settings": "Podešavanja naplate"
+    },
+    "invoices": {
+      "title": "Istorija računa",
+      "description": "Opis",
+      "search": "Pretraži račune",
+      "allStatuses": "Svi statusi",
+      "allKinds": "Svi tipovi",
+      "from": "Od",
+      "to": "Do",
+      "date": "Datum",
+      "amount": "Iznos",
+      "status": "Status",
+      "invoice": "Račun",
+      "kindOrder": "Pretplata / narudžbina",
+      "kindRefund": "Refundacija",
+      "empty": "Još nema zabeleženih računa ili plaćanja.",
+      "failed": "Neuspešno učitavanje računa.",
+      "open": "Otvori račun",
+      "noInvoice": "Nije dostupno"
+    },
+    "payment": {
+      "title": "Načini plaćanja",
+      "description": "Kartice se bezbedno upravljaju kod provajdera. CALLIVIO ne čuva brojeve kartica ni tokene.",
+      "portal": "Otvori podešavanja plaćanja",
+      "portalNote": "Otvara se bezbedna stranica provajdera za dodavanje, zamenu ili uklanjanje načina plaćanja.",
+      "noPortal": "Upravljanje načinima plaćanja nije dostupno za ovaj nalog.",
+      "safe": "CALLIVIO ne prikazuje osetljive podatke o plaćanju."
+    },
+    "subscription": {
+      "title": "Pretplata",
+      "description": "Plan i status koje potvrđuje provajder.",
+      "plan": "Trenutni plan",
+      "status": "Status",
+      "interval": "Period",
+      "renewal": "Sledeće obnavljanje",
+      "price": "Cena",
+      "currency": "Valuta",
+      "entitlement": "Aktivan pristup",
+      "upgrade": "Promeni plan",
+      "cancel": "Otkaži",
+      "manage": "Upravljaj kod provajdera",
+      "noAccount": "Ovaj nalog još nema pretplatu.",
+      "note": "Promene stupaju na snagu prema datumu koji potvrdi provajder."
+    },
+    "overview": {
+      "title": "Oblast naplate",
+      "description": "Upravljajte pretplatom, korišćenjem, računima i plaćanjima.",
+      "open": "Otvori"
+    }
+  },
+  "communication": {
+    "notifications": {
+      "title": "Obaveštenja",
+      "description": "Stvarna upozorenja i vesti ovog prostora.",
+      "all": "Sve",
+      "unread": "Nepročitane",
+      "read": "Pročitane",
+      "action": "Potrebna radnja",
+      "update": "Ažuriranja",
+      "empty": "Nema obaveštenja za ove filtere.",
+      "failed": "Neuspešno učitavanje obaveštenja.",
+      "markAll": "Označi sve pročitanim",
+      "category": "Kategorija",
+      "status": "Status",
+      "opened": "Otvori povezani zapis"
+    },
+    "log": {
+      "title": "Istorija komunikacija",
+      "description": "Stvarno zabeležene dolazne i odlazne poruke.",
+      "search": "Pretraži poruke",
+      "allChannels": "Svi kanali",
+      "allStatuses": "Svi statusi",
+      "allDirections": "Svi pravci",
+      "from": "Od",
+      "to": "Do",
+      "date": "Datum",
+      "recipient": "Primalac",
+      "channel": "Kanal",
+      "type": "Tip",
+      "statusColumn": "Status",
+      "empty": "Nema poruka za ove filtere.",
+      "failed": "Neuspešno učitavanje istorije.",
+      "inbound": "Dolazna",
+      "outbound": "Odlazna",
+      "restricted": "Sadržaj je dostupan samo administratorima.",
+      "providerRef": "Referenca provajdera"
+    },
+    "templates": {
+      "title": "Šabloni poruka",
+      "description": "CALLIVIO koristi lokalizovane šablone kojima upravlja sistem. Ova stranica prikazuje podržane promenljive i pregled sa primerima; nijedna poruka se ne šalje.",
+      "variables": "Podržane promenljive",
+      "preview": "Pregled",
+      "sample": "Pregled koristi samo primerene vrednosti.",
+      "businessName": "Naziv biznisa",
+      "customerName": "Ime korisnika",
+      "serviceName": "Usluga",
+      "appointmentDate": "Datum termina",
+      "appointmentTime": "Vreme termina",
+      "businessPhone": "Telefon",
+      "bookingReference": "Referenca",
+      "confirmed": "Potvrda",
+      "reminder": "Podsetnik",
+      "cancelled": "Otkazivanje",
+      "rescheduled": "Promena termina",
+      "videoLink": "Video veza",
+      "systemManaged": "Sistemski upravljano",
+      "stopFooter": "Obavezni STOP/HELP tekst provajdera ne može se ovde menjati."
+    },
+    "reminders": {
+      "title": "Podešavanja podsetnika",
+      "description": "Kako CALLIVIO trenutno zakazuje podsetnike.",
+      "current": "Trenutno ponašanje",
+      "timing": "Podsetnici se zakazuju 24 sata pre potvrđenog termina kada je korisnik dozvolio SMS i pošiljalac je dostupan.",
+      "revalidate": "Termin se ponovo proverava pre slanja; otkazani ili pomereni termini ne dobijaju stari podsetnik.",
+      "channel": "Kanal",
+      "consent": "Saglasnost",
+      "noCustom": "Prilagođeni intervali nisu dostupni dok se ne odobri komercijalna politika.",
+      "link": "Podešavanja obaveštenja"
+    }
+  },
+  "teamManagement": {
+    "title": "Upravljanje timom",
+    "description": "Članovi, pozivnice i pristupi za ovaj biznis.",
+    "tabs": {
+      "overview": "Pregled tima",
+      "members": "Članovi",
+      "invitations": "Pozivnice",
+      "roles": "Uloge i dozvole",
+      "activity": "Istorijat"
+    },
+    "overview": {
+      "totalMembers": "Članovi",
+      "activeMembers": "Aktivni članovi",
+      "pendingInvitations": "Pozivnice na čekanju",
+      "owners": "Vlasnici",
+      "admins": "Administratori",
+      "recentActivity": "Skorašnja aktivnost"
+    },
+    "directory": {
+      "search": "Pretraži ime ili e-poštu",
+      "allRoles": "Sve uloge",
+      "allStatuses": "Svi statusi",
+      "sort": "Sortiraj",
+      "sortRecent": "Najnoviji",
+      "sortName": "Ime",
+      "name": "Član",
+      "email": "E-pošta",
+      "role": "Uloga",
+      "status": "Status",
+      "joined": "Pridružen",
+      "actions": "Radnje",
+      "empty": "Nema članova za ove filtere.",
+      "failed": "Neuspešno učitavanje tima.",
+      "next": "Sledeće",
+      "previous": "Prethodno"
+    },
+    "roles": {
+      "business_owner": "Vlasnik",
+      "business_admin": "Administrator",
+      "scheduler": "Planer",
+      "viewer": "Čitalac",
+      "active": "Aktivan",
+      "pending": "Na čekanju",
+      "removed": "Uklonjen",
+      "revoked": "Opozvana",
+      "accepted": "Prihvaćena",
+      "expired": "Istekla"
+    },
+    "members": {
+      "role": "Uloga",
+      "changeRole": "Promeni ulogu",
+      "changed": "Uloga je ažurirana.",
+      "changeFailed": "Neuspešna promena uloge.",
+      "finalOwner": "Poslednji vlasnik ne može da se menja.",
+      "remove": "Ukloni člana",
+      "removeTitle": "Ukloniti ovog člana?",
+      "removeDescription": "Pristup se odmah prekida. Nalog i istorija ostaju.",
+      "removed": "Član je uklonjen."
+    },
+    "invitations": {
+      "title": "Pozivnice",
+      "resend": "Ponovo pošalji pozivnicu",
+      "resent": "Novi link za pozivnicu je u redu za slanje.",
+      "resendFailed": "Neuspešno slanje pozivnice.",
+      "revoke": "Opozovi pozivnicu",
+      "revoked": "Pozivnica je opozvana.",
+      "expires": "Ističe",
+      "noInvitations": "Nema pozivnica za ove filtere."
+    },
+    "permissions": {
+      "title": "Prava koja server primenjuje",
+      "description": "Ovi nivoi se proveravaju u API rutama i domenskim servisima. Skrivanje kontrole ne daje niti oduzima pristup.",
+      "rank": "Rang uloge",
+      "minimum": "Minimalna uloga",
+      "teamManagement": "Pozivanje, uklanjanje i promena uloga",
+      "billingManagement": "Upravljanje naplatom i plaćanjima",
+      "ownerSafety": "Poslednji vlasnik ne može da se ukloni ili unapredi",
+      "customRoles": "Prilagođene uloge nisu implementirane.",
+      "accessNote": "Mogućnosti zavise i od nivoa pristupa biznisu i partnerskog statusa."
+    },
+    "activity": {
+      "title": "Aktivnost članova",
+      "empty": "Nema zabeleženih događaja.",
+      "failed": "Neuspešno učitavanje aktivnosti.",
+      "invitation_created": "Pozivnica kreirana",
+      "invitation_resent": "Pozivnica ponovo poslata",
+      "invitation_accepted": "Pozivnica prihvaćena",
+      "invitation_revoked": "Pozivnica opozvana",
+      "member_role_changed": "Uloga promenjena",
+      "member_removed": "Član uklonjen",
+      "actor": "Autor",
+      "when": "Kada"
+    }
+  },
+  "securityCenter": {
+    "title": "Bezbednosni centar",
+    "description": "Bezbednost naloga, revizijska aktivnost i zaštita podataka.",
+    "tabs": {
+      "overview": "Pregled",
+      "activity": "Aktivnost",
+      "audit": "Revizijski zapisi",
+      "sessions": "Sesije",
+      "privacy": "Privatnost"
+    },
+    "overview": {
+      "members": "Članovi",
+      "activeSessions": "Aktivne sesije",
+      "apiKeys": "API ključevi",
+      "recentEvents": "Skorašnji događaji",
+      "recommendations": "Preporuke",
+      "passkeys": "Passkey",
+      "mfaNote": "Trenutni provajder ne nudi TOTP MFA; passkey su podržani drugi faktor.",
+      "apiKeysNote": "API ključevi se upravljaju na njihovoj stranici.",
+      "passwordNote": "Koristite jedinstvenu lozinku i promenite je ako je mogla biti otkrivena."
+    },
+    "audit": {
+      "title": "Pregled revizije",
+      "search": "Pretraži radnju, resurs ili id",
+      "allCategories": "Sve kategorije",
+      "allActors": "Svi autori",
+      "allOutcomes": "Svi ishodi",
+      "from": "Od",
+      "to": "Do",
+      "sort": "Sortiraj",
+      "newest": "Najnoviji",
+      "oldest": "Najstariji",
+      "action": "Radnja",
+      "actor": "Autor",
+      "resource": "Resurs",
+      "category": "Kategorija",
+      "when": "Kada",
+      "details": "Detalji",
+      "empty": "Nema događaja za ove filtere.",
+      "failed": "Neuspešno učitavanje zapisa.",
+      "denied": "Istorija revizije zahteva administratorsku ulogu.",
+      "success": "Uspeh",
+      "failure": "Neuspeh",
+      "close": "Zatvori"
+    },
+    "sessions": {
+      "title": "Aktivne sesije",
+      "description": "Sesije dolaze od provajdera za autentifikaciju. Tokeni se nikad ne prikazuju.",
+      "current": "Trenutna sesija",
+      "created": "Kreirana",
+      "expires": "Ističe",
+      "device": "Uređaj",
+      "revokeOther": "Odjavi druge sesije",
+      "revoked": "Druge sesije su opozvane.",
+      "failed": "Neuspešno opozivanje sesija.",
+      "empty": "Nema podataka o sesijama."
+    },
+    "privacy": {
+      "title": "Privatnost i podaci",
+      "description": "Zatražite izvoz ili pregled brisanja. Zahtevi se beleže i revidiraju; ništa se ne briše odmah.",
+      "export": "Zatraži izvoz",
+      "delete": "Zatraži pregled brisanja",
+      "submitted": "Zahtev je zabeležen.",
+      "failed": "Neuspešno beleženje zahteva.",
+      "history": "Istorija zahteva",
+      "kindExport": "Izvoz",
+      "kindDelete": "Pregled brisanja",
+      "status": "Status",
+      "created": "Kreirano",
+      "retention": "Politika čuvanja",
+      "retentionNote": "Čuvanjem upravlja platforma. Konfigurisani rokovi i zakonske obaveze zahtevaju odluku proizvoda i pravnog tima.",
+      "enabled": "Uključeno",
+      "disabled": "Isključeno",
+      "configuredDays": "Konfigurisani dani",
+      "notConfigured": "Nije konfigurisano"
+    }
+  },
+  "integrationsHub": {
+    "title": "Čvorište integracija",
+    "description": "Povežite i pratite usluge sa kojima CALLIVIO radi.",
+    "categories": {
+      "all": "Sve",
+      "calendar": "Kalendar",
+      "telephony": "Telefonija",
+      "payments": "Plaćanja",
+      "communication": "Komunikacija",
+      "automation": "Automatizacija",
+      "developer": "Alati za developere"
+    },
+    "overview": {
+      "connected": "Povezane integracije",
+      "attention": "Zahtevaju pažnju",
+      "apiKeys": "API ključevi",
+      "recentActivity": "Skorašnja aktivnost",
+      "checkedAt": "Lokalni status proveren"
+    },
+    "status": {
+      "healthy": "Zdravo",
+      "degraded": "Degradirano",
+      "authentication_required": "Potrebna autentifikacija",
+      "disconnected": "Nije povezano",
+      "unknown": "Nepoznato"
+    },
+    "actions": {
+      "configure": "Podesi",
+      "manage": "Upravljaj",
+      "unavailable": "Nedostupno",
+      "learn": "Dokumentacija"
+    },
+    "health": {
+      "title": "Zdravlje integracija",
+      "note": "Statusi dolaze iz sačuvanog lokalnog stanja, ne iz provera uživo."
+    },
+    "activity": {
+      "title": "Aktivnost integracija",
+      "empty": "Nema zabeleženih događaja.",
+      "denied": "Aktivnost zahteva administratorsku ulogu."
+    },
+    "unavailable": "Za ovog provajdera nije implementiran interfejs za povezivanje."
+  },
+  "chatWidgetHub": {
+    "title": "Veb chat widget",
+    "description": "Instalirajte i upravljajte AI chat iskustvom na vašem sajtu.",
+    "tabs": {
+      "overview": "Pregled",
+      "installation": "Instalacija",
+      "appearance": "Izgled",
+      "conversations": "Razgovori",
+      "analytics": "Analitika"
+    },
+    "overview": {
+      "keys": "Veb widgeti",
+      "lastActivity": "Poslednja aktivnost",
+      "notInstalled": "Još nije korišćen na sajtu",
+      "enabled": "Novi widgeti se mogu kreirati",
+      "disabled": "Kreiranje widgeta je onemogućeno",
+      "agent": "Dodeljeni recepcionar",
+      "origins": "Dozvoljeni domeni",
+      "openConversations": "Otvoreni razgovori",
+      "security": "Domeni se proveravaju pri svakom zahtevu widgeta, ne samo u brauzeru.",
+      "issuance": "Kreiranje widgeta"
+    },
+    "install": {
+      "title": "Instalirajte widget",
+      "step1": "Kopirajte kod",
+      "step1Description": "Zalepite ga pre zatvarajuće body oznake na svakoj stranici gde treba da se prikazuje.",
+      "step2": "Običan HTML",
+      "step3": "React",
+      "step3Description": "Dodajte kod jednom u koreni komponenti sa useEffect i uklonite ga pri čišćenju.",
+      "step4": "Next.js",
+      "step4Description": "Koristite next/script sa strategy afterInteractive u korenskom layoutu. Ne uvozite privatne API ključeve u brauzer.",
+      "test": "Proba instalacije",
+      "testDescription": "Otvorite stranicu sa kodom, kliknite na pokretač i pošaljite poruku. Razgovor se pojavljuje u inboxu.",
+      "copy": "Kopiraj kod",
+      "copied": "Kod je kopiran.",
+      "noKeys": "Prvo kreirajte ključ widgeta."
+    },
+    "links": {
+      "conversations": "Otvori razgovore",
+      "analytics": "Pogledaj analitiku",
+      "configure": "Podesi widgete"
+    },
+    "note": {
+      "publishOrigin": "Koristite konfigurisani origin aplikacije. Lokalni razvoj i staging imaju sopstvene origin-e."
+    }
   }
 }
-

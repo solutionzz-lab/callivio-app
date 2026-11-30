@@ -27,7 +27,7 @@ describe("the Settings menu", () => {
   it("lists the workspace's pages, then the person's own, and marks the open one", () => {
     render(<SettingsMenu />);
     expect(screen.getAllByRole("heading").map((heading) => heading.textContent)).toEqual(["sidebar.workspace", "sidebar.yourAccount"]);
-    expect(hrefs()).toEqual(["/workspace/team", "/workspace/usage", "/workspace/billing", "/workspace/webhooks", "/workspace/api-keys", "/account", "/account/appearance", "/account/notifications"]);
+    expect(hrefs()).toEqual(["/workspace/team", "/integrations", "/team", "/workspace/usage", "/notifications", "/communication-log", "/message-templates", "/reminder-settings", "/workspace/billing", "/workspace/webhooks", "/workspace/api-keys", "/account", "/security", "/account/appearance", "/account/notifications"]);
     expect(screen.getByRole("link", { name: "settingsPages.team" }).hasAttribute("data-active")).toBe(true);
     expect(screen.getByRole("link", { name: "settingsPages.usage" }).hasAttribute("data-active")).toBe(false);
   });
@@ -36,13 +36,13 @@ describe("the Settings menu", () => {
     access.capabilities = ["activity", "setup", "team"];
     access.partnerBilling = true;
     render(<SettingsMenu />);
-    expect(hrefs()).toEqual(["/workspace/team", "/workspace/usage", "/workspace/subscription", "/workspace/partner-access", "/account", "/account/appearance", "/account/notifications"]);
+    expect(hrefs()).toEqual(["/workspace/team", "/integrations", "/team", "/workspace/usage", "/notifications", "/communication-log", "/message-templates", "/reminder-settings", "/workspace/subscription", "/workspace/partner-access", "/account", "/security", "/account/appearance", "/account/notifications"]);
   });
 
   it("leaves an activity-only operator their usage and their own pages", () => {
     access.capabilities = ["activity"];
     render(<SettingsMenu />);
-    expect(hrefs()).toEqual(["/workspace/usage", "/account", "/account/appearance", "/account/notifications"]);
+    expect(hrefs()).toEqual(["/workspace/usage", "/notifications", "/communication-log", "/message-templates", "/reminder-settings", "/account", "/account/appearance", "/account/notifications"]);
   });
 });
 
@@ -50,7 +50,7 @@ describe("the Business menu", () => {
   it("lists what every agent works from, with Details first, and marks the open one", () => {
     route.pathname = "/business/services";
     render(<BusinessMenu />);
-    expect(hrefs()).toEqual(["/business", "/business/knowledge", "/business/services", "/business/employees", "/business/integrations"]);
+    expect(hrefs()).toEqual(["/business", "/business/knowledge", "/business/services", "/business/employees", "/business/integrations", "/business/chat-widget"]);
     expect(screen.getByRole("link", { name: "businessPages.details" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "settingsPages.services" }).hasAttribute("data-active")).toBe(true);
   });

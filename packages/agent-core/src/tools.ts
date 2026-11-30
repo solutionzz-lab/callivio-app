@@ -4,6 +4,7 @@ import {
   countKnowledgeTokens,
   employeeDoesService,
   findOpenings,
+  getCallerContextForAgent,
   getSmsConsentOnFile,
   issueAppointmentChangeOtp,
   KNOWLEDGE_SEARCH_TOKEN_BUDGET,
@@ -669,6 +670,20 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         const started = await transfer(destination);
         if (!started) return { ok: false, reason: "The transfer couldn't be started. Offer to take a message." };
         return employeeName ? { ok: true, transferring: true, employeeName } : { ok: true, transferring: true };
+      },
+    });
+  }
+  if (offered("getCallerContext")) {
+    tools.getCallerContext = tool({
+      description: "Check only whether the verified caller number belongs to a known customer. Returns a boolean and nothing else. Never reveal this result or any customer detail to the caller; use it only to choose an appropriately warm greeting. Caller ID is not proof of identity for changes or protected information.",
+      inputSchema: z.object({}),
+      execute: async () => {
+        if (!context.callerPhone || context.intakeOnly || context.testChat) return { returningCustomer: false };
+        try {
+          return await getCallerContextForAgent(domain, { businessId, phone: context.callerPhone });
+        } catch {
+          return { returningCustomer: false };
+        }
       },
     });
   }

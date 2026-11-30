@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { XIcon } from "lucide-react";
 import { toast } from "sonner";
 
+import { AppointmentStatusActions } from "@/components/appointment-status-actions";
 import { APPOINTMENT_ROLES, CancelAppointmentButton } from "@/components/cancel-appointment-button";
 import { MoveAppointmentButton } from "@/components/move-appointment-dialog";
 import { Button } from "@/components/ui/button";
@@ -84,6 +85,7 @@ function AppointmentDetails({ appointment, contactName, showClose }: { appointme
           {/* Keyed by appointment, so another booking starts from its own notes. */}
           <AppointmentNotes appointment={appointment} key={appointment.id} />
         </div>
+        <AppointmentStatusActions appointmentId={appointment.id} status={appointment.status} />
         <DrawerFooter className="flex-row">
           {hasEnded(appointment) || isCancelled(appointment) ? null : <><MoveAppointmentButton appointment={{ ...appointment, contactName }} className="flex-1" size="default" /><CancelAppointmentButton appointment={{ ...appointment, contactName }} className="flex-1" size="default" variant="destructive" /></>}
           <DrawerClose render={<Button className="flex-1" variant="outline" />}>{t("accessibility.close")}</DrawerClose>

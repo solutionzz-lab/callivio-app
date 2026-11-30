@@ -85,11 +85,11 @@ CREATE POLICY business_number_charges_worker_update ON public.business_number_ch
   USING (app.current_actor_type() = 'worker')
   WITH CHECK (app.current_actor_type() = 'worker');
 
-GRANT SELECT ON public.business_number_charges TO Callivio_app;
-GRANT SELECT ON public.business_number_charges TO Callivio_worker;
+GRANT SELECT ON public.business_number_charges TO "Callivio_app";
+GRANT SELECT ON public.business_number_charges TO "Callivio_worker";
 -- Settling a month moves only its counts, never the number or its price.
-GRANT UPDATE (months_settled, months_charged, updated_at) ON public.business_number_charges TO Callivio_worker;
-GRANT SELECT ON public.business_number_charges TO Callivio_readonly;
+GRANT UPDATE (months_settled, months_charged, updated_at) ON public.business_number_charges TO "Callivio_worker";
+GRANT SELECT ON public.business_number_charges TO "Callivio_readonly";
 
 -- The numbers a direct business's plan includes before extra ones cost more,
 -- or null when its plan sells none: a plan with no number limit, Free, or a
@@ -197,7 +197,7 @@ BEGIN
   RETURN claim_id;
 END $$;
 REVOKE ALL ON FUNCTION app.reserve_extra_number_claim(uuid,uuid,uuid,text,jsonb,text,text,integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.reserve_extra_number_claim(uuid,uuid,uuid,text,jsonb,text,text,integer) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.reserve_extra_number_claim(uuid,uuid,uuid,text,jsonb,text,text,integer) TO "Callivio_app";
 
 -- 0159's replacement, for the number the operator picked. Everything else is as 0159 defined it.
 CREATE OR REPLACE FUNCTION app.reserve_replacement_number_claim(target_business_id uuid, target_user_id uuid, target_e164 text, selection jsonb, token_hash text, request_key text, target_number_id uuid)
@@ -228,7 +228,7 @@ BEGIN
   RETURN claim_id;
 END $$;
 REVOKE ALL ON FUNCTION app.reserve_replacement_number_claim(uuid,uuid,text,jsonb,text,text,uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.reserve_replacement_number_claim(uuid,uuid,text,jsonb,text,text,uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.reserve_replacement_number_claim(uuid,uuid,text,jsonb,text,text,uuid) TO "Callivio_app";
 
 -- The months of extra numbers that are due, oldest first, as
 -- app.due_partner_number_charges lists a partner's. A month is charged while
@@ -264,4 +264,4 @@ AS $$
   LIMIT GREATEST(max_rows, 0)
 $$;
 REVOKE ALL ON FUNCTION app.due_business_number_charges(timestamptz, integer, uuid[]) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.due_business_number_charges(timestamptz, integer, uuid[]) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.due_business_number_charges(timestamptz, integer, uuid[]) TO "Callivio_worker";

@@ -11,7 +11,21 @@
     "settings": "Configuración",
     "inbox": "Bandeja de entrada",
     "agents": "Agentes",
-    "business": "Negocio"
+    "business": "Negocio",
+    "calls": "Llamadas",
+    "phoneNumbers": "Números de teléfono",
+    "teamManagement": "Gestión del equipo",
+    "integrationsHub": "Centro de integraciones"
+  },
+  "groups": {
+    "overview": "Resumen",
+    "aiReceptionist": "Recepcionista IA",
+    "customers": "Clientes",
+    "appointments": "Citas",
+    "knowledge": "Conocimientos",
+    "analytics": "Analítica",
+    "billing": "Facturación",
+    "settings": "Configuración"
   },
   "search": {
     "placeholder": "Buscar páginas, ajustes, agentes y contactos",
@@ -113,7 +127,20 @@
     "connections": "Integraciones",
     "webhooks": "Webhooks",
     "apiKeys": "Claves de API",
-    "partnerAccess": "Acceso del socio"
+    "partnerAccess": "Acceso del socio",
+    "notificationCenter": "Centro de notificaciones",
+    "communicationLog": "Historial de comunicaciones",
+    "messageTemplates": "Plantillas de mensajes",
+    "reminderSettings": "Ajustes de recordatorios",
+    "teamManagement": "Gestión del equipo",
+    "security": "Centro de seguridad",
+    "integrationsHub": "Centro de integraciones",
+    "chatWidget": "Widget de chat web",
+    "callRecovery": "Recuperación de llamadas",
+    "feedback": "Comentarios",
+    "bookingPage": "Reserva en línea",
+    "customerPayments": "Pagos de clientes",
+    "voiceIntelligence": "Inteligencia de voz"
   },
   "accountMenu": "Menú de la cuenta",
   "agentMenu": {
@@ -155,7 +182,15 @@
     "removeKnowledge": "Su propio conocimiento se eliminará.",
     "moveTo": "Pasar a",
     "removed": "{{name}} eliminado",
-    "removeFailed": "No pudimos eliminar el agente."
+    "removeFailed": "No pudimos eliminar el agente.",
+    "voice": "Voz",
+    "language": "Idioma",
+    "updated": "Actualizado",
+    "lastCall": "Última llamada",
+    "noCalls": "Aún no hay llamadas",
+    "configure": "Configurar",
+    "ready": "Listo",
+    "setupRequired": "Configuración requerida"
   },
   "channels": {
     "moveTo": "Pasar a",
@@ -286,6 +321,14 @@
       "invite_accepted": {
         "title": "{{email}} se unió a su equipo",
         "line": "Aceptó su invitación."
+      },
+      "inbox_assignment": {
+        "title": "Se te asignó una conversación",
+        "line": "Abre la bandeja de entrada para responder."
+      },
+      "inbox_note": {
+        "title": "Se añadió una nota interna",
+        "line": "Abre la bandeja de entrada para leerla."
       }
     }
   }

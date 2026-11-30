@@ -6,9 +6,7 @@
  * the person may use, so none of these match it.
  */
 export const MOVED_DASHBOARD_ROUTES = [
-  // Calls and messages share the Inbox.
-  { source: "/calls", destination: "/inbox?channel=phone_call", permanent: false },
-  { source: "/calls/:callId", destination: "/inbox?call=:callId", permanent: false },
+  // Messages share the Inbox. Calls have their own Call Management section.
   { source: "/messages", destination: "/inbox", permanent: false },
   { source: "/agent", destination: "/agents/primary", permanent: false },
   { source: "/agent/basic-settings", destination: "/agents/primary", permanent: false },
@@ -19,7 +17,6 @@ export const MOVED_DASHBOARD_ROUTES = [
   // Instructions joined Rules, as rules kept to one channel.
   { source: "/agents/:agentId/instructions", destination: "/agents/:agentId/rules", permanent: false },
   { source: "/agent/:section(knowledge|services|employees)", destination: "/business/:section", permanent: false },
-  { source: "/integrations", destination: "/business/integrations", permanent: false },
   { source: "/integrations/webhooks", destination: "/workspace/webhooks", permanent: false },
   { source: "/widget", destination: "/agents/primary/channels/widget", permanent: false },
   { source: "/settings/widget", destination: "/agents/primary/channels/widget", permanent: false },

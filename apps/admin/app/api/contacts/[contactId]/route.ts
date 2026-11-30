@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { deleteContact, getContactDetail, setContactSmsManualBlock, updateContactDetails } from "@Callivio/domain";
+import { archiveContact, getContactDetail, restoreContact, setContactSmsManualBlock, updateContactDetails } from "@Callivio/domain";
 import { apiContactUpdateSchema } from "@Callivio/shared";
 import { jsonError } from "@/lib/api-helpers";
 import { operatorRoute } from "@/lib/operator-request";
@@ -10,6 +10,11 @@ export const dynamic = "force-dynamic";
 export const GET = operatorRoute<{ contactId: string }>(async ({ userId, businessId, domain }, { contactId }) => NextResponse.json(await getContactDetail(domain, { userId, businessId, contactId })));
 
 export const PATCH = operatorRoute<{ contactId: string }>(async ({ userId, businessId, body, domain }, { contactId }) => {
+  if ("archived" in body) {
+    if (typeof body.archived !== "boolean") return jsonError("archived must be a boolean.", 400);
+    const changed = body.archived ? await archiveContact(domain, { userId, businessId, contactId }) : await restoreContact(domain, { userId, businessId, contactId });
+    return changed ? NextResponse.json({ ok: true, archived: body.archived }) : jsonError("Contact not found.", 404);
+  }
   if ("name" in body || "email" in body) {
     const details = apiContactUpdateSchema.pick({ name: true, email: true }).safeParse({ ...("name" in body ? { name: body.name } : {}), ...("email" in body ? { email: body.email } : {}) });
     if (!details.success) return jsonError(details.error.issues[0]?.message ?? "The contact details are not valid.", 400);
@@ -23,6 +28,7 @@ export const PATCH = operatorRoute<{ contactId: string }>(async ({ userId, busin
 });
 
 export const DELETE = operatorRoute<{ contactId: string }>(async ({ userId, businessId, domain }, { contactId }) => {
-  const deleted = await deleteContact(domain, { userId, businessId, contactId });
-  return deleted ? NextResponse.json({ ok: true, behavior: "deleted" }) : jsonError("Contact not found.", 404);
+  // Never destroy a contact with linked calls, chats or appointments: archive it.
+  const archived = await archiveContact(domain, { userId, businessId, contactId });
+  return archived ? NextResponse.json({ ok: true, behavior: "archived" }) : jsonError("Contact not found.", 404);
 });

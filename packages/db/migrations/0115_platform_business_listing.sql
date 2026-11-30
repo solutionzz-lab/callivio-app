@@ -26,4 +26,4 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.list_platform_partner_businesses(text, timestamptz, uuid, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.list_platform_partner_businesses(text, timestamptz, uuid, integer) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.list_platform_partner_businesses(text, timestamptz, uuid, integer) TO "Callivio_worker";

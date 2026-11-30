@@ -1,6 +1,6 @@
 import { and, count, asc, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 
-import { appointments, billingUsageEvents, calls, contacts, conversations, conversationSessions, defaultAgentIdOf, enqueueOutbox, inboxItems, inOrder, phoneNumbers, services, staff, storageObjects, transcripts, withBusinessTransaction, type DatabaseTransaction, type NewOutboxMessage } from "@Callivio/db";
+import { agents, appointments, auditLogs, billingUsageEvents, calls, contacts, conversations, conversationSessions, defaultAgentIdOf, enqueueOutbox, inboxItems, inOrder, phoneNumbers, services, staff, storageObjects, transcripts, withBusinessTransaction, type DatabaseTransaction, type NewOutboxMessage } from "@Callivio/db";
 import { APPOINTMENT_REQUESTS, billableVoiceSeconds, CANCELLATION_REQUEST, isNonBillableCallDisposition, RESCHEDULE_REQUEST } from "@Callivio/shared";
 import { getPostHogDistinctIdForBusinessSystem, type TelemetryEventName, type TelemetryProperties } from "@Callivio/telemetry";
 
@@ -318,6 +318,14 @@ export async function completeCall(
       dedupeKey: `call:${call.id}:finalize`,
       payload: { callId: call.id },
     });
+    await enqueueOutbox(tx, {
+      topic: "callRecovery.detect",
+      businessId: input.businessId,
+      aggregateType: "call",
+      aggregateId: call.id,
+      dedupeKey: `call-recovery:${call.id}:detect`,
+      payload: { callId: call.id },
+    });
     for (const message of input.outbox ?? []) await enqueueOutbox(tx, message);
     if (input.costEvent) await recordUnitEconomicsEventInTransaction(tx, input.costEvent);
     await recordFirstRealCallInTransaction(tx, { businessId: input.businessId, call: { ...call, status: input.status } });
@@ -468,21 +476,36 @@ export async function recordCallProviderPricing(
 
 export async function listCalls(
   context: DomainContext,
-  input: { userId: string; businessId: string; search?: string; limit?: number; offset?: number },
+  input: { userId: string; businessId: string; search?: string; from?: string; to?: string; status?: string; transport?: string; agentId?: string; outcomeKind?: string; category?: string; sort?: string; limit?: number; offset?: number },
 ): Promise<{ calls: Array<Record<string, unknown>>; pagination: { limit: number; offset: number; total: number; hasNext: boolean } }> {
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessMembership(tx, input);
     const limit = Math.min(Math.max(Math.trunc(input.limit ?? 50), 1), 100);
     const offset = Math.max(Math.trunc(input.offset ?? 0), 0);
-    const search = input.search?.trim();
+    const search = input.search?.trim().slice(0, 120);
     const transcriptPreview = sql<string | null>`(select ${transcripts.text} from ${transcripts} where ${transcripts.callId} = ${calls.id} order by ${transcripts.sequence} desc limit 1)`;
-    const filter = and(eq(calls.businessId, input.businessId), ...(search ? [or(ilike(contacts.name, `%${search}%`), ilike(contacts.phone, `%${search}%`), ilike(conversations.summary, `%${search}%`), ilike(calls.disposition, `%${search}%`), ilike(calls.providerCallId, `%${search}%`), ilike(transcriptPreview, `%${search}%`))!] : []));
+    const conditions = [eq(calls.businessId, input.businessId)];
+    if (search) conditions.push(or(ilike(contacts.name, `%${search}%`), ilike(contacts.phone, `%${search}%`), ilike(conversations.summary, `%${search}%`), ilike(calls.disposition, `%${search}%`), ilike(calls.providerCallId, `%${search}%`), ilike(transcriptPreview, `%${search}%`))!);
+    if (input.from) { const from = new Date(input.from); if (!Number.isNaN(from.getTime())) conditions.push(sql`${calls.startedAt} >= ${from.toISOString()}::timestamptz`); }
+    if (input.to) { const to = new Date(input.to); if (!Number.isNaN(to.getTime())) conditions.push(sql`${calls.startedAt} <= ${to.toISOString()}::timestamptz`); }
+    if (input.status) conditions.push(eq(calls.status, input.status));
+    if (input.transport) conditions.push(eq(calls.transport, input.transport));
+    if (input.agentId) conditions.push(eq(calls.agentId, input.agentId));
+    if (input.outcomeKind) conditions.push(eq(conversationSessions.summaryKind, input.outcomeKind));
+    if (input.category === 'missed') conditions.push(sql`(lower(coalesce(${calls.disposition}, '')) similar to '%(miss|voicemail|busy|no_answer)%' or lower(${calls.status}) like '%failed%')`);
+    if (input.category === 'ai_answered') conditions.push(sql`(${calls.providerDurationSeconds} > 0 or ${calls.status} = 'completed') and ${calls.status} <> 'transferred' and ${calls.transferState} not in ('referred','completed')`);
+    if (input.category === 'transferred') conditions.push(sql`(${calls.status} = 'transferred' or ${calls.transferState} in ('referred','completed'))`);
+    if (input.category === 'failed') conditions.push(sql`(lower(${calls.status}) like '%failed%' or lower(coalesce(${calls.disposition}, '')) like '%fail%')`);
+    const filter = and(...conditions);
+    const order = input.sort === 'oldest' ? [asc(calls.startedAt)] : input.sort === 'longest' ? [desc(calls.providerDurationSeconds), desc(calls.startedAt)] : input.sort === 'shortest' ? [asc(calls.providerDurationSeconds), desc(calls.startedAt)] : [desc(calls.startedAt)];
     const rows = await tx.select({
        id: calls.id,
       providerCallId: calls.providerCallId,
       status: calls.status,
       transport: calls.transport,
       disposition: calls.disposition,
+      agentName: agents.name,
+      transferState: calls.transferState,
       reason: conversations.summary,
       currentIntent: conversations.currentIntent,
       persistedOutcome: conversationSessions.summary,
@@ -501,11 +524,12 @@ export async function listCalls(
       .leftJoin(conversations, eq(calls.conversationId, conversations.id))
       .leftJoin(conversationSessions, and(eq(conversationSessions.callId, calls.id), eq(conversationSessions.businessId, calls.businessId)))
       .leftJoin(storageObjects, eq(calls.recordingObjectId, storageObjects.id))
+      .leftJoin(agents, eq(calls.agentId, agents.id))
       .where(filter)
-      .orderBy(desc(calls.startedAt))
+      .orderBy(...order)
       .limit(limit + 1)
       .offset(offset);
-    const [total] = await tx.select({ count: count() }).from(calls).leftJoin(contacts, eq(calls.contactId, contacts.id)).leftJoin(conversations, eq(calls.conversationId, conversations.id)).where(filter);
+    const [total] = await tx.select({ count: count() }).from(calls).leftJoin(contacts, eq(calls.contactId, contacts.id)).leftJoin(conversations, eq(calls.conversationId, conversations.id)).leftJoin(conversationSessions, and(eq(conversationSessions.callId, calls.id), eq(conversationSessions.businessId, calls.businessId))).leftJoin(agents, eq(calls.agentId, agents.id)).where(filter);
     const hasNext = rows.length > limit;
     return {
       calls: rows.slice(0, limit).map((row) => ({
@@ -514,6 +538,8 @@ export async function listCalls(
         status: row.status,
         transport: row.transport,
         disposition: row.disposition,
+        agentName: row.agentName,
+        transferState: row.transferState,
         reason: row.reason === row.disposition ? null : row.reason,
         outcome: resolveCallOutcome({ persisted: row.persistedOutcome, currentIntent: row.currentIntent, summary: row.reason, disposition: row.disposition }),
         startedAt: row.startedAt,
@@ -530,6 +556,17 @@ export async function listCalls(
   });
 }
 
+/** Records an authorized call-metadata export in the tenant audit trail. */
+export async function recordCallExport(
+  context: DomainContext,
+  input: { userId: string; businessId: string; count: number; fields: string[] },
+): Promise<void> {
+  await withBusinessTransaction(context.db, { userId: input.userId, businessId: input.businessId, actorType: "operator" }, async (tx) => {
+    await requireBusinessMembership(tx, input);
+    await tx.insert(auditLogs).values({ businessId: input.businessId, actorUserId: input.userId, eventType: "call.exported", entityType: "call", entityId: null, payload: { count: input.count, fields: input.fields } });
+  });
+}
+
 export async function getCallDetail(
   context: DomainContext,
   input: { userId: string; businessId: string; callId: string },
@@ -540,6 +577,7 @@ export async function getCallDetail(
   timeline: Array<{ type: string; at: Date | null; status: string }>;
   transcript: Array<Record<string, unknown>>;
   recording: { state: RecordingState; objectId?: string; contentType?: string; retentionUntil?: Date };
+  summary: { kind: string | null; data: Record<string, unknown> | null; generatedAt: Date | null } | null;
   appointments: Array<Record<string, unknown>>;
   followUpTasks: Array<Record<string, unknown>>;
 } | null> {
@@ -555,6 +593,11 @@ export async function getCallDetail(
       disposition: calls.disposition,
       reason: conversations.summary,
       transferState: calls.transferState,
+      agentId: calls.agentId,
+      agentName: agents.name,
+      summaryKind: conversationSessions.summaryKind,
+      summary: conversationSessions.summary,
+      summaryGeneratedAt: conversationSessions.summaryGeneratedAt,
       startedAt: calls.startedAt,
       endedAt: calls.endedAt,
       providerDurationSeconds: calls.providerDurationSeconds,
@@ -571,6 +614,8 @@ export async function getCallDetail(
     }).from(calls)
       .leftJoin(contacts, eq(calls.contactId, contacts.id))
       .leftJoin(conversations, eq(calls.conversationId, conversations.id))
+      .leftJoin(conversationSessions, and(eq(conversationSessions.callId, calls.id), eq(conversationSessions.businessId, calls.businessId)))
+      .leftJoin(agents, eq(calls.agentId, agents.id))
       .leftJoin(storageObjects, eq(calls.recordingObjectId, storageObjects.id))
       .where(and(eq(calls.id, input.callId), eq(calls.businessId, input.businessId)))
       .limit(1))[0];
@@ -603,6 +648,11 @@ export async function getCallDetail(
         status: row.status,
         disposition: row.disposition,
         transferState: row.transferState,
+        agentId: row.agentId,
+        agentName: row.agentName,
+        summaryKind: row.summaryKind,
+        summary: row.summary,
+        summaryGeneratedAt: row.summaryGeneratedAt,
         startedAt: row.startedAt,
         endedAt: row.endedAt,
         providerDurationSeconds: row.providerDurationSeconds,
@@ -618,6 +668,7 @@ export async function getCallDetail(
         ...(row.recordingContentType ? { contentType: row.recordingContentType } : {}),
         ...(row.recordingRetentionUntil ? { retentionUntil: row.recordingRetentionUntil } : {}),
       },
+      summary: row.summaryKind || row.summary ? { kind: row.summaryKind, data: row.summary, generatedAt: row.summaryGeneratedAt } : null,
       appointments: appointmentRows,
       followUpTasks: followUpTasks.map(({ requestedService, requestedStartsAt, requestedNewStartsAt, requestedNotes, appointmentId, ...task }) => ({ ...task, requested: requestedCancellation({ requestedService, requestedStartsAt, requestedNewStartsAt, requestedNotes }), appointment: linked.find((appointment) => appointment.id === appointmentId) ?? null })),
     };

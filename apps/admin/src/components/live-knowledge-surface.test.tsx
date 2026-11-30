@@ -117,7 +117,7 @@ describe("the business's knowledge, one row per source", () => {
     setup();
     // Markdown links and images read as plain text.
     expect(screen.getByTitle("**Clinic** hours")).toBeTruthy();
-    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.getByRole("link", { name: "sections.knowledge.overview.businessInfoAction" }).getAttribute("href")).toBe("/workspace");
     await userEvent.click(screen.getAllByText("Clinic hours")[0]!);
     expect(await screen.findByDisplayValue("Readable extracted content")).toBeTruthy();
   });

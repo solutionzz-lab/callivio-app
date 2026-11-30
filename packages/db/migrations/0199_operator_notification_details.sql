@@ -37,4 +37,4 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.resolve_operator_alert_recipients(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_operator_alert_recipients(uuid) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.resolve_operator_alert_recipients(uuid) TO "Callivio_worker";

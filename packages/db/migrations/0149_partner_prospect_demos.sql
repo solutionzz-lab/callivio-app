@@ -35,7 +35,7 @@ AS $$
   ORDER BY demo.created_at DESC, demo.id
 $$;
 REVOKE ALL ON FUNCTION app.list_partner_prospect_demos(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.list_partner_prospect_demos(uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.list_partner_prospect_demos(uuid) TO "Callivio_app";
 
 -- The host's demo operator manages only the host's own demos, so a partner's
 -- demo never reaches the host's Demos page, even when its maker is the
@@ -71,5 +71,5 @@ $$;
 
 REVOKE ALL ON FUNCTION app.resolve_operator_prospect_demo(uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.list_operator_prospect_demos() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_operator_prospect_demo(uuid) TO Callivio_app;
-GRANT EXECUTE ON FUNCTION app.list_operator_prospect_demos() TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.resolve_operator_prospect_demo(uuid) TO "Callivio_app";
+GRANT EXECUTE ON FUNCTION app.list_operator_prospect_demos() TO "Callivio_app";

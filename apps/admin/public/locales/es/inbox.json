@@ -11,5 +11,87 @@
   "pick": "Elige una conversación para leerla.",
   "loadMore": "Cargar más",
   "back": "Bandeja de entrada",
-  "handledBy": "Atendido por <agent>{{name}}</agent>"
+  "handledBy": "Atendido por <agent>{{name}}</agent>",
+  "views": {
+    "all": "Todas las conversaciones",
+    "unread": "Sin leer",
+    "open": "Abiertas",
+    "waiting": "Esperando al equipo",
+    "resolved": "Resueltas",
+    "archived": "Archivadas",
+    "assignedToMe": "Asignadas a mí",
+    "unassigned": "Sin asignar",
+    "channels": "Canales"
+  },
+  "search": "Buscar nombre, teléfono, correo o ID",
+  "staff": "Asignado a",
+  "allStaff": "Cualquiera",
+  "from": "Desde",
+  "to": "Hasta",
+  "unreadBadge": "Sin leer",
+  "priority": "Prioridad",
+  "tabs": {
+    "conversation": "Conversación",
+    "customer": "Cliente",
+    "notes": "Notas internas",
+    "insights": "Sugerencias",
+    "analytics": "Analíticas"
+  },
+  "actions": {
+    "assign": "Asignar",
+    "unassign": "Desasignar",
+    "resolve": "Resolver",
+    "reopen": "Reabrir",
+    "archive": "Archivar",
+    "markRead": "Marcar como leída",
+    "markUnread": "Marcar como no leída",
+    "saveNote": "Guardar nota",
+    "notePlaceholder": "Escribe una nota para el equipo…",
+    "refresh": "Actualizar"
+  },
+  "notes": {
+    "empty": "Todavía no hay notas internas.",
+    "staffOnly": "Solo tu equipo ve estas notas."
+  },
+  "assistance": {
+    "label": "Sugerencia con IA",
+    "summary": "Resumen guardado",
+    "noSummary": "No hay un resumen guardado.",
+    "intent": "Intención detectada",
+    "next": "Siguiente paso sugerido",
+    "disclaimer": "Revísalo antes de enviar. No se envía nada automáticamente."
+  },
+  "customer": {
+    "contact": "Contacto",
+    "lead": "Estado del cliente potencial",
+    "appointments": "Citas",
+    "history": "Historial de interacciones",
+    "calls": "llamadas",
+    "chats": "chats",
+    "openProfile": "Abrir perfil CRM",
+    "empty": "Todavía no hay un contacto CRM vinculado."
+  },
+  "analytics": {
+    "total": "Conversaciones",
+    "byChannel": "Por canal",
+    "open": "Abiertas",
+    "resolved": "Resueltas",
+    "unassigned": "Sin asignar",
+    "unread": "Marcas sin leer",
+    "handovers": "Derivaciones humanas",
+    "leads": "Contactos de conversaciones"
+  },
+  "status": {
+    "open": "Abierta",
+    "waiting_for_staff": "Esperando al equipo",
+    "waiting_for_customer": "Esperando al cliente",
+    "resolved": "Resuelta",
+    "archived": "Archivada"
+  },
+  "priorityValues": {
+    "low": "Baja",
+    "normal": "Normal",
+    "high": "Alta"
+  },
+  "noStaff": "No hay miembros activos para asignar."
 }

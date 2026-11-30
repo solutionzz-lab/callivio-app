@@ -9,8 +9,21 @@ export const dynamic = "force-dynamic";
 
 export const GET = operatorRoute(async ({ request, userId, businessId, domain }) => {
   const url = new URL(request.url);
-  const search = url.searchParams.get("search")?.trim();
-  return NextResponse.json(await listContacts(domain, { userId, businessId, ...(search ? { search } : {}), limit: Number(url.searchParams.get("limit") ?? 50), offset: Number(url.searchParams.get("offset") ?? 0) }));
+  const optional = (key: string) => url.searchParams.get(key) ?? undefined;
+  const search = optional("search")?.trim();
+  return NextResponse.json(await listContacts(domain, {
+    userId,
+    businessId,
+    ...(search ? { search } : {}),
+    ...(optional("leadStatus") ? { leadStatus: optional("leadStatus")! } : {}),
+    ...(optional("segment") ? { segment: optional("segment")! } : {}),
+    ...(optional("from") ? { from: optional("from")! } : {}),
+    ...(optional("to") ? { to: optional("to")! } : {}),
+    ...(optional("sort") ? { sort: optional("sort")! } : {}),
+    ...(optional("includeArchived") === "true" ? { includeArchived: true } : {}),
+    limit: Number(url.searchParams.get("limit") ?? 50),
+    offset: Number(url.searchParams.get("offset") ?? 0),
+  }));
 });
 
 /**

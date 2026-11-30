@@ -1,11 +1,12 @@
-import { and, desc, eq, ilike, inArray, lt, or, sql, type Column, type SQL } from "drizzle-orm";
+import { and, desc, eq, gte, ilike, inArray, isNotNull, isNull, lt, lte, notInArray, or, sql, type Column, type SQL } from "drizzle-orm";
 
-import { agentOfRow, agents, calls, contacts, conversations, conversationSessions, messages, widgetVisitors, withBusinessTransaction } from "@Callivio/db";
+import { agentOfRow, agents, calls, contacts, conversations, conversationSessions, inboxConversationStates, messages, users, widgetVisitors, withBusinessTransaction } from "@Callivio/db";
 
 import { requireBusinessMembership } from "../authz";
 import { listActiveAgentsInTransaction } from "./agents";
 import { resolveCallOutcome, type CallOutcome } from "./callOutcome";
 import type { DomainContext } from "./context";
+import type { InboxStatus } from "./inboxCollaboration";
 
 // The Inbox: every call, text, website chat and Instagram thread of a
 // business in one list, newest first, each with the agent that handled it.
@@ -34,6 +35,11 @@ export type InboxItem = {
   outcome: CallOutcome | null;
   status: string;
   automationState: string | null;
+  /** Team metadata from the collaboration table; null until staff acts on it. */
+  inboxStatus: InboxStatus | null;
+  assignee: InboxAgent | null;
+  unreadCount: number;
+  priority: "low" | "normal" | "high" | null;
   /** When the call started, or when the conversation's latest message came in. */
   occurredAt: Date;
 };
@@ -54,6 +60,13 @@ export type InboxInput = {
   search?: string | undefined;
   cursor?: string | undefined;
   limit?: number | undefined;
+  /** Inbox navigation: all, unread, open, waiting_for_staff, resolved, assigned_to_me, unassigned, or a channel. */
+  view?: string | undefined;
+  status?: InboxStatus | undefined;
+  assigneeId?: string | undefined;
+  unread?: boolean | undefined;
+  from?: Date | undefined;
+  to?: Date | undefined;
 };
 
 export const MAX_INBOX_ITEMS = 100;
@@ -124,6 +137,35 @@ function agentOf(id: string | null, name: string | null): InboxAgent | null {
   return id && name !== null ? { id, name } : null;
 }
 
+type StateRow = typeof inboxConversationStates.$inferSelect;
+
+/**
+ * The collaboration filter is applied before pagination. Rows without a team
+ * record can still match "open" and "unassigned", since no staff action has
+ * happened on them yet.
+ */
+function stateMatches(row: StateRow, input: InboxInput): boolean {
+  if (input.status && row.status !== input.status) return false;
+  if (input.assigneeId && row.assigneeUserId !== input.assigneeId) return false;
+  if (input.unread !== undefined && (row.unreadCount > 0) !== input.unread) return false;
+  switch (input.view) {
+    case "unread": return row.unreadCount > 0;
+    case "open": return row.status === "open" || row.status === "waiting_for_staff" || row.status === "waiting_for_customer";
+    case "waiting_for_staff": return row.status === "waiting_for_staff";
+    case "resolved": return row.status === "resolved";
+    case "assigned_to_me": return row.assigneeUserId === input.userId;
+    case "unassigned": return row.assigneeUserId === null;
+    default: return true;
+  }
+}
+
+function sourceCondition(column: Column, matchedIds: string[], allIds: string[], includeMissing: boolean): SQL {
+  const parts: SQL[] = [];
+  if (matchedIds.length) parts.push(inArray(column, matchedIds));
+  if (includeMissing) parts.push(allIds.length ? notInArray(column, allIds) : sql`true`);
+  return parts.length ? or(...parts)! : sql`false`;
+}
+
 /**
  * One page of the Inbox, newest first. `channel` and `agentId` narrow it, and
  * `search` matches names, numbers, emails, a call's summary and a thread's
@@ -140,6 +182,24 @@ export async function listInboxItems(context: DomainContext, input: InboxInput):
     const wantCalls = !input.channel || input.channel === "phone_call" || input.channel === "web_call";
     const channels = wantedConversationChannels(input.channel);
 
+    const hasStateFilter = Boolean(input.view && input.view !== "all" && input.view !== "phone_call" && input.view !== "web_call" && input.view !== "web_chat" && input.view !== "sms" && input.view !== "instagram") || Boolean(input.status || input.assigneeId || input.unread !== undefined || input.from || input.to);
+    let callSourceFilter: SQL | undefined;
+    let conversationSourceFilter: SQL | undefined;
+    if (hasStateFilter) {
+      const all = await tx.select().from(inboxConversationStates).where(eq(inboxConversationStates.businessId, input.businessId));
+      const matched = all.filter((row) => stateMatches(row, input));
+      const allCallIds = all.flatMap((row) => row.callId ? [row.callId] : []);
+      const allConversationIds = all.flatMap((row) => row.conversationId ? [row.conversationId] : []);
+      const includeMissing = input.view === "open" || input.view === "unassigned";
+      callSourceFilter = sourceCondition(calls.id, matched.flatMap((row) => row.callId ? [row.callId] : []), allCallIds, includeMissing);
+      conversationSourceFilter = sourceCondition(conversations.id, matched.flatMap((row) => row.conversationId ? [row.conversationId] : []), allConversationIds, includeMissing);
+      if (input.view === "waiting_for_staff") {
+        conversationSourceFilter = or(
+          conversationSourceFilter!,
+          and(notInArray(conversations.id, allConversationIds), or(eq(conversations.automationState, "human_handoff"), isNotNull(conversations.teamRequestedAt))),
+        );
+      }
+    }
     const callAt = sql<string>`to_char(${calls.startedAt} at time zone 'UTC', ${UTC_MICROSECONDS})`;
     const callRows = wantCalls ? await tx.select({
       id: calls.id,
@@ -164,8 +224,11 @@ export async function listInboxItems(context: DomainContext, input: InboxInput):
       .where(and(
         eq(calls.businessId, input.businessId),
         callChannelFilter(input.channel),
+        callSourceFilter,
         input.agentId ? eq(calls.agentId, input.agentId) : undefined,
-        pattern ? or(ilike(contacts.name, pattern), ilike(contacts.phone, pattern), ilike(conversations.summary, pattern), ilike(calls.disposition, pattern)) : undefined,
+        input.from ? gte(calls.startedAt, input.from) : undefined,
+        input.to ? lte(calls.startedAt, input.to) : undefined,
+        pattern ? or(ilike(contacts.name, pattern), ilike(contacts.phone, pattern), ilike(contacts.email, pattern), ilike(conversations.summary, pattern), ilike(calls.disposition, pattern), sql`${calls.id}::text ilike ${pattern}`) : undefined,
         afterCursor(cursor, "call", sql`${calls.startedAt}`, calls.id),
       ))
       .orderBy(desc(calls.startedAt), desc(calls.id))
@@ -196,8 +259,11 @@ export async function listInboxItems(context: DomainContext, input: InboxInput):
       .where(and(
         eq(conversations.businessId, input.businessId),
         inArray(conversations.channel, channels),
+        conversationSourceFilter,
         input.agentId ? eq(conversations.agentId, input.agentId) : undefined,
-        pattern ? or(ilike(contacts.name, pattern), ilike(contacts.phone, pattern), ilike(contacts.email, pattern), ilike(widgetVisitors.name, pattern), ilike(widgetVisitors.email, pattern), ilike(latest.body, pattern)) : undefined,
+        input.from ? gte(sql`${latest.createdAt}`, input.from) : undefined,
+        input.to ? lte(sql`${latest.createdAt}`, input.to) : undefined,
+        pattern ? or(ilike(contacts.name, pattern), ilike(contacts.phone, pattern), ilike(contacts.email, pattern), ilike(widgetVisitors.name, pattern), ilike(widgetVisitors.email, pattern), ilike(latest.body, pattern), sql`${conversations.id}::text ilike ${pattern}`) : undefined,
         afterCursor(cursor, "conversation", sql`${latest.createdAt}`, conversations.id),
       ))
       .orderBy(desc(latest.createdAt), desc(conversations.id))
@@ -217,6 +283,10 @@ export async function listInboxItems(context: DomainContext, input: InboxInput):
         outcome: resolveCallOutcome({ persisted: row.persistedOutcome, currentIntent: row.currentIntent, summary: row.summary, disposition: row.disposition }),
         status: row.status,
         automationState: null,
+        inboxStatus: null,
+        assignee: null,
+        unreadCount: 0,
+        priority: null,
         occurredAt: row.startedAt,
         position: { at: row.at, kind: "call" as const, id: row.id },
       })),
@@ -233,6 +303,10 @@ export async function listInboxItems(context: DomainContext, input: InboxInput):
         outcome: null,
         status: row.status,
         automationState: row.automationState,
+        inboxStatus: null,
+        assignee: null,
+        unreadCount: 0,
+        priority: null,
         occurredAt: new Date(row.latestAt),
         position: { at: row.at, kind: "conversation" as const, id: row.id },
       })),
@@ -241,8 +315,22 @@ export async function listInboxItems(context: DomainContext, input: InboxInput):
     const page = merged.slice(0, limit);
     const last = page.at(-1);
     const active = await listActiveAgentsInTransaction(tx, input.businessId);
+    const keys = page.map((item) => item.key);
+    const stateRows = keys.length ? await tx.select({ state: inboxConversationStates, assigneeName: users.name }).from(inboxConversationStates)
+      .leftJoin(users, eq(inboxConversationStates.assigneeUserId, users.id))
+      .where(and(eq(inboxConversationStates.businessId, input.businessId), inArray(inboxConversationStates.sourceKey, keys))) : [];
+    const states = new Map(stateRows.map((row) => [row.state.sourceKey, row]));
     return {
-      items: page.map(({ position: _position, ...item }) => item),
+      items: page.map(({ position: _position, ...item }) => {
+        const state = states.get(item.key);
+        return {
+          ...item,
+          inboxStatus: (state?.state.status as InboxStatus | undefined) ?? null,
+          assignee: state?.state.assigneeUserId ? agentOf(state.state.assigneeUserId, state.assigneeName ?? null) : null,
+          unreadCount: state?.state.unreadCount ?? 0,
+          priority: (state?.state.priority as "low" | "normal" | "high" | undefined) ?? null,
+        };
+      }),
       nextCursor: merged.length > limit && last ? encodeInboxCursor(last.position) : null,
       agents: active.map((agent) => ({ id: agent.id, name: agent.name })),
     };

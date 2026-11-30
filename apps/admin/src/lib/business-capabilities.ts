@@ -56,6 +56,17 @@ const routeCapabilities: ReadonlyArray<readonly [prefix: string, capability: Cap
   ["/api/usage", "activity"],
   // The dashboard's test call.
   ["/api/voice", "setup"],
+  // Voice intelligence: call quality, sentiment, and evaluation data.
+  ["/api/voice-intelligence", "activity"],
+  // Missed call recovery: opportunities, callbacks, rules and templates.
+  ["/api/call-recovery", "activity"],
+  // Customer feedback: private responses, requests and templates.
+  ["/api/feedback", "activity"],
+  // Customer payments: appointment deposits and service payments.
+  ["/api/customer-payments", "activity"],
+  // Public booking portal configuration and public booking APIs.
+  ["/api/booking-page", "activity"],
+  ["/api/public-bookings", "activity"],
   ["/api/webhook-deliveries", "api_keys"],
   ["/api/webhook-endpoints", "api_keys"],
   ["/api/widget-keys", "setup"],

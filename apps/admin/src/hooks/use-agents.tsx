@@ -18,6 +18,10 @@ export type AgentListItem = {
   instagramAccounts: number;
   createdAt: string;
   updatedAt: string;
+  /** Operator summary fields from GET /api/agents. */
+  voice?: string;
+  greeting?: string;
+  lastCallAt?: string | null;
 };
 
 /** The agents the server loaded with the page, so the menu shows them on the first render. */

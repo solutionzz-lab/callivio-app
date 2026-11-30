@@ -17,7 +17,7 @@ BEGIN
   RETURN provider_status = 'approved';
 END $$;
 REVOKE ALL ON FUNCTION app.complete_phone_verification(uuid,uuid,uuid,text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.complete_phone_verification(uuid,uuid,uuid,text) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.complete_phone_verification(uuid,uuid,uuid,text) TO "Callivio_app";
 
 -- The workspace list also gives each business's access level, which a
 -- direct business ignores. Adding a column changes the result type, which
@@ -66,4 +66,4 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.list_user_businesses(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.list_user_businesses(uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.list_user_businesses(uuid) TO "Callivio_app";

@@ -54,8 +54,8 @@ BEGIN
       'CREATE POLICY %I_tenant_isolation ON public.%I USING (business_id = app.current_business_id() AND (app.current_actor_type() IN (''system'', ''worker'', ''dispatcher'') OR app.has_business_membership(business_id))) WITH CHECK (business_id = app.current_business_id() AND (app.current_actor_type() IN (''system'', ''worker'', ''dispatcher'') OR app.has_business_membership(business_id)))',
       table_name, table_name
     );
-    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO Callivio_app, Callivio_worker', table_name);
-    EXECUTE format('GRANT SELECT ON public.%I TO Callivio_readonly', table_name);
+    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO "Callivio_app", "Callivio_worker"', table_name);
+    EXECUTE format('GRANT SELECT ON public.%I TO "Callivio_readonly"', table_name);
   END LOOP;
 END
 $$;
@@ -100,7 +100,7 @@ BEGIN
   RETURN new_claim_id;
 END $$;
 REVOKE ALL ON FUNCTION app.reserve_trial_number_claim(uuid,uuid,text,jsonb,text,text,text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.reserve_trial_number_claim(uuid,uuid,text,jsonb,text,text,text) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.reserve_trial_number_claim(uuid,uuid,text,jsonb,text,text,text) TO "Callivio_app";
 
 -- Phone verification is back in onboarding, right before the number step, so
 -- a verified phone moves the workspace on to choosing a number.
@@ -115,7 +115,7 @@ BEGIN
   RETURN provider_status = 'approved';
 END $$;
 REVOKE ALL ON FUNCTION app.complete_phone_verification(uuid,uuid,uuid,text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.complete_phone_verification(uuid,uuid,uuid,text) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.complete_phone_verification(uuid,uuid,uuid,text) TO "Callivio_app";
 
 -- The owner a worker emails about the business's number and plan. Row-level
 -- security hides users from the worker, so this answers only for the business
@@ -139,4 +139,4 @@ AS $$
   LIMIT 1
 $$;
 REVOKE ALL ON FUNCTION app.resolve_business_owner_contact(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_business_owner_contact(uuid) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.resolve_business_owner_contact(uuid) TO "Callivio_worker";

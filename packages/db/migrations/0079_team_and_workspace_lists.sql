@@ -24,7 +24,7 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.list_business_members(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.list_business_members(uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.list_business_members(uuid) TO "Callivio_app";
 
 -- The workspace list also needs each business's settings. The businesses RLS
 -- policy shows one business per app.business_id, so reading them took two
@@ -71,4 +71,4 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.list_user_businesses(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.list_user_businesses(uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.list_user_businesses(uuid) TO "Callivio_app";

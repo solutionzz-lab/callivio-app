@@ -78,10 +78,10 @@ REVOKE ALL ON FUNCTION app.resolve_business_by_gateway_session(text) FROM PUBLIC
 REVOKE ALL ON FUNCTION app.resolve_business_by_message(text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.resolve_business_by_slug(text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.resolve_business_by_invitation(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_business_by_phone(text) TO Callivio_app, Callivio_worker;
-GRANT EXECUTE ON FUNCTION app.resolve_business_by_call(text) TO Callivio_app, Callivio_worker;
-GRANT EXECUTE ON FUNCTION app.resolve_business_by_call_id(uuid) TO Callivio_app, Callivio_worker;
-GRANT EXECUTE ON FUNCTION app.resolve_business_by_gateway_session(text) TO Callivio_app, Callivio_worker;
-GRANT EXECUTE ON FUNCTION app.resolve_business_by_message(text) TO Callivio_app, Callivio_worker;
-GRANT EXECUTE ON FUNCTION app.resolve_business_by_slug(text) TO Callivio_app, Callivio_worker;
-GRANT EXECUTE ON FUNCTION app.resolve_business_by_invitation(text) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.resolve_business_by_phone(text) TO "Callivio_app", "Callivio_worker";
+GRANT EXECUTE ON FUNCTION app.resolve_business_by_call(text) TO "Callivio_app", "Callivio_worker";
+GRANT EXECUTE ON FUNCTION app.resolve_business_by_call_id(uuid) TO "Callivio_app", "Callivio_worker";
+GRANT EXECUTE ON FUNCTION app.resolve_business_by_gateway_session(text) TO "Callivio_app", "Callivio_worker";
+GRANT EXECUTE ON FUNCTION app.resolve_business_by_message(text) TO "Callivio_app", "Callivio_worker";
+GRANT EXECUTE ON FUNCTION app.resolve_business_by_slug(text) TO "Callivio_app", "Callivio_worker";
+GRANT EXECUTE ON FUNCTION app.resolve_business_by_invitation(text) TO "Callivio_app";

@@ -221,6 +221,15 @@ export const SCHEMA_MIGRATIONS = [
   "0216_extra_numbers.sql",
   "0217_marketing_email_opt_out.sql",
   "0218_extra_numbers_monthly.sql",
+  "0219_service_category.sql",
+  "0220_contact_crm.sql",
+  "0221_privacy_requests.sql",
+  "0222_inbox_collaboration.sql",
+  "0223_voice_intelligence.sql",
+  "0224_call_recovery.sql",
+  "0225_customer_feedback.sql",
+  "0226_public_booking.sql",
+  "0227_customer_payments.sql",
 ] as const;
 
 const CONCURRENT_INDEX_DIRECTIVE = /^-- (?:Callivio|lobbystack):concurrent-index ([a-z][a-z0-9_]*)$/m;

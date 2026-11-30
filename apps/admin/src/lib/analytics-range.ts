@@ -1,7 +1,7 @@
 import { DateTime, IANAZone } from "luxon";
 
 /** The date presets Analytics offers. */
-export type AnalyticsPreset = "allTime" | "today" | "yesterday" | "thisWeek" | "thisMonth" | "lastMonth" | "last30" | "last3Months" | "thisYear" | "lastYear";
+export type AnalyticsPreset = "allTime" | "today" | "yesterday" | "thisWeek" | "thisMonth" | "lastMonth" | "last7" | "last30" | "last90" | "last3Months" | "thisYear" | "lastYear" | "custom";
 
 /**
  * A span of calendar days, both ends included. Each Date only carries a
@@ -37,6 +37,9 @@ export function analyticsPresetRange(preset: AnalyticsPreset, options: { timeZon
   if (preset === "thisWeek") return { from: day(-today.getDay()), to: today };
   if (preset === "thisMonth") return { from: new Date(year, month, 1), to: today };
   if (preset === "lastMonth") return { from: new Date(year, month - 1, 1), to: new Date(year, month, 0) };
+  if (preset === "last7") return { from: day(-6), to: today };
+  if (preset === "custom") return { from: day(-29), to: today };
+  if (preset === "last90") return { from: day(-89), to: today };
   if (preset === "last3Months") return { from: new Date(year, month - 3, date), to: today };
   if (preset === "thisYear") return { from: new Date(year, 0, 1), to: today };
   if (preset === "lastYear") return { from: new Date(year - 1, 0, 1), to: new Date(year - 1, 11, 31) };

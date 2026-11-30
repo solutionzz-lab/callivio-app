@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useId, useState } from "react";
 
 import { useTranslation } from "react-i18next";
+import { FAQ_CATEGORIES, faqCategoryFromTags, withFaqCategoryTag, type FaqCategory } from "@Callivio/shared";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +15,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
@@ -53,6 +55,7 @@ export function AddKnowledgeSheet({
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [tags, setTags] = useState("");
+  const [category, setCategory] = useState<FaqCategory | "">("");
   const [isSaving, setIsSaving] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const titleMissing = submitted && !title.trim();
@@ -60,6 +63,7 @@ export function AddKnowledgeSheet({
   const titleId = useId();
   const contentId = useId();
   const tagsId = useId();
+  const categoryId = useId();
   const dialogTitle =
     mode === "edit"
       ? t("agent:sections.knowledge.editKnowledge")
@@ -75,13 +79,16 @@ export function AddKnowledgeSheet({
       setTitle("");
       setContent("");
       setTags("");
+      setCategory("");
       setIsSaving(false);
       return;
     }
 
     setTitle(snippet?.title ?? "");
     setContent(snippet?.content ?? "");
-    setTags(formatTags(snippet?.tags));
+    const savedTags = formatTags(snippet?.tags);
+    setTags(savedTags);
+    setCategory(faqCategoryFromTags(snippet?.tags));
   }, [open, snippet]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -97,7 +104,7 @@ export function AddKnowledgeSheet({
       await save({
         title: trimmedTitle,
         content: trimmedContent,
-        tags: parseTags(tags),
+        tags: withFaqCategoryTag(parseTags(tags), category),
         priority: snippet?.priority ?? 75,
         active: snippet?.active ?? true,
       });
@@ -159,6 +166,17 @@ export function AddKnowledgeSheet({
                   onChange={(event) => setContent(event.target.value)}
                 />
                 {contentMissing ? <FieldError id={`${contentId}-error`}>{t("agent:sections.knowledge.fields.content.required")}</FieldError> : null}
+              </Field>
+
+              <Field>
+                <FieldContent>
+                  <FieldLabel htmlFor={categoryId}>{t("agent:sections.knowledge.fields.category.label")}</FieldLabel>
+                  <FieldDescription>{t("agent:sections.knowledge.fields.category.hint")}</FieldDescription>
+                </FieldContent>
+                <Select items={[{ value: "", label: t("agent:sections.knowledge.fields.category.none") }, ...FAQ_CATEGORIES.map((value) => ({ value, label: t(`agent:sections.knowledge.fields.category.${value}`) }))]} onValueChange={(value) => setCategory((value as FaqCategory) ?? "")} value={category}>
+                  <SelectTrigger id={categoryId} className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectGroup>{[{ value: "", label: t("agent:sections.knowledge.fields.category.none") }, ...FAQ_CATEGORIES.map((value) => ({ value, label: t(`agent:sections.knowledge.fields.category.${value}`) }))].map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectGroup></SelectContent>
+                </Select>
               </Field>
 
               <Field>

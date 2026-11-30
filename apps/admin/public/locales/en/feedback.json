@@ -1,0 +1,20 @@
+{
+  "title": "Customer feedback",
+  "openResponses": "Responses",
+  "totalResponses": "Responses",
+  "averageRating": "Average rating",
+  "positive": "Positive",
+  "neutral": "Neutral",
+  "negative": "Negative",
+  "responseRate": "Response rate",
+  "pendingRequests": "Pending requests",
+  "openCases": "Open recovery cases",
+  "recent": "Recent feedback",
+  "noFeedback": "No feedback yet",
+  "unclassified": "Unclassified",
+  "responsesTitle": "Feedback responses",
+  "internalNotes": "Internal note (private)",
+  "markReviewed": "Mark reviewed",
+  "markResolved": "Mark resolved",
+  "correctNegative": "Correct to negative"
+}

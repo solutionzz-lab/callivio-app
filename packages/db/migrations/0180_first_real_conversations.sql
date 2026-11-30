@@ -55,8 +55,8 @@ DROP POLICY IF EXISTS first_real_conversations_tenant_isolation ON public.first_
 CREATE POLICY first_real_conversations_tenant_isolation ON public.first_real_conversations
   USING (business_id = app.current_business_id() AND (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR app.has_business_membership(business_id)))
   WITH CHECK (business_id = app.current_business_id() AND (app.current_actor_type() IN ('system', 'worker', 'dispatcher') OR app.has_business_membership(business_id)));
-GRANT SELECT, INSERT ON public.first_real_conversations TO Callivio_app, Callivio_worker;
-GRANT SELECT ON public.first_real_conversations TO Callivio_readonly;
+GRANT SELECT, INSERT ON public.first_real_conversations TO "Callivio_app", "Callivio_worker";
+GRANT SELECT ON public.first_real_conversations TO "Callivio_readonly";
 
 -- A worker transaction can't read users' phones or the memberships of a
 -- business, so the one thing the event needs comes from here: who owns the
@@ -87,4 +87,4 @@ AS $$
   WHERE target_business_id = NULLIF(current_setting('app.business_id', true), '')::uuid
 $$;
 REVOKE ALL ON FUNCTION app.first_real_conversation_facts(uuid, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.first_real_conversation_facts(uuid, text) TO Callivio_app, Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.first_real_conversation_facts(uuid, text) TO "Callivio_app", "Callivio_worker";

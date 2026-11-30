@@ -10,4 +10,4 @@ BEGIN
   RETURN EXISTS (SELECT 1 FROM public.number_trials WHERE status <> 'failed' AND ip_hash = request_ip_hash AND created_at >= now() - interval '30 days');
 END $$;
 REVOKE ALL ON FUNCTION app.number_trial_ip_used(uuid, uuid, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.number_trial_ip_used(uuid, uuid, text) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.number_trial_ip_used(uuid, uuid, text) TO "Callivio_app";

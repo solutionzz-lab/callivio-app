@@ -25,4 +25,4 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.resolve_prospect_demo_by_token(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_prospect_demo_by_token(text) TO Callivio_app, Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.resolve_prospect_demo_by_token(text) TO "Callivio_app", "Callivio_worker";

@@ -51,7 +51,7 @@ describe("business creation onboarding", () => {
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/onboarding/website"));
     const writes = fetchMock.mock.calls.filter(([, init]) => init?.method).map(([url, init]) => [url, init!.method, init!.body]);
     expect(writes).toEqual([
-      ["/api/businesses?businessId=demo", "PATCH", JSON.stringify({ name: "Climco HVAC" })],
+      ["/api/businesses?businessId=demo", "PATCH", JSON.stringify({ name: "Climco HVAC", businessType: "service_company" })],
       ["/api/onboarding/stage?businessId=demo", "POST", JSON.stringify({ to: "website" })],
     ]);
     expect(telemetryRef.current!.events).toEqual([expect.objectContaining({ name: "web.onboarding.business_name_submitted" })]);

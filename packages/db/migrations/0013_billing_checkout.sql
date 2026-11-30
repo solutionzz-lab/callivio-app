@@ -34,5 +34,5 @@ CREATE POLICY billing_checkout_requests_tenant_isolation ON public.billing_check
     )
   );
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.billing_checkout_requests TO Callivio_app, Callivio_worker;
-GRANT SELECT ON public.billing_checkout_requests TO Callivio_readonly;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.billing_checkout_requests TO "Callivio_app", "Callivio_worker";
+GRANT SELECT ON public.billing_checkout_requests TO "Callivio_readonly";

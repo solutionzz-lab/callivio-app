@@ -90,4 +90,4 @@ BEGIN
   RETURN new_claim_id;
 END $$;
 REVOKE ALL ON FUNCTION app.reserve_partner_key_number_claim(uuid, uuid, text, uuid, text, jsonb, text, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.reserve_partner_key_number_claim(uuid, uuid, text, uuid, text, jsonb, text, text) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.reserve_partner_key_number_claim(uuid, uuid, text, uuid, text, jsonb, text, text) TO "Callivio_worker";

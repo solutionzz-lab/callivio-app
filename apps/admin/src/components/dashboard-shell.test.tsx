@@ -46,21 +46,22 @@ const menu = () => document.querySelector("[data-menu-level]")!;
 describe("the workspace menu", () => {
   it("lists the workspace's pages, with Agents opening the one agent, Business its details and Settings its first page", () => {
     setup();
-    expect(links()).toEqual(["#dashboard-main-content", "/", "/inbox", "/appointments", "/contacts", "/analytics", "/agents/agent-1", "/business", "/workspace/team"]);
+    expect(links()).toEqual(["#dashboard-main-content", "/", "/inbox", "/calls", "/phone-numbers", "/team", "/integrations", "/agents/agent-1", "/contacts", "/appointments", "/business", "/analytics", "/workspace/billing", "/workspace/team"]);
     expect(document.getElementById("dashboard-main-content")?.tabIndex).toBe(-1);
   });
 
-  it("splits the menu into three groups with a line between each", () => {
+  it("splits the menu into the CALLIVIO groups with a line between each", () => {
     setup();
     const groups = [...menu().querySelectorAll('[data-sidebar="group"]')].map((group) => [...group.querySelectorAll("a")].map((link) => link.getAttribute("href")));
-    expect(groups).toEqual([["/", "/inbox"], ["/appointments", "/contacts", "/analytics"], ["/agents/agent-1", "/business", "/workspace/team"]]);
-    expect(menu().querySelectorAll('[data-sidebar="separator"]').length).toBe(2);
+    expect(groups).toEqual([["/"], ["/inbox", "/calls", "/phone-numbers", "/team", "/integrations", "/agents/agent-1"], ["/contacts"], ["/appointments"], ["/business"], ["/analytics"], ["/workspace/billing"], ["/workspace/team"]]);
+    expect(menu().querySelectorAll('[data-sidebar="separator"]').length).toBe(7);
   });
 
-  it("leaves out a group the business hides, without a second line", () => {
+  it("leaves out groups the business hides, without extra lines", () => {
     setup({ capabilities: ["activity"], agents: [] });
-    expect(menu().querySelectorAll('[data-sidebar="group"]').length).toBe(3);
-    expect(menu().querySelectorAll('[data-sidebar="separator"]').length).toBe(2);
+    const visibleGroups = [...menu().querySelectorAll('[data-sidebar="group"]')].map((group) => [...group.querySelectorAll("a")].map((link) => link.getAttribute("href")));
+    expect(visibleGroups).toEqual([["/"], ["/inbox", "/calls", "/phone-numbers"], ["/contacts"], ["/appointments"], ["/workspace/usage"]]);
+    expect(menu().querySelectorAll('[data-sidebar="separator"]').length).toBe(4);
   });
 
   it("lists each agent under Agents once there are several", () => {
@@ -86,7 +87,7 @@ describe("the workspace menu", () => {
 
   it("shows a viewer the same pages, since the business, not the role, decides them", () => {
     setup({ role: "viewer" });
-    expect(links()).toEqual(["#dashboard-main-content", "/", "/inbox", "/appointments", "/contacts", "/analytics", "/agents/agent-1", "/business", "/workspace/team"]);
+    expect(links()).toEqual(["#dashboard-main-content", "/", "/inbox", "/calls", "/phone-numbers", "/team", "/integrations", "/agents/agent-1", "/contacts", "/appointments", "/business", "/analytics", "/workspace/billing", "/workspace/team"]);
   });
 
   it("badges Appointments with bookings made since the owner last looked", () => {
@@ -212,7 +213,7 @@ describe("on a phone", () => {
 describe("a partner's business", () => {
   it("at full access, leaves billing, API keys and MCP out of the Settings menu", () => {
     const view = setup({ capabilities: ["activity", "setup", "team"] });
-    expect(links()).toEqual(["#dashboard-main-content", "/", "/inbox", "/appointments", "/contacts", "/analytics", "/agents/agent-1", "/business", "/workspace/team"]);
+    expect(links()).toEqual(["#dashboard-main-content", "/", "/inbox", "/calls", "/phone-numbers", "/team", "/integrations", "/agents/agent-1", "/contacts", "/appointments", "/business", "/analytics", "/workspace/team"]);
     view.navigate("/workspace/team");
     const settings = within(menu() as HTMLElement).getAllByRole("link").map(link => link.getAttribute("href"));
     expect(settings).toContain("/workspace/team");
@@ -222,7 +223,7 @@ describe("a partner's business", () => {
 
   it("at activity only, shows Home, the Inbox, appointments and contacts, and Settings opens on its usage", () => {
     const view = setup({ capabilities: ["activity"], agents: [] });
-    expect(links()).toEqual(["#dashboard-main-content", "/", "/inbox", "/appointments", "/contacts", "/workspace/usage"]);
+    expect(links()).toEqual(["#dashboard-main-content", "/", "/inbox", "/calls", "/phone-numbers", "/contacts", "/appointments", "/workspace/usage"]);
     view.navigate("/account/notifications");
     expect(menu().getAttribute("data-menu-level")).toBe("settings");
     expect(screen.getByRole("link", { name: "settingsPages.notifications" }).hasAttribute("data-active")).toBe(true);
@@ -244,7 +245,7 @@ describe("before the workspace list loads", () => {
   it("hides what the business the server opened leaves out", () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity, enabled: false } } }); clients.push(client);
     render(<QueryClientProvider client={client}><DashboardShell capabilities={["activity"]} user={{ email: "operator@example.invalid", name: "Operator" }}><p>Page content</p></DashboardShell></QueryClientProvider>);
-    expect(links()).toEqual(["#dashboard-main-content", "/", "/inbox", "/appointments", "/contacts", "/workspace/usage"]);
+    expect(links()).toEqual(["#dashboard-main-content", "/", "/inbox", "/calls", "/phone-numbers", "/contacts", "/appointments", "/workspace/usage"]);
   });
 });
 

@@ -11,5 +11,87 @@
   "pick": "Pick a conversation to read it.",
   "loadMore": "Load more",
   "back": "Inbox",
-  "handledBy": "Handled by <agent>{{name}}</agent>"
+  "handledBy": "Handled by <agent>{{name}}</agent>",
+  "views": {
+    "all": "All conversations",
+    "unread": "Unread",
+    "open": "Open",
+    "waiting": "Waiting for staff",
+    "resolved": "Resolved",
+    "archived": "Archived",
+    "assignedToMe": "Assigned to me",
+    "unassigned": "Unassigned",
+    "channels": "Channels"
+  },
+  "search": "Search name, phone, email or ID",
+  "staff": "Assigned to",
+  "allStaff": "Anyone",
+  "from": "From date",
+  "to": "To date",
+  "unreadBadge": "Unread",
+  "priority": "Priority",
+  "tabs": {
+    "conversation": "Conversation",
+    "customer": "Customer",
+    "notes": "Internal notes",
+    "insights": "Insights",
+    "analytics": "Analytics"
+  },
+  "actions": {
+    "assign": "Assign",
+    "unassign": "Unassign",
+    "resolve": "Resolve",
+    "reopen": "Reopen",
+    "archive": "Archive",
+    "markRead": "Mark read",
+    "markUnread": "Mark unread",
+    "saveNote": "Save note",
+    "notePlaceholder": "Write a note for the team…",
+    "refresh": "Refresh"
+  },
+  "notes": {
+    "empty": "No internal notes yet.",
+    "staffOnly": "Only your team can see notes."
+  },
+  "assistance": {
+    "label": "AI-assisted suggestion",
+    "summary": "Saved summary",
+    "noSummary": "No saved summary is available.",
+    "intent": "Detected intent",
+    "next": "Suggested next step",
+    "disclaimer": "Review before sending. Nothing is sent automatically."
+  },
+  "customer": {
+    "contact": "Contact",
+    "lead": "Lead status",
+    "appointments": "Appointments",
+    "history": "Interaction history",
+    "calls": "calls",
+    "chats": "chats",
+    "openProfile": "Open CRM profile",
+    "empty": "No CRM contact is linked yet."
+  },
+  "analytics": {
+    "total": "Conversations",
+    "byChannel": "By channel",
+    "open": "Open",
+    "resolved": "Resolved",
+    "unassigned": "Unassigned",
+    "unread": "Unread flags",
+    "handovers": "Human handovers",
+    "leads": "Contacts from conversations"
+  },
+  "status": {
+    "open": "Open",
+    "waiting_for_staff": "Waiting for staff",
+    "waiting_for_customer": "Waiting for customer",
+    "resolved": "Resolved",
+    "archived": "Archived"
+  },
+  "priorityValues": {
+    "low": "Low",
+    "normal": "Normal",
+    "high": "High"
+  },
+  "noStaff": "No active team members to assign."
 }

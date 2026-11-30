@@ -60,4 +60,4 @@ BEGIN
   SELECT audited.entity_id, audited.business_id FROM audited;
 END $$;
 REVOKE ALL ON FUNCTION app.revoke_partner_platform_key_invitations(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.revoke_partner_platform_key_invitations(uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.revoke_partner_platform_key_invitations(uuid) TO "Callivio_app";

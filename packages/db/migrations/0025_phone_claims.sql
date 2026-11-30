@@ -6,7 +6,7 @@ RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, app,
     AND v.user_id = target_user_id AND v.status = 'approved' ORDER BY v.approved_at DESC LIMIT 1
 $$;
 REVOKE ALL ON FUNCTION app.resolve_verified_phone_country(uuid,uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_verified_phone_country(uuid,uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.resolve_verified_phone_country(uuid,uuid) TO "Callivio_app";
 
 CREATE OR REPLACE FUNCTION app.reserve_onboarding_number_claim(target_business_id uuid, target_user_id uuid, target_e164 text, selection jsonb, token_hash text, request_key text)
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, app, pg_catalog AS $$
@@ -29,4 +29,4 @@ BEGIN
   RETURN claim_id;
 END $$;
 REVOKE ALL ON FUNCTION app.reserve_onboarding_number_claim(uuid,uuid,text,jsonb,text,text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.reserve_onboarding_number_claim(uuid,uuid,text,jsonb,text,text) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.reserve_onboarding_number_claim(uuid,uuid,text,jsonb,text,text) TO "Callivio_app";

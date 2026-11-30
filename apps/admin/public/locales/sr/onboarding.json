@@ -1,5 +1,6 @@
 {
   "shell": {
+    "stepLabel": "Korak {{current}} od {{total}}",
     "signOut": "Odjavi se",
     "terms": "Uslovi",
     "privacy": "Privatnost",
@@ -68,6 +69,15 @@
     "continue": "Nastavi",
     "submitting": "Čuvanje...",
     "submitFailed": "Trenutno ne možemo da sačuvamo firmu. Pokušajte ponovo."
+  },
+  "businessSetup": {
+    "businessType": "Tip poslovanja",
+    "businessTypeHint": "Pomaže nam da prilagodimo podešavanje. Možete promeniti kasnije.",
+    "businessTypes": {
+      "salon_spa": "Salon ili spa",
+      "beauty_wellness": "Lepota i wellness",
+      "service_company": "Drugi uslužni biznis"
+    }
   },
   "website": {
     "title": "Sada ćemo obučiti {{appName}} pomoću Vašeg sajta",

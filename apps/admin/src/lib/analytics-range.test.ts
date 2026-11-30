@@ -15,6 +15,15 @@ afterEach(() => {
   else process.env.TZ = viewerZone;
 });
 
+describe("extended analytics presets", () => {
+  it("supports last7 and last90 as calendar-day ranges", () => {
+    const seven = analyticsPresetRange("last7", { timeZone: "America/Toronto", now: torontoEvening });
+    const ninety = analyticsPresetRange("last90", { timeZone: "America/Toronto", now: torontoEvening });
+    expect(Math.round((seven.to.getTime() - seven.from.getTime()) / 86_400_000)).toBe(6);
+    expect(Math.round((ninety.to.getTime() - ninety.from.getTime()) / 86_400_000)).toBe(89);
+  });
+});
+
 describe("the business's today", () => {
   it("is the date where the business is, not in UTC", () => {
     expect(day(businessToday("America/Toronto", torontoEvening))).toBe("2026-11-10");

@@ -1,0 +1,20 @@
+{
+  "title": "Povratne informacije kupaca",
+  "openResponses": "Odgovori",
+  "totalResponses": "Odgovori",
+  "averageRating": "Prosečna ocena",
+  "positive": "Pozitivno",
+  "neutral": "Neutralno",
+  "negative": "Negativno",
+  "responseRate": "Stopa odgovora",
+  "pendingRequests": "Zahtevi na čekanju",
+  "openCases": "Otvoreni slučajevi oporavka",
+  "recent": "Nedavne povratne informacije",
+  "noFeedback": "Još nema povratnih informacija",
+  "unclassified": "Neklasifikovano",
+  "responsesTitle": "Odgovori na povratne informacije",
+  "internalNotes": "Interna napomena (privatna)",
+  "markReviewed": "Označi pregledanim",
+  "markResolved": "Označi rešenim",
+  "correctNegative": "Ispravi na negativno"
+}

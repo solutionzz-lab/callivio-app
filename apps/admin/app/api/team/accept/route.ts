@@ -3,6 +3,9 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 
 import { acceptInvitation, previewInvitation } from "@Callivio/domain";
+import { eq } from "drizzle-orm";
+
+import { auditLogs, businessInvitations, withBusinessTransaction } from "@Callivio/db";
 import { asApiResponse, jsonError } from "@/lib/api-helpers";
 import { createDomainContext } from "@/lib/domain-context";
 import { signedInRoute } from "@/lib/operator-request";
@@ -26,6 +29,11 @@ export async function GET(request: Request) {
 export const POST = signedInRoute(async ({ session, userId, body, domain }) => {
   if (typeof body.token !== "string") return jsonError("An invitation token is required.", 400);
   const tokenHash = createHash("sha256").update(body.token).digest("hex");
-  return NextResponse.json(await acceptInvitation(domain, { userId, tokenHash, email: session.user.email, emailVerified: session.user.emailVerified }));
+  const result = await acceptInvitation(domain, { userId, tokenHash, email: session.user.email, emailVerified: session.user.emailVerified });
+  await withBusinessTransaction(domain.db, { userId, businessId: result.businessId, actorType: "operator" }, async (tx) => {
+    const [invitation] = await tx.select({ id: businessInvitations.id }).from(businessInvitations).where(eq(businessInvitations.tokenHash, tokenHash)).limit(1);
+    if (invitation) await tx.insert(auditLogs).values({ businessId: result.businessId, actorUserId: userId, eventType: "team.invitation_accepted", entityType: "business_invitation", entityId: invitation.id, payload: { role: result.role } });
+  });
+  return NextResponse.json(result);
 });
 

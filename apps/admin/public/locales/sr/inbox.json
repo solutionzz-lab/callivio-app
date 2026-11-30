@@ -11,5 +11,87 @@
   "pick": "Izaberite razgovor da biste ga pročitali.",
   "loadMore": "Učitaj još",
   "back": "Prijemno sanduče",
-  "handledBy": "Agent: <agent>{{name}}</agent>"
+  "handledBy": "Agent: <agent>{{name}}</agent>",
+  "views": {
+    "all": "Sve razgovore",
+    "unread": "Nepročitano",
+    "open": "Otvoreno",
+    "waiting": "Čeka osoblje",
+    "resolved": "Rešeno",
+    "archived": "Arhivirano",
+    "assignedToMe": "Dodeljeno meni",
+    "unassigned": "Nedodeljeno",
+    "channels": "Kanali"
+  },
+  "search": "Pretraži ime, telefon, imejl ili ID",
+  "staff": "Dodeljeno",
+  "allStaff": "Bilo ko",
+  "from": "Od datuma",
+  "to": "Do datuma",
+  "unreadBadge": "Nepročitano",
+  "priority": "Prioritet",
+  "tabs": {
+    "conversation": "Razgovor",
+    "customer": "Kupac",
+    "notes": "Interne napomene",
+    "insights": "Sugestije",
+    "analytics": "Analitika"
+  },
+  "actions": {
+    "assign": "Dodeli",
+    "unassign": "Poništi dodelu",
+    "resolve": "Reši",
+    "reopen": "Ponovo otvori",
+    "archive": "Arhiviraj",
+    "markRead": "Označi pročitanim",
+    "markUnread": "Označi nepročitanim",
+    "saveNote": "Sačuvaj napomenu",
+    "notePlaceholder": "Napišite napomenu za tim…",
+    "refresh": "Osveži"
+  },
+  "notes": {
+    "empty": "Još nema internih napomena.",
+    "staffOnly": "Samo vaš tim vidi napomene."
+  },
+  "assistance": {
+    "label": "Sugestija uz pomoć AI",
+    "summary": "Sačuvani sažetak",
+    "noSummary": "Nema sačuvanog sažetka.",
+    "intent": "Otkrivena namera",
+    "next": "Predloženi sledeći korak",
+    "disclaimer": "Pregledajte pre slanja. Ništa se ne šalje automatski."
+  },
+  "customer": {
+    "contact": "Kontakt",
+    "lead": "Status potencijalnog klijenta",
+    "appointments": "Termini",
+    "history": "Istorija interakcija",
+    "calls": "poziva",
+    "chats": "razgovora",
+    "openProfile": "Otvori CRM profil",
+    "empty": "Još nema povezanog CRM kontakta."
+  },
+  "analytics": {
+    "total": "Razgovori",
+    "byChannel": "Po kanalu",
+    "open": "Otvoreno",
+    "resolved": "Rešeno",
+    "unassigned": "Nedodeljeno",
+    "unread": "Nepročitane oznake",
+    "handovers": "Prelasci na čoveka",
+    "leads": "Kontakti iz razgovora"
+  },
+  "status": {
+    "open": "Otvoreno",
+    "waiting_for_staff": "Čeka osoblje",
+    "waiting_for_customer": "Čeka kupca",
+    "resolved": "Rešeno",
+    "archived": "Arhivirano"
+  },
+  "priorityValues": {
+    "low": "Nizak",
+    "normal": "Normalan",
+    "high": "Visok"
+  },
+  "noStaff": "Nema aktivnih članova za dodelu."
 }

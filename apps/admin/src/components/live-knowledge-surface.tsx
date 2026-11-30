@@ -4,6 +4,8 @@ import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { HeaderActions } from "@/components/header-actions";
+import { KnowledgeOverview } from "@/components/knowledge/knowledge-overview";
+import { KnowledgeTestPanel } from "@/components/knowledge/knowledge-test-panel";
 import { useActiveBusiness } from "@/hooks/use-active-business";
 import { useKnowledgeSources, type KnowledgeSource } from "@/hooks/use-knowledge-sources";
 import { useSetupAction } from "@/lib/use-setup-action";
@@ -59,6 +61,7 @@ export function LiveKnowledgeSurface() {
   const viewed = rows.find((row) => row.id === viewing);
 
   return <PageSurface title={t("sections.knowledge.title")}><div className="flex w-full flex-col gap-6">
+    <KnowledgeOverview businessId={businessId} />
     <HeaderActions>{canManage ? loading ? <HeaderButtonSkeleton label={t("sections.knowledge.addKnowledge")} trailingIcon /> : <AddKnowledgeMenu onPick={(picked) => { setEditing(null); setForm(picked); }} /> : null}</HeaderActions>
     {canManage ? <div className="flex min-h-8 flex-wrap items-center justify-end gap-2">
       <SelectionBar actions={[
@@ -81,6 +84,7 @@ export function LiveKnowledgeSurface() {
       rows={rows}
       selection={canManage ? selection : undefined}
     />
+    <KnowledgeTestPanel businessId={businessId} />
     <UnansweredQuestionsSection businessId={businessId} canManage={canManage} layoutSettled={!loading} />
     <KnowledgeForms businessId={businessId} editing={editing} form={form} onClose={() => { setForm(null); setEditing(null); }} onSaved={invalidate} />
     <WebsitePagesDialog act={act.mutateAsync} businessId={businessId} canManage={canManage} documentId={website} onOpenChange={(next) => { if (!next) setWebsite(null); }} />

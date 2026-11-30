@@ -30,7 +30,7 @@ AS $$
   ORDER BY business.id
 $$;
 REVOKE ALL ON FUNCTION app.list_partner_business_usage(uuid, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.list_partner_business_usage(uuid, text) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.list_partner_business_usage(uuid, text) TO "Callivio_app";
 
 -- When a business leaves its partner, which only releasing it does (0135),
 -- the database forgets what the partner's people kept of it: their opens of
@@ -89,7 +89,7 @@ AS $$
     AND app.partner_role(p_partner_id) IS NOT NULL
 $$;
 REVOKE ALL ON FUNCTION app.is_partner_member_email(uuid, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.is_partner_member_email(uuid, text) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.is_partner_member_email(uuid, text) TO "Callivio_app";
 
 -- Whether the business still exists. The worker sends a queued email after
 -- the fact, with no business in its context, and a business deleted since
@@ -105,7 +105,7 @@ AS $$
   SELECT EXISTS (SELECT 1 FROM public.businesses business WHERE business.id = p_business_id)
 $$;
 REVOKE ALL ON FUNCTION app.business_exists(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.business_exists(uuid) TO Callivio_app, Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.business_exists(uuid) TO "Callivio_app", "Callivio_worker";
 
 -- Whether a number is being bought for the business right now: a claim
 -- reserved in the last 15 minutes, or one a worker moved on in the last 30.
@@ -133,4 +133,4 @@ AS $$
     AND app.partner_role(app.business_partner(p_business_id)) IS NOT NULL
 $$;
 REVOKE ALL ON FUNCTION app.business_number_claim_in_progress(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.business_number_claim_in_progress(uuid) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.business_number_claim_in_progress(uuid) TO "Callivio_app";

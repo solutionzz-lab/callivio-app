@@ -8,6 +8,13 @@ import type { Capability } from "@Callivio/domain";
 // businesses give every capability, so their dashboard is unchanged.
 
 const pageCapabilities: ReadonlyArray<readonly [prefix: string, capability: Capability]> = [
+  ["/team", "team"],
+  ["/security", "setup"],
+  ["/integrations", "setup"],
+  ["/notifications", "activity"],
+  ["/communication-log", "activity"],
+  ["/message-templates", "activity"],
+  ["/reminder-settings", "activity"],
   // Home, and what each person sets for themselves.
   ["/", "activity"],
   // The host's affiliate program, which the proxy keeps on the host's domain, where only direct businesses show.
@@ -17,6 +24,18 @@ const pageCapabilities: ReadonlyArray<readonly [prefix: string, capability: Capa
   ["/analytics", "setup"],
   // Calls, texts, website chats and Instagram in one list.
   ["/inbox", "activity"],
+  // Call history, call details and call analytics.
+  ["/calls", "activity"],
+  // Voice intelligence: call quality, sentiment, and evaluation data.
+  ["/voice-intelligence", "activity"],
+  // Missed call recovery: opportunities, callbacks, rules and templates.
+  ["/call-recovery", "activity"],
+  // Customer feedback and satisfaction.
+  ["/feedback", "activity"],
+  // Customer payments and appointment deposits.
+  ["/payments", "activity"],
+  // Phone number management and assignment.
+  ["/phone-numbers", "activity"],
   // The person's own profile, appearance and notifications.
   ["/account", "activity"],
   ["/agents", "setup"],

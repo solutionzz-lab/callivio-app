@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { priceInputMinor } from "@/lib/price-input";
 import { formatPriceTyping, parsePriceInput, priceInputValue, readPrice } from "./live-services-surface";
 
-const values = { name: "Haircut", description: "", durationMinutes: "30", price: "", priceMax: "", discountEnabled: false, discount: "", active: true };
+const values: import("./live-services-surface").ServiceValues = { name: "Haircut", description: "", durationMinutes: "30", priceType: "fixed", price: "", priceMax: "", discountEnabled: false, discount: "", category: "", active: true };
 
 describe("readPrice", () => {
   it("reads each price type from the editor's fields", () => {
@@ -21,12 +21,12 @@ describe("readPrice", () => {
   });
 
   it("keeps a discount only while its switch is on, from 0 to 100 with up to two decimals", () => {
-    expect(readPrice({ ...values, priceType: "fixed", price: "700", discountEnabled: true, discount: "20" }, "RSD", "en")).toMatchObject({ discountPercent: 20 });
-    expect(readPrice({ ...values, priceType: "fixed", price: "700", discountEnabled: false, discount: "20" }, "RSD", "en")).toMatchObject({ discountPercent: 0 });
-    expect(readPrice({ ...values, priceType: "fixed", price: "700", discountEnabled: true, discount: "12.5" }, "RSD", "en")).toMatchObject({ discountPercent: 12.5 });
-    expect(readPrice({ ...values, priceType: "fixed", price: "700", discountEnabled: true, discount: "150" }, "RSD", "en")).toEqual({ error: "discountInvalid" });
-    expect(readPrice({ ...values, priceType: "fixed", price: "700", discountEnabled: true, discount: "7.255" }, "RSD", "en")).toEqual({ error: "discountInvalid" });
-    expect(readPrice({ ...values, priceType: "in_person", discountEnabled: true, discount: "20" }, "RSD", "en")).toMatchObject({ discountPercent: 0 });
+    expect(readPrice({ ...values, priceType: "fixed", price: "700", discountEnabled: true, discount: "20", category: "" }, "RSD", "en")).toMatchObject({ discountPercent: 20 });
+    expect(readPrice({ ...values, priceType: "fixed", price: "700", discountEnabled: false, discount: "20", category: "" }, "RSD", "en")).toMatchObject({ discountPercent: 0 });
+    expect(readPrice({ ...values, priceType: "fixed", price: "700", discountEnabled: true, discount: "12.5", category: "" }, "RSD", "en")).toMatchObject({ discountPercent: 12.5 });
+    expect(readPrice({ ...values, priceType: "fixed", price: "700", discountEnabled: true, discount: "150", category: "" }, "RSD", "en")).toEqual({ error: "discountInvalid" });
+    expect(readPrice({ ...values, priceType: "fixed", price: "700", discountEnabled: true, discount: "7.255", category: "" }, "RSD", "en")).toEqual({ error: "discountInvalid" });
+    expect(readPrice({ ...values, priceType: "in_person", discountEnabled: true, discount: "20", category: "" }, "RSD", "en")).toMatchObject({ discountPercent: 0 });
   });
 });
 

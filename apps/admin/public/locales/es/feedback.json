@@ -1,0 +1,20 @@
+{
+  "title": "Comentarios de clientes",
+  "openResponses": "Respuestas",
+  "totalResponses": "Respuestas",
+  "averageRating": "Valoración media",
+  "positive": "Positivo",
+  "neutral": "Neutro",
+  "negative": "Negativo",
+  "responseRate": "Tasa de respuesta",
+  "pendingRequests": "Solicitudes pendientes",
+  "openCases": "Casos abiertos de recuperación",
+  "recent": "Comentarios recientes",
+  "noFeedback": "Aún no hay comentarios",
+  "unclassified": "Sin clasificar",
+  "responsesTitle": "Respuestas",
+  "internalNotes": "Nota interna (privada)",
+  "markReviewed": "Marcar revisado",
+  "markResolved": "Marcar resuelto",
+  "correctNegative": "Corregir a negativo"
+}

@@ -102,4 +102,4 @@ AS $$
   ORDER BY membership.created_at, person.id
 $$;
 REVOKE ALL ON FUNCTION app.business_allowance_alert_recipients(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.business_allowance_alert_recipients(uuid) TO Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.business_allowance_alert_recipients(uuid) TO "Callivio_worker";

@@ -21,7 +21,7 @@ ALTER TABLE public.deployment_branding FORCE ROW LEVEL SECURITY;
 -- read it. Nothing writes it except app.save_initial_branding below.
 DROP POLICY IF EXISTS deployment_branding_read ON public.deployment_branding;
 CREATE POLICY deployment_branding_read ON public.deployment_branding FOR SELECT USING (true);
-GRANT SELECT ON public.deployment_branding TO Callivio_app, Callivio_worker, Callivio_readonly;
+GRANT SELECT ON public.deployment_branding TO "Callivio_app", "Callivio_worker", "Callivio_readonly";
 
 -- The deployment's name and logo are chosen once, in onboarding, by someone
 -- who owns every business on it. On a fresh deployment there are no
@@ -57,7 +57,7 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.can_save_initial_branding() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.can_save_initial_branding() TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.can_save_initial_branding() TO "Callivio_app";
 
 -- Saves the choice and answers 'saved', 'already_saved' when someone chose
 -- first, or 'not_allowed'. Null arguments leave a field to the default.
@@ -86,4 +86,4 @@ END;
 $$;
 
 REVOKE ALL ON FUNCTION app.save_initial_branding(text, bytea, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.save_initial_branding(text, bytea, text) TO Callivio_app;
+GRANT EXECUTE ON FUNCTION app.save_initial_branding(text, bytea, text) TO "Callivio_app";

@@ -1,5 +1,6 @@
 {
   "shell": {
+    "stepLabel": "Étape {{current}} sur {{total}}",
     "signOut": "Déconnexion",
     "terms": "Conditions",
     "privacy": "Confidentialité",
@@ -68,6 +69,15 @@
     "continue": "Continuer",
     "submitting": "Enregistrement...",
     "submitFailed": "Impossible d'enregistrer cette entreprise pour le moment. Réessayez."
+  },
+  "businessSetup": {
+    "businessType": "Type d’entreprise",
+    "businessTypeHint": "Cela nous aide à adapter la configuration. Modifiable plus tard.",
+    "businessTypes": {
+      "salon_spa": "Salon ou spa",
+      "beauty_wellness": "Beauté et bien-être",
+      "service_company": "Autre entreprise de services"
+    }
   },
   "website": {
     "title": "Entraînons {{appName}} avec votre site web",

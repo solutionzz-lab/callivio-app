@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import {
   CheckCircle2,
   Circle,
@@ -20,6 +22,7 @@ import { HiddenTextSkeleton, SectionSkeleton } from "@/components/loading-skelet
 import { SectionBlock } from "@/components/section-block";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Surface } from "@/components/ui/surface";
@@ -53,9 +56,12 @@ type Detail = {
     endedAt: string | null;
     providerDurationSeconds: number | null;
     gatewaySessionId: string | null;
+    agentName?: string | null;
+    summaryKind?: string | null;
   };
   contact: { id: string; name: string | null; phone: string | null; email: string | null; blockedAt: string | null } | null;
   outcome: string | null;
+  summary: { kind: string | null; data: Record<string, unknown> | null; generatedAt: string | null } | null;
   timeline: Array<{ type: string; at: string | null; status: string }>;
   transcript: Array<{ id: string; sequence: number; speaker: string; text: string; confidence: number | null; final: boolean; createdAt: string }>;
   recording: { state: "available" | "pending" | "expired" | "missing"; objectId?: string; contentType?: string };
@@ -63,7 +69,7 @@ type Detail = {
   followUpTasks: Array<{ id: string; title: string; body: string; status: string; request?: string | null; requested?: RequestedCancellation | null; appointment?: { id: string; startsAt: string; timezone: string; status: string; serviceName: string | null; contactName: string | null } | null; createdAt: string; updatedAt: string }>;
 };
 
-const CALL_TABS = ["details", "transcript", "recording"] as const;
+const CALL_TABS = ["details", "summary", "transcript", "recording"] as const;
 type CallTab = (typeof CALL_TABS)[number];
 
 function tabFromUrl(): CallTab {
@@ -186,14 +192,18 @@ export function LiveCallDetailSurface({ callId, embedded = false }: { callId: st
       <Tabs onValueChange={selectTab} value={tab}>
         <TabsList variant="pills">
           <TabsTrigger value="details"><Info className="size-4" />{t("detail.tabs.details")}</TabsTrigger>
+          <TabsTrigger value="summary"><Info className="size-4" />{t("detail.tabs.summary")}</TabsTrigger>
           <TabsTrigger value="transcript"><FileText className="size-4" />{t("detail.tabs.transcript")}</TabsTrigger>
           <TabsTrigger value="recording"><Headphones className="size-4" />{t("detail.tabs.recording")}</TabsTrigger>
         </TabsList>
         <TabsContent value="details">
           <DetailsTab detail={detail.data} marking={completeFollowUp.isPending ? completeFollowUp.variables : undefined} onCompleteFollowUp={(inboxItemId) => completeFollowUp.mutate(inboxItemId)} />
         </TabsContent>
+        <TabsContent value="summary">
+          <SummaryTab detail={detail.data} />
+        </TabsContent>
         <TabsContent value="transcript">
-          <TranscriptTab detail={detail.data} />
+          <TranscriptTab canCopy={canEditContacts(business?.role)} detail={detail.data} />
         </TabsContent>
         <TabsContent value="recording">
           <RecordingTab detail={detail.data} src={recording.data?.url ?? null} />
@@ -203,25 +213,54 @@ export function LiveCallDetailSurface({ callId, embedded = false }: { callId: st
   );
 }
 
-function TranscriptTab({ detail }: { detail: Detail }) {
+function TranscriptTab({ detail, canCopy }: { detail: Detail; canCopy: boolean }) {
   const { t } = useTranslation("calls");
+  const [search, setSearch] = useState("");
+  const needle = search.trim().toLowerCase();
+  const segments = needle ? detail.transcript.filter((segment) => segment.text.toLowerCase().includes(needle)) : detail.transcript;
+  const copy = () => {
+    void navigator.clipboard.writeText(detail.transcript.map((segment) => `${segment.speaker}: ${segment.text}`).join("\n")).then(() => toast.success(t("transcript.copied"))).catch(() => toast.error(t("transcript.copyFailed")));
+  };
   return (
-    <div className="py-4">
+    <div className="flex flex-col gap-3 py-4">
+      {detail.transcript.length ? <div className="flex flex-wrap gap-2">
+        <Input aria-label={t("transcript.search")} className="w-full sm:max-w-xs" onChange={(event) => setSearch(event.target.value)} placeholder={t("transcript.search")} value={search} />
+        {canCopy ? <Button onClick={copy} type="button" variant="outline">{t("transcript.copy")}</Button> : null}
+      </div> : null}
       <Card size="sm">
         <CardContent className="flex flex-col gap-3 pt-0">
-          {detail.transcript.length ? detail.transcript.map((segment) => {
+          {segments.length ? segments.map((segment) => {
             const caller = segment.speaker === "caller" || segment.speaker === "user";
             return (
               <div className={cn("flex", caller ? "justify-start" : "justify-end")} key={segment.id}>
                 <div className={cn("max-w-[80%] px-4 py-2.5", caller ? "rounded-[16px_16px_16px_0] bg-muted" : "rounded-[16px_16px_0_16px] bg-primary/10 dark:bg-primary/20")}>
-                  <p className={cn("type-meta mb-1", caller ? "text-muted-foreground" : "text-primary/80 dark:text-primary/60")}>{caller ? t("detail.transcript.caller") : t("detail.transcript.assistant")}</p>
+                  <p className={cn("type-meta mb-1", caller ? "text-muted-foreground" : "text-primary/80 dark:text-primary/60")}>{caller ? t("detail.transcript.caller") : t("detail.transcript.assistant")} · #{segment.sequence}</p>
                   <p className="type-body ph-mask whitespace-pre-wrap">{segment.text}</p>
                 </div>
               </div>
             );
-          }) : <div className="flex flex-col items-center gap-2 py-16 text-center"><FileText className="size-8 text-muted-foreground/40" /><p className="type-empty-description">{t("detail.transcript.empty")}</p></div>}
+          }) : <div className="flex flex-col items-center gap-2 py-16 text-center"><FileText className="size-8 text-muted-foreground/40" /><p className="type-empty-description">{detail.transcript.length ? t("transcript.noMatch") : t("detail.transcript.empty")}</p></div>}
         </CardContent>
       </Card>
+      <p className="type-body-muted">{t("transcript.noTimestamps")}</p>
+    </div>
+  );
+}
+
+function SummaryTab({ detail }: { detail: Detail }) {
+  const { i18n, t } = useTranslation("calls");
+  const summary = detail.summary?.data as Record<string, unknown> | null | undefined;
+  const lines = summary ? Object.entries(summary).filter(([, value]) => typeof value === "string" && value.trim()) : [];
+  return (
+    <div className="flex flex-col gap-3 py-4">
+      <div className="rounded-lg border bg-muted/40 px-4 py-3">
+        <p className="type-meta">{t("summary.aiLabel")}</p>
+        <p className="type-body">{t("summary.disclaimer")}</p>
+      </div>
+      {detail.summary?.generatedAt ? <p className="type-meta">{t("summary.generatedAt", { time: formatDate(detail.summary.generatedAt, i18n.language) })}</p> : null}
+      {lines.length ? <Card size="sm"><CardContent className="flex flex-col gap-2 pt-0">{lines.map(([key, value]) => <div className="flex flex-col gap-0.5" key={key}><span className="type-meta">{key.replace(/_/g, " ")}</span><span className="type-body">{String(value)}</span></div>)}</CardContent></Card> : <p className="type-body-muted">{t("summary.empty")}</p>}
+      <Separator />
+      <div className="flex flex-col gap-1"><span className="type-meta">{t("summary.verified")}</span><span className="type-body">{detail.outcome ? String(detail.outcome).replace(/_/g, " ") : t("summary.noOutcome")}</span></div>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -75,7 +76,7 @@ const textOverlay = (entry: OgEntry) => {
   return Buffer.from(`<svg width="${OG_IMAGE_WIDTH}" height="${OG_IMAGE_HEIGHT}" viewBox="0 0 ${OG_IMAGE_WIDTH} ${OG_IMAGE_HEIGHT}" xmlns="http://www.w3.org/2000/svg">
   <rect width="100%" height="100%" fill="${light ? "#0a0a0a" : "#f8f5f4"}" fill-opacity="${light ? 0.74 : 1}"/>
   <rect x="70" y="70" width="46" height="46" rx="12" fill="${light ? "#fafafa" : "#171717"}"/>
-  <text x="134" y="103" fill="${light ? "#fafafa" : "#0a0a0a"}" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700">LobbyStack</text>
+  <text x="134" y="103" fill="${light ? "#fafafa" : "#0a0a0a"}" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700">CALLIVIO</text>
   <text x="70" y="382" fill="${light ? "#fafafa" : "#0a0a0a"}" font-family="Arial, Helvetica, sans-serif" font-size="${titleSize}" font-weight="700">
     ${titleLines
       .map(
@@ -101,9 +102,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
   if (!entry) return new Response("Not found", { status: 404 });
 
   const text = textOverlay(entry);
+  // A renamed or removed cover image must not break the whole static build.
+  const coverPath = entry.coverImage?.startsWith("/") ? path.join(process.cwd(), "public", entry.coverImage) : null;
   const base =
-    entry.coverImage && entry.coverImage.startsWith("/")
-      ? sharp(path.join(process.cwd(), "public", entry.coverImage))
+    coverPath && existsSync(coverPath)
+      ? sharp(coverPath)
           .resize(OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT, { fit: "cover" })
           .jpeg({ quality: 90 })
       : sharp({

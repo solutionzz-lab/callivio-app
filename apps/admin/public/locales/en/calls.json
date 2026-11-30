@@ -103,7 +103,13 @@
     "emptyDescription": "Select a call to review the saved conversation.",
     "descriptionWithDate": "Review the saved caller and assistant turns from {{date}}.",
     "descriptionEmpty": "Select a call to review the saved conversation.",
-    "noSegments": "No transcript segments are available for this call yet."
+    "noSegments": "No transcript segments are available for this call yet.",
+    "search": "Search transcript",
+    "copy": "Copy transcript",
+    "copied": "Transcript copied.",
+    "copyFailed": "Could not copy the transcript.",
+    "noMatch": "No transcript segments match your search.",
+    "noTimestamps": "Transcript order is shown by sequence; segment timestamps are not stored."
   },
   "outcome": {
     "answeredByTeam": "Answered by your team",
@@ -157,7 +163,8 @@
     "tabs": {
       "transcript": "Transcript",
       "recording": "Recording",
-      "details": "Details"
+      "details": "Details",
+      "summary": "Summary"
     },
     "transcript": {
       "caller": "Caller",
@@ -189,5 +196,75 @@
     },
     "notFound": "Call not found.",
     "notFoundDescription": "This call doesn't exist or you don't have access to it."
+  },
+  "summary": {
+    "aiLabel": "AI-generated summary",
+    "disclaimer": "This summary was written by AI from the conversation. It is not proof that a booking or transfer succeeded; check the verified events and appointment records.",
+    "empty": "No AI summary is available for this call.",
+    "verified": "Verified outcome",
+    "noOutcome": "No verified outcome recorded",
+    "generatedAt": "Generated {{time}}"
+  },
+  "management": {
+    "tabs": {
+      "all": "All calls",
+      "missed": "Missed calls",
+      "ai": "AI answered",
+      "transferred": "Human transferred",
+      "failed": "Failed calls",
+      "analytics": "Call analytics"
+    },
+    "metrics": {
+      "total": "Total calls",
+      "answered": "Answered",
+      "missed": "Missed",
+      "failed": "Failed",
+      "aiHandled": "AI handled",
+      "transferred": "Transferred",
+      "avgDuration": "Average duration",
+      "totalMinutes": "Total minutes"
+    },
+    "filters": {
+      "search": "Search calls",
+      "allStatuses": "All statuses",
+      "allDirections": "All directions",
+      "allAgents": "All agents",
+      "allOutcomes": "All outcomes",
+      "phone": "Phone",
+      "browser": "Browser",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "custom": "Custom range",
+      "from": "From",
+      "to": "To",
+      "sort": "Sort",
+      "sortRecent": "Newest",
+      "sortOldest": "Oldest",
+      "sortLongest": "Longest",
+      "sortShortest": "Shortest",
+      "export": "Export CSV",
+      "exportFailed": "Could not export calls."
+    },
+    "table": {
+      "agent": "Agent",
+      "outcome": "Outcome",
+      "direction": "Direction",
+      "recording": "Recording",
+      "transcript": "Transcript",
+      "contact": "Contact",
+      "status": "Status",
+      "duration": "Duration",
+      "started": "Started",
+      "caller": "Caller"
+    },
+    "available": "Available",
+    "pending": "Pending",
+    "none": "None",
+    "empty": "No calls match the current filters.",
+    "analyticsTitle": "Call volume",
+    "volumeNote": "Calls grouped by day in the business timezone.",
+    "timezone": "Timezone"
   }
 }

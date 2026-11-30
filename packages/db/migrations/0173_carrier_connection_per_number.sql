@@ -25,4 +25,4 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION app.resolve_phone_by_carrier_connection(text, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.resolve_phone_by_carrier_connection(text, text) TO Callivio_app, Callivio_worker;
+GRANT EXECUTE ON FUNCTION app.resolve_phone_by_carrier_connection(text, text) TO "Callivio_app", "Callivio_worker";
