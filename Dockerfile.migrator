@@ -14,14 +14,14 @@ RUN pnpm fetch --frozen-lockfile
 COPY . .
 RUN node .github/build/prepare-image-workspace.mjs
 RUN pnpm install --offline --frozen-lockfile
-RUN pnpm --filter @lobbystack/db... build
+RUN pnpm --filter @Callivio/db... build
 RUN for package in contracts db telemetry; do \
       if [ -d "packages/$package/dist/$package/src" ]; then \
         cp -R "packages/$package/dist/$package/src/." "packages/$package/dist/"; \
       fi; \
     done
 # Mintlify's front-matter patch is absent from the production dependency graph.
-RUN pnpm --config.allowUnusedPatches=true deploy --filter @lobbystack/db --prod --legacy /prod/migrator
+RUN pnpm --config.allowUnusedPatches=true deploy --filter @Callivio/db --prod --legacy /prod/migrator
 RUN find /prod/migrator -type f -name '*.map' -delete
 
 FROM node:26.13.0-bookworm-slim@sha256:bc0a2afd3b74ce12222fc8bab99271e66257f021078f5f4a5d687a77d280c1d9 AS runtime

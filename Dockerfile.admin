@@ -34,7 +34,7 @@ ARG S3_ENDPOINT
 ARG S3_BUCKET
 ARG S3_REGION
 ARG S3_FORCE_PATH_STYLE
-RUN pnpm --filter @lobbystack/embed build && node scripts/copy-widget-embed.mjs
+RUN pnpm --filter @Callivio/embed build && node scripts/copy-widget-embed.mjs
 ARG POSTHOG_SOURCEMAP_API_KEY
 ARG POSTHOG_PROJECT_ID=266281
 # The admin reads these at run time. At build time they let the prerendered
@@ -64,7 +64,7 @@ ARG GOOGLE_SITE_VERIFICATION
 ARG BING_SITE_VERIFICATION
 # Production only: the build submits the pages it changes to IndexNow.
 ARG INDEXNOW_KEY
-RUN pnpm --filter @lobbystack/admin... build
+RUN pnpm --filter @Callivio/admin... build
 RUN mkdir -p /prod && cp -R /app/apps/admin/.next/static /prod/admin-static && \
     find /prod/admin-static -type f -name '*.map' -delete
 RUN swc_helpers_path="$(find /app/node_modules/.pnpm -type d -path '*/node_modules/@swc/helpers' -print -quit)" && \
