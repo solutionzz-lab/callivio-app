@@ -9,10 +9,6 @@ export const MIGRATION_JOURNAL_TABLE = "__Callivio_migrations";
 export const ROLE_MIGRATION = "0000_roles.sql";
 
 export const SCHEMA_MIGRATIONS = [
-  // Role rename MUST run first: the LobbyStack-provisioned DB has lobbystack_* roles,
-  // but every migration after this expects Callivio_* roles. Renaming first lets the
-  // rest apply without role-not-found errors.
-  "0228_rename_roles_to_callivio.sql",
   "0002_rls.sql",
   "0003_resolvers.sql",
   "0004_vector.sql",
@@ -235,6 +231,7 @@ export const SCHEMA_MIGRATIONS = [
   "0225_customer_feedback.sql",
   "0226_public_booking.sql",
   "0227_customer_payments.sql",
+  "0228_rename_roles_to_callivio.sql",
 ] as const;
 
 const CONCURRENT_INDEX_DIRECTIVE = /^-- (?:Callivio|lobbystack):concurrent-index ([a-z][a-z0-9_]*)$/m;
