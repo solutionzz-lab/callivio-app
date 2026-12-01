@@ -100,7 +100,10 @@ GRANT EXECUTE ON FUNCTION app.expire_prospect_demos() TO "Callivio_worker";
 -- The workspace switcher and the onboarding fallback list a user's businesses
 -- through this resolver. Leave out demos the user operated that have closed,
 -- including ones past expiry that the hourly sweep has not revoked yet.
-CREATE OR REPLACE FUNCTION app.list_user_businesses(p_user_id uuid)
+-- Later migrations give this function a new return type, and a database that
+-- ran one of them keeps that signature, so replace it by dropping first.
+DROP FUNCTION IF EXISTS app.list_user_businesses(uuid);
+CREATE FUNCTION app.list_user_businesses(p_user_id uuid)
 RETURNS TABLE (business_id uuid, name text, slug varchar, role varchar)
 LANGUAGE sql
 STABLE
